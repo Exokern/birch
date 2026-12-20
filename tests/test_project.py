@@ -12,6 +12,15 @@ FR5 = EX / "fr5"
 
 
 class Project(unittest.TestCase):
+    def test_portable_project_script_supports_isolated_python(self):
+        for name in ("project.py", "engineer.py"):
+            command = [sys.executable, "-I", str(PROJECT.with_name(name)), "--help"]
+            result = subprocess.run(
+                command, cwd=self.root, capture_output=True, text=True, check=False
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("usage:", result.stdout)
+
     def setUp(self):
         self.tmp = TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

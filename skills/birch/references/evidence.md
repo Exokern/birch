@@ -4,7 +4,7 @@ Use a separate private directory for each real installation, plus separate demo 
 
 ## Use the portable script
 
-The following paths are relative to the installed skill directory. Use absolute project paths outside the skill installation. With the optional package replace `python scripts/project.py` with `birch project`. The script uses only Python's standard library.
+The following paths are relative to the installed skill directory. Use absolute project paths outside the skill installation. With the optional package replace `python scripts/project.py` with `birch project`. The standalone scripts use only Python's standard library and also support isolated execution with `python -I`.
 
 ```sh
 python scripts/project.py init PROJECT --id cell-a --goal "Confirm connector latch" --lang en --track unboxing --platform arm

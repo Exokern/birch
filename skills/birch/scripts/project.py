@@ -13,7 +13,12 @@ from pathlib import Path
 if __package__:
     from .engineer import read_json, require
 else:
-    from engineer import read_json, require
+    # A portable skill can run under python -I. Resolve only the bundled helper
+    # without adding either the project or the caller's directory to sys.path.
+    from runpy import run_path
+
+    _helper = run_path(str(Path(__file__).resolve().with_name("engineer.py")))
+    read_json, require = _helper["read_json"], _helper["require"]
 
 # These are evidence categories. Completing them grants no operating permission.
 STEPS = [
