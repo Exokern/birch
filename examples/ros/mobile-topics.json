@@ -1,0 +1,3 @@
+{
+  "state":{"topic":"/odom","type":"nav_msgs/msg/Odometry","frame_id":"odom","child_frame_id":"base_footprint"}
+}

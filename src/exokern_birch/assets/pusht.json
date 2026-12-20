@@ -1,0 +1,92 @@
+{
+  "vqbet_pusht": {
+    "id": "lerobot/vqbet_pusht",
+    "revision": "7ce0176df21f24097fec4f1d3ffbb95573eaffc3",
+    "files": {
+      "config.json": [
+        "3c3b458997f04f94f8df6cbac15937c69f64a534c9c54a28b55261ead6cb8585",
+        1599
+      ],
+      "model.safetensors": [
+        "2b1f2e478621f91a00c36cfa0dc06bf8f5ab1cc7d1bc1d86f58e53fec33b866b",
+        158151458
+      ],
+      "policy_postprocessor.json": [
+        "3449528c2dac8af150b108c99a87cd32b279fe529d1363acc98ad6a0a9178d20",
+        658
+      ],
+      "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+        "f56c726358235d3d17e353808a3a63544cd84c59c27f21553a9372858ad1d24f",
+        320
+      ],
+      "policy_preprocessor.json": [
+        "84beb6089849466e95375ef7147410f3faf643c5bdaf4badde7ddffbf6b933ee",
+        1143
+      ],
+      "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+        "f56c726358235d3d17e353808a3a63544cd84c59c27f21553a9372858ad1d24f",
+        320
+      ]
+    }
+  },
+  "act_pusht": {
+    "id": "aadarshram/act_pusht",
+    "revision": "6d403b142934aaef61fc07f5eec1515c4325751f",
+    "files": {
+      "config.json": [
+        "541ce265150b3f45ee7c8d43d308facfc31a8e07f8d8bcb95bb5fc3df86bb981",
+        1478
+      ],
+      "model.safetensors": [
+        "dfa923d7f82fc152b5c70e27aa7087ebd0f5fd86a486c22ea255748d0a932208",
+        206666936
+      ],
+      "policy_postprocessor.json": [
+        "9ca3b5a1986e8b6d4f41238446eb7b3637776853102ae7f9e8ba29700e6a2e66",
+        660
+      ],
+      "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+        "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+        4204
+      ],
+      "policy_preprocessor.json": [
+        "39af97ab0d52b54f441fce4925a27b97fd2c20c67f17099d0c63c4746d5169f5",
+        1145
+      ],
+      "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+        "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+        4204
+      ]
+    }
+  },
+  "diffusion_pusht": {
+    "id": "lerobot/diffusion_pusht",
+    "revision": "046fc281b07dcb97b191aaf3d48b457347f3dabe",
+    "files": {
+      "config.json": [
+        "e6f65a1855a6b9342312f82c0d6727a68c1e7e474511c570c00007b0268c57ba",
+        1633
+      ],
+      "model.safetensors": [
+        "42bddc7d0fe1ef928d708c207a2c9bb8ab7166c2d2b28d3c6abb955e18fb7594",
+        1050861472
+      ],
+      "policy_postprocessor.json": [
+        "ad8e4dddbce1ab75a1d52b3fc8b65c7daeef49587516ba84406159e5789795d5",
+        658
+      ],
+      "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+        "392af8778e650720aa230904998d2c11184583d956f0b7eada100afd09bf2378",
+        504
+      ],
+      "policy_preprocessor.json": [
+        "fbb8c02c7db3a6707ab3835efce2a62b622302c60f74f1d85a9be804d09fd25c",
+        1143
+      ],
+      "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+        "392af8778e650720aa230904998d2c11184583d956f0b7eada100afd09bf2378",
+        504
+      ]
+    }
+  }
+}

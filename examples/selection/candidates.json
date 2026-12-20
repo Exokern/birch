@@ -1,0 +1,30 @@
+{
+  "benchmark": "synthetic-replay-v1",
+  "baseline": "current",
+  "mandatory": ["acceptance", "hardware", "interfaces", "versions", "safety", "data", "license"],
+  "metrics": {
+    "correct_fraction": {"worst": 0.90, "best": 1.0, "weight": 5},
+    "setup_hours": {"worst": 10, "best": 0, "weight": 2},
+    "monthly_cost": {"worst": 300, "best": 0, "weight": 1}
+  },
+  "options": [
+    {
+      "id": "current", "brand": "Incumbent", "kind": "reuse",
+      "version": "1.0", "benchmark": "synthetic-replay-v1", "evidence": "fictional run A",
+      "checks": {"acceptance":false,"hardware":true,"interfaces":true,"versions":true,"safety":true,"data":true,"license":true},
+      "values": {"correct_fraction":0.92,"setup_hours":0,"monthly_cost":0}
+    },
+    {
+      "id": "one", "brand": "External", "kind": "reuse",
+      "version": "2.1", "benchmark": "synthetic-replay-v1", "evidence": "fictional run B",
+      "checks": {"acceptance":true,"hardware":true,"interfaces":true,"versions":true,"safety":true,"data":true,"license":true},
+      "values": {"correct_fraction":1.0,"setup_hours":1,"monthly_cost":10}
+    },
+    {
+      "id": "two", "brand": "EXOKERN", "kind": "adapter",
+      "version": "0.1", "benchmark": "synthetic-replay-v1", "evidence": "fictional run C",
+      "checks": {"acceptance":true,"hardware":true,"interfaces":true,"versions":true,"safety":true,"data":true,"license":true},
+      "values": {"correct_fraction":1.0,"setup_hours":4,"monthly_cost":10}
+    }
+  ]
+}

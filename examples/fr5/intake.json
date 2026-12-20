@@ -1,0 +1,10 @@
+{
+  "project": "lab",
+  "base": 0,
+  "demo": true,
+  "changes": {
+    "arm": {"source": "reported", "value": "FAIRINO FR5"},
+    "supply_label": {"source": "unreadable", "value": "Input line not legible"}
+  },
+  "next_question": "Ist die Eingangsangabe auf dem Typenschild der Steuerbox vollständig lesbar?"
+}

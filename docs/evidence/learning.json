@@ -1,0 +1,332 @@
+{
+  "hardware": "unverified",
+  "basis": "offline experiments, plus held-out simulation when stated",
+  "models": {
+    "yam": {
+      "source": {
+        "source_sha256": "48f5ca5a34c4803e75b99cfb1a7f339e46323dd012c56a75d37d9d58100b512d",
+        "input_files": 7,
+        "grouping": "provided",
+        "groups": 200,
+        "frames": 76307,
+        "episodes": 200,
+        "ignored_rows": 302,
+        "fps": 25,
+        "min_next_action_lead_ms": null
+      },
+      "split": {
+        "seed": "yam-demo-v1",
+        "training_groups": 160,
+        "holdout_groups": 40,
+        "sha256": "383fb6331760c4212f9d892d27635d328aec08ba17e3f2d7f8b4abb3c12f85e8"
+      },
+      "ridge": {
+        "history": 1,
+        "horizon": 1,
+        "forecast_s": 0.04,
+        "train_frames": 60373,
+        "weights_sha256": "3373bf7e37f3c456745b1f0af3167abd1db9bf4050071f9535ad168853a361de",
+        "versions": {
+          "numpy": "2.5.5",
+          "pyarrow": "26.0.1",
+          "scikit-learn": "1.10.0",
+          "exokern-birch": "1.0.0"
+        },
+        "clock_alignment": "unverified",
+        "holdout_frames": 15734,
+        "matches_run": true,
+        "improves_both": false,
+        "mean_scaled_rmse": {
+          "ridge": 0.1466802172509945,
+          "train_mean": 0.9711008552732939,
+          "hold_last_command": 0.04429756309926008
+        }
+      }
+    },
+    "so101": {
+      "source": {
+        "source_sha256": "8cd14242c2d81b8551a680eda0e51f5f1cc45110b89035051facf97502dd7447",
+        "input_files": 3,
+        "grouping": "episode_id_only",
+        "groups": 50,
+        "frames": 84695,
+        "episodes": 50,
+        "ignored_rows": 0,
+        "fps": 30,
+        "min_next_action_lead_ms": null
+      },
+      "split": {
+        "seed": "42",
+        "training_groups": 40,
+        "holdout_groups": 10,
+        "sha256": "1043c441ef1c0131aedd2f68e8518ba085f19fbc1f0d37ad0735de7ebd13680c"
+      },
+      "ridge": {
+        "history": 1,
+        "horizon": 1,
+        "forecast_s": 0.03333333333333333,
+        "train_frames": 67467,
+        "weights_sha256": "e47df37252be675eb90cf7514ccef7a5cba6eddcc20af4d34bcbea68a3e3e3b2",
+        "versions": {
+          "numpy": "2.5.5",
+          "pyarrow": "26.0.1",
+          "scikit-learn": "1.10.0",
+          "exokern-birch": "1.0.0"
+        },
+        "clock_alignment": "unverified",
+        "holdout_frames": 17178,
+        "matches_run": true,
+        "improves_both": false,
+        "mean_scaled_rmse": {
+          "ridge": 0.08919311237367206,
+          "train_mean": 1.0233804182683908,
+          "hold_last_command": 0.01509657283136784
+        }
+      },
+      "act": {
+        "checkpoint_sha256": "dbcd5196df2a2037916b799824bb9e1f2c8217e468d0256611a1ab56370c81e7",
+        "chunk": 4,
+        "step": 40,
+        "device": "cpu",
+        "uploaded": false,
+        "media": {
+          "cameras": {
+            "observation.images.front": {
+              "files": 6,
+              "decoded": 84695,
+              "format": "mp4",
+              "max_presentation_error_ms": 0.0,
+              "width": 640,
+              "height": 480
+            },
+            "observation.images.wrist": {
+              "files": 4,
+              "decoded": 84695,
+              "format": "mp4",
+              "max_presentation_error_ms": 0.0,
+              "width": 640,
+              "height": 480
+            }
+          },
+          "clock_alignment": "unverified",
+          "recording_clock": "unverified",
+          "video_manifest_sha256": "1b14a16bd31f8eb87ce4d6718dcdf3903cae5c32b70132b3ff9cdbef628918dd",
+          "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+        },
+        "clock_alignment": "unverified",
+        "frames_evaluated": 32,
+        "matches_run": true,
+        "improves_both": false,
+        "scaled_mae": {
+          "act": 0.7604258060455322,
+          "train_mean": 0.9003468155860901,
+          "hold_last_command": 0.011709791003348347
+        }
+      }
+    },
+    "pusht": {
+      "source": {
+        "source_sha256": "adeda811c2b86ec7127f2956144f6863b8ddbb5b4a3436c7d38fc7293d4a7ff5",
+        "input_files": 3,
+        "grouping": "episode_id_only",
+        "groups": 206,
+        "frames": 25650,
+        "episodes": 206,
+        "ignored_rows": 0,
+        "fps": 10,
+        "min_next_action_lead_ms": null
+      },
+      "split": {
+        "seed": "42",
+        "training_groups": 165,
+        "holdout_groups": 41,
+        "sha256": "7202da0a8372c537c3e49333acfd49f5b4fa560bf09c8dcf744829248b91cc87"
+      },
+      "ridge": {
+        "history": 1,
+        "horizon": 1,
+        "forecast_s": 0.1,
+        "train_frames": 20282,
+        "weights_sha256": "2c0c7b592d38f509b7dd463dd664a2619fbd0fef7a72dba5583b6b43a6c85e5f",
+        "versions": {
+          "numpy": "2.5.5",
+          "pyarrow": "26.0.1",
+          "scikit-learn": "1.10.0",
+          "exokern-birch": "1.0.0"
+        },
+        "clock_alignment": "unverified",
+        "holdout_frames": 5162,
+        "matches_run": true,
+        "improves_both": false,
+        "mean_scaled_rmse": {
+          "ridge": 0.28091857789784286,
+          "train_mean": 0.991990515115772,
+          "hold_last_command": 0.09753683803651289
+        }
+      },
+      "act": {
+        "checkpoint_sha256": "d22df425bb9fb6332f5d13339f15bc87caa940778341a74af0e2778b669ec823",
+        "chunk": 4,
+        "step": 200,
+        "device": "cpu",
+        "uploaded": false,
+        "media": {
+          "cameras": {
+            "observation.image": {
+              "files": 1,
+              "decoded": 25650,
+              "format": "mp4",
+              "max_presentation_error_ms": 0.0,
+              "width": 96,
+              "height": 96
+            }
+          },
+          "clock_alignment": "unverified",
+          "recording_clock": "unverified",
+          "video_manifest_sha256": "ea347caec69e909cdbf044776d9eaaab010a4956fd87f55fc24ba5502233377d",
+          "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+        },
+        "clock_alignment": "unverified",
+        "frames_evaluated": 128,
+        "matches_run": true,
+        "improves_both": false,
+        "scaled_mae": {
+          "act": 0.3043707013130188,
+          "train_mean": 0.8059530258178711,
+          "hold_last_command": 0.151539114297251
+        },
+        "simulation": {
+          "rule": "Peak block overlap strictly over 0.95",
+          "gym_pusht": "0.1.8",
+          "steps_per_trial": 300,
+          "forecast_delay_steps": 1,
+          "successes": {
+            "act": 0,
+            "hold": 0
+          },
+          "seeds": [
+            17860,
+            17861,
+            17862,
+            17863,
+            17864,
+            17865,
+            17866,
+            17867,
+            17868,
+            17869
+          ]
+        }
+      }
+    },
+    "teaching": {
+      "source": {
+        "source_sha256": "6722eae018fcb38e9f26445edb51ec2763cc7c7cb0a0b17774c4e4e63f3bbf40",
+        "input_files": 5,
+        "grouping": "recorder",
+        "groups": 9,
+        "frames": 1611,
+        "episodes": 9,
+        "ignored_rows": 0,
+        "fps": 10,
+        "min_next_action_lead_ms": 100.0
+      },
+      "split": {
+        "seed": "42",
+        "training_groups": 7,
+        "holdout_groups": 2,
+        "sha256": "2d202e7a3596088b902b0b8b2c94af7596d5daf68d9d602f705c3a0e7754009b"
+      },
+      "ridge": {
+        "history": 1,
+        "horizon": 1,
+        "forecast_s": 0.1,
+        "train_frames": 1162,
+        "weights_sha256": "6f737da60e136982a87a2919c0e516c356f78ebd0203e9c68eeb71cce1a202db",
+        "versions": {
+          "numpy": "2.5.5",
+          "pyarrow": "26.0.1",
+          "scikit-learn": "1.10.0",
+          "exokern-birch": "1.0.0"
+        },
+        "clock_alignment": "simulation_clock",
+        "holdout_frames": 440,
+        "matches_run": true,
+        "improves_both": false,
+        "mean_scaled_rmse": {
+          "ridge": 0.3051603323335679,
+          "train_mean": 0.9086045104138465,
+          "hold_last_command": 0.11390422891333382
+        }
+      },
+      "act": {
+        "checkpoint_sha256": "1452ff5c57ad8d3cc834af3c342455c4636062b3b8c92f505c44eb71993e56ed",
+        "chunk": 4,
+        "step": 20,
+        "device": "cpu",
+        "uploaded": false,
+        "media": {
+          "cameras": {
+            "observation.images.overview": {
+              "files": 1,
+              "decoded": 1611,
+              "format": "embedded",
+              "width": 96,
+              "height": 96
+            }
+          },
+          "clock_alignment": "unverified",
+          "recording_clock": "simulation_clock",
+          "video_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+        },
+        "clock_alignment": "simulation_clock",
+        "frames_evaluated": 16,
+        "matches_run": true,
+        "improves_both": false,
+        "scaled_mae": {
+          "act": 0.5687754154205322,
+          "train_mean": 0.8604929447174072,
+          "hold_last_command": 0.19630221658449493
+        },
+        "simulation": {
+          "rule": "Peak block overlap strictly over 0.95",
+          "gym_pusht": "0.1.8",
+          "steps_per_trial": 300,
+          "forecast_delay_steps": 1,
+          "successes": {
+            "act": 0,
+            "hold": 0
+          },
+          "seeds": [
+            71203,
+            71204,
+            71205
+          ]
+        }
+      },
+      "curation": {
+        "policy": "vqbet_pusht",
+        "checked": 20,
+        "selected": 9,
+        "exclusions": {
+          "failed": 11
+        },
+        "source_ids": {
+          "0": "pusht-seed-33000",
+          "1": "pusht-seed-33003",
+          "2": "pusht-seed-33005",
+          "3": "pusht-seed-33006",
+          "4": "pusht-seed-33008",
+          "5": "pusht-seed-33009",
+          "6": "pusht-seed-33010",
+          "7": "pusht-seed-33013",
+          "8": "pusht-seed-33018"
+        },
+        "uploaded": false,
+        "frames": 1611
+      }
+    }
+  },
+  "recipe": "See docs/learning.md. Scaled errors are only comparable within each trial."
+}

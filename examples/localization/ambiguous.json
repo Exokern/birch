@@ -1,0 +1,10 @@
+{
+  "max_error_rad":0.003,
+  "min_rate_span_rad_s":0.5,
+  "runs":[
+    {"id":"s1","set":"fit","omega_rad_s":0.20,"bearing_error_rad":0.016},
+    {"id":"s2","set":"fit","omega_rad_s":0.21,"bearing_error_rad":0.017},
+    {"id":"s3","set":"fit","omega_rad_s":0.22,"bearing_error_rad":0.018},
+    {"id":"s4","set":"holdout","omega_rad_s":0.21,"bearing_error_rad":0.0168}
+  ]
+}

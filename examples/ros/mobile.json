@@ -1,0 +1,13 @@
+{
+  "robot":"Gazebo mobile base",
+  "task":"Inspect motion in the odometry frame",
+  "method":"simulation",
+  "state":{
+    "names":["x","y","qz","qw","vx","wz"],
+    "units":["m","m","1","1","m/s","rad/s"],
+    "hz":30
+  },
+  "clock":"shared",
+  "sync_ms":10,
+  "min_duration_s":2
+}

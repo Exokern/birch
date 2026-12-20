@@ -1,0 +1,191 @@
+{
+  "basis": "calculation",
+  "hardware": "unverified",
+  "collision_check": "unverified",
+  "models": {
+    "fr5": {
+      "source": "https://raw.githubusercontent.com/FAIR-INNOVATION/frcobot_ros/04b24d4a178a250c5d1411e8124a22d51cec8500/frcobot_description/urdf/fr5_robot.urdf",
+      "sha256": "d4fd94902583133b8ffd64ea0c16cfaf170f4cef9696f0ae292b5f2c8f84d423",
+      "checks": [
+        {
+          "request": {
+            "base": "base_link",
+            "tip": "wrist3_Link",
+            "target": {
+              "xyz_m": [
+                0.4,
+                0.15,
+                0.25
+              ],
+              "xyzw": [
+                1.0,
+                0,
+                0,
+                0
+              ]
+            },
+            "tool": {
+              "xyz_m": [
+                0,
+                0,
+                0.1
+              ],
+              "xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "position_tolerance_m": 0.001,
+            "orientation_tolerance_rad": 0.01
+          },
+          "status": "witness",
+          "attempts": 2,
+          "full_model_error_m": 6.112531465858672e-16,
+          "full_model_error_rad": 3.5886450085276994e-14,
+          "versions": {
+            "pin": "4.1.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5"
+          }
+        },
+        {
+          "request": {
+            "base": "base_link",
+            "tip": "wrist3_Link",
+            "target": {
+              "xyz_m": [
+                2.0,
+                0.15,
+                0.25
+              ],
+              "xyzw": [
+                1.0,
+                0,
+                0,
+                0
+              ]
+            },
+            "tool": {
+              "xyz_m": [
+                0,
+                0,
+                0.1
+              ],
+              "xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "position_tolerance_m": 0.001,
+            "orientation_tolerance_rad": 0.01
+          },
+          "status": "not_found",
+          "attempts": 12,
+          "full_model_error_m": 1.034960784550491,
+          "full_model_error_rad": 0.7872561023286265,
+          "versions": {
+            "pin": "4.1.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5"
+          }
+        }
+      ]
+    },
+    "ur5": {
+      "source": "https://raw.githubusercontent.com/Gepetto/example-robot-data/8f5f4206ef32a3604d3c8f615e11e0c5554fc2dd/robots/ur_description/urdf/ur5_robot.urdf",
+      "sha256": "cede880fc2a987ef9dd23bbcda3e0ad1e7b1df8b58d638d100cfbff8ebc806cb",
+      "checks": [
+        {
+          "request": {
+            "base": "base_link",
+            "tip": "tool0",
+            "target": {
+              "xyz_m": [
+                0.4,
+                0.15,
+                0.25
+              ],
+              "xyzw": [
+                1.0,
+                0,
+                0,
+                0
+              ]
+            },
+            "tool": {
+              "xyz_m": [
+                0,
+                0,
+                0.1
+              ],
+              "xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "position_tolerance_m": 0.001,
+            "orientation_tolerance_rad": 0.01
+          },
+          "status": "witness",
+          "attempts": 1,
+          "full_model_error_m": 1.0007415106216802e-16,
+          "full_model_error_rad": 1.3519636616100983e-16,
+          "versions": {
+            "pin": "4.1.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5"
+          }
+        },
+        {
+          "request": {
+            "base": "base_link",
+            "tip": "tool0",
+            "target": {
+              "xyz_m": [
+                2.0,
+                0.15,
+                0.25
+              ],
+              "xyzw": [
+                1.0,
+                0,
+                0,
+                0
+              ]
+            },
+            "tool": {
+              "xyz_m": [
+                0,
+                0,
+                0.1
+              ],
+              "xyzw": [
+                0,
+                0,
+                0,
+                1
+              ]
+            },
+            "position_tolerance_m": 0.001,
+            "orientation_tolerance_rad": 0.01
+          },
+          "status": "not_found",
+          "attempts": 12,
+          "full_model_error_m": 0.9824252698881426,
+          "full_model_error_rad": 1.1233217074732307,
+          "versions": {
+            "pin": "4.1.0",
+            "scipy": "1.18.1",
+            "numpy": "2.5.5"
+          }
+        }
+      ]
+    }
+  }
+}

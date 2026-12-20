@@ -1,0 +1,11 @@
+{
+  "snapshot_version": 1,
+  "metadata": {"tool_version": "0.1.0", "source": "synthetic v1 subset"},
+  "topics": {
+    "/new/image": {
+      "types": ["sensor_msgs/msg/Image"],
+      "publishers": {"/camera": {"reliability": "reliable"}},
+      "subscribers": {}
+    }
+  }
+}

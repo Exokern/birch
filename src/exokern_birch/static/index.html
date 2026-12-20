@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BIRCH · AI Robotics Engineer</title>
+    <link rel="icon" id="tabIcon" href="data:," />
+    <link rel="preload" href="./Inter-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./app.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="page bar">
+        <button class="identity" id="identity" disabled>
+          <img id="logo" alt="" hidden /><span id="workspaceName"></span
+          ><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" />
+          </svg>
+        </button>
+        <nav aria-label="Workspace">
+          <button data-page="capture" aria-current="page" data-copy="capture">Record</button>
+          <button data-page="library">
+            <span data-copy="library">Episodes</span> <span id="count" class="counter">0</span>
+          </button>
+          <button data-page="coverage" data-copy="coverage">Coverage</button>
+        </nav>
+        <div class="session">
+          <span class="local"><i></i><span data-copy="local">Local session</span></span
+          ><button id="lang" aria-label="Deutsch / English">DE</button>
+        </div>
+      </div>
+    </header>
+    <main class="page">
+      <div id="notice" role="alert" hidden></div>
+      <div class="heading">
+        <div>
+          <p class="eyebrow" id="context"></p>
+          <h1 id="title">Demonstration recorder</h1>
+        </div>
+        <div id="actions">
+          <span id="stateText" class="status" aria-live="polite"></span>
+          <button id="record" class="primary" disabled>
+            <span class="dot"></span><span data-copy="start">Start recording</span>
+          </button>
+        </div>
+      </div>
+      <section id="capture" aria-label="Recorder">
+        <section class="panel preflight" id="clockGate" hidden>
+          <h2 id="clockTitle"></h2>
+          <p id="clockCheck"></p>
+        </section>
+        <dl class="metrics">
+          <div>
+            <dt data-copy="robot">Robot</dt>
+            <dd id="robot">—</dd>
+          </div>
+          <div>
+            <dt data-copy="episode">Episode</dt>
+            <dd id="ep">—</dd>
+          </div>
+          <div>
+            <dt data-copy="duration">Duration</dt>
+            <dd id="timer">00:00.0</dd>
+          </div>
+          <div>
+            <dt data-copy="offset">Time offset</dt>
+            <dd id="skew">—</dd>
+          </div>
+          <div>
+            <dt data-copy="free">Free storage</dt>
+            <dd id="free">—</dd>
+          </div>
+        </dl>
+        <section class="panel review" id="review" hidden>
+          <div class="review-main">
+            <div>
+              <h2 id="reviewTitle" tabindex="-1"></h2>
+              <p id="reviewText"></p>
+            </div>
+            <div class="buttons">
+              <button id="discard" data-copy="discard">Discard</button>
+              <button id="failed" data-copy="failed">Mark failed</button>
+              <button class="primary" id="save" data-copy="keep">Save episode</button>
+            </div>
+          </div>
+          <div class="review-form" id="reviewForm">
+            <label><span data-copy="note">Note</span><input id="note" maxlength="1000" /></label>
+          </div>
+        </section>
+        <div class="cameras" id="cameras"></div>
+        <section class="panel signal-panel">
+          <div id="parking">
+            <div class="plot" id="plot">
+              <div class="row">
+                <h2 data-copy="telemetry">Robot state</h2>
+                <span class="mono" id="window"></span>
+              </div>
+              <div id="signals" role="group" aria-label="State time series"></div>
+            </div>
+          </div>
+          <div class="streams">
+            <h2 data-copy="streams">Input streams</h2>
+            <dl id="inputs"></dl>
+          </div>
+        </section>
+      </section>
+      <section id="library" hidden>
+        <div class="history">
+          <div id="takes"></div>
+          <div class="panel" id="detail"></div>
+        </div>
+      </section>
+      <section id="coverage" hidden><div class="panel" id="distribution"></div></section>
+      <footer>
+        <span id="scope"></span
+        ><span class="publisher"
+          >BIRCH <span data-copy="by">by</span> <img src="./lockup.svg" height="13" alt="EXOKERN"
+        /></span>
+      </footer>
+    </main>
+    <dialog id="personalize" aria-labelledby="workspaceTitle">
+      <h2 id="workspaceTitle" data-copy="workspace">Project display</h2>
+      <p data-copy="private"></p>
+      <label
+        ><span data-copy="displayName"></span><input id="newName" maxlength="80" autocomplete="off"
+      /></label>
+      <label
+        ><span data-copy="ownLogo"></span
+        ><input id="newLogo" type="file" accept="image/png,image/jpeg,image/webp"
+      /></label>
+      <button id="noLogo" data-copy="removeLogo"></button>
+      <p id="workspaceIssue" role="alert"></p>
+      <div class="buttons">
+        <button id="closeSettings" data-copy="cancel"></button
+        ><button id="apply" class="primary" data-copy="apply"></button>
+      </div>
+    </dialog>
+    <dialog id="enlarge">
+      <button id="closeView" type="button" aria-label="Close">×</button><img id="view" alt="" />
+    </dialog>
+    <dialog id="confirm">
+      <h2 data-copy="discardQuestion">Discard this episode?</h2>
+      <p data-copy="recoverable"></p>
+      <div class="buttons">
+        <button id="cancel" data-copy="cancel">Cancel</button
+        ><button class="primary" id="confirmDiscard" data-copy="discard">Discard</button>
+      </div>
+    </dialog>
+  </body>
+</html>

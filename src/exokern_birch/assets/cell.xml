@@ -1,0 +1,122 @@
+<mujoco model="Connector transfer study">
+  <compiler angle="radian"/>
+  <option timestep=".002" gravity="0 0 -9.81" integrator="implicitfast" cone="elliptic" impratio="15"/>
+  <statistic center="0 0 .15" extent="1.15"/>
+  <visual>
+    <global offwidth="768" offheight="480"/>
+    <quality shadowsize="2048" offsamples="4"/>
+    <headlight ambient=".34 .34 .34" diffuse=".42 .42 .42" specular=".15 .15 .15"/>
+    <map znear="0.01" zfar="8" shadowscale="1"/>
+  </visual>
+  <default>
+    <geom contype="0" conaffinity="0" material="shell" density="380"/>
+    <joint damping=".8" armature=".04"/>
+    <default class="contact">
+      <geom contype="1" conaffinity="1" condim="4" friction="1.1 .004 .0001"
+            solref=".005 1" solimp=".90 .999 .00025"/>
+    </default>
+  </default>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1=".51 .56 .61" rgb2=".89 .91 .93" width="512" height="512"/>
+    <texture name="grid" type="2d" builtin="checker" mark="edge" markrgb=".30 .33 .355" rgb1=".24 .26 .28" rgb2=".24 .26 .28" width="256" height="256"/>
+    <material name="bed" texture="grid" texrepeat="8 8" specular=".13" shininess=".3"/>
+    <material name="shell" rgba=".89 .91 .92 1" specular=".45" shininess=".55"/>
+    <material name="metal" rgba=".47 .51 .56 1" specular=".85" shininess=".5"/>
+    <material name="ink" rgba=".082 .094 .109 1" specular=".33" shininess=".4"/>
+    <material name="trim" rgba=".14 .16 .18 1" specular=".3" shininess=".7"/>
+    <material name="red" rgba=".86 .087 .04 1" specular=".26" shininess=".6"/>
+    <material name="plug" rgba=".97 .42 .07 1" specular=".45" shininess=".43"/>
+    <material name="blue" rgba=".08 .32 .63 1" specular=".31" shininess=".47"/>
+    <material name="copper" rgba=".87 .64 .29 1" specular=".58" shininess=".41"/>
+  </asset>
+  <worldbody>
+    <light type="directional" pos="-.1 -.7 1.7" dir=".3 .37 -1" diffuse=".52 .52 .51" specular=".35 .35 .35"/>
+    <light type="directional" pos=".4 .7 1.2" dir="-.3 -.6 -1" diffuse=".24 .24 .24" castshadow="false"/>
+    <geom type="box" pos="0 .89 .65" size="2.4 .03 1" material="metal"/>
+    <geom type="box" pos="-1.1 0 .65" size=".03 1.6 1" material="metal"/>
+    <geom type="box" pos="0 .847 .28" size="2.4 .02 .008" material="trim"/>
+    <geom type="box" pos="0 .847 .31" size="2.4 .02 .008" material="trim"/>
+    <geom type="box" pos="-.06 0 -.1" size=".59 .4 .045" material="ink"/>
+    <geom type="plane" size="0 0 .01" pos="0 0 -.145" material="trim"/>
+    <geom type="box" size=".64 .44 .034" pos="-.06 0 -.039" material="metal"/>
+    <geom type="box" class="contact" size=".63 .43 .008" pos="-.06 0 -.008" material="bed"/>
+    <camera name="overview" pos=".67 -1.12 .87" xyaxes=".843 .538 0 -.215 .335 .903" fovy="38"/>
+    <body name="guides"/>
+    <body name="source" pos="-.066 -.15 0">
+      <geom type="box" size=".094 .073 .006" pos="0 0 .006" material="metal"/>
+      <geom type="box" class="contact" size=".08 .06 .006" pos="0 0 .018" material="ink"/>
+      <geom type="box" class="contact" size=".07 .006 .011" pos="0 -.045 .027" material="blue"/>
+      <geom type="box" class="contact" size=".07 .006 .011" pos="0 .045 .027" material="blue"/>
+    </body>
+    <body name="socket" pos=".185 .075 0">
+      <geom type="box" size=".1 .082 .008" pos="0 0 .008" material="metal"/>
+      <geom type="box" class="contact" size=".08 .061 .016" pos="0 0 .032" material="blue"/>
+      <geom type="box" name="fixture_top" class="contact" size=".055 .04 .002" pos="0 0 .05" material="ink"/>
+      <geom type="box" class="contact" size=".048 .005 .018" pos="0 -.037 .058" material="metal"/>
+      <geom type="box" class="contact" size=".048 .005 .018" pos="0 .037 .058" material="metal"/>
+    </body>
+    <body name="part" pos="-.066 -.15 .054">
+      <freejoint name="part_free"/>
+      <inertial pos="0 0 0" mass=".095" diaginertia=".000050 .000060 .000055"/>
+      <geom type="box" name="workpiece" class="contact" size=".032 .026 .03" material="plug"/>
+      <geom type="box" size=".034 .028 .006" pos="0 0 .022" material="plug"/>
+      <geom type="box" size=".024 .019 .003" pos="0 0 .03" material="ink"/>
+      <geom type="box" size=".012 .005 .01" pos="0 -.029 .008" material="red"/>
+    </body>
+    <body name="column" pos="-.36 .135 0">
+      <geom type="box" size=".107 .108 .013" pos="0 0 .013" material="ink"/>
+      <geom type="cylinder" size=".089 .025" pos="0 0 .041" material="metal"/>
+      <geom type="cylinder" size=".082 .104" pos="0 0 .169"/>
+      <geom type="cylinder" size=".084 .006" pos="0 0 .227" material="red"/>
+      <geom type="cylinder" size=".068 .015" pos="0 0 .276" material="ink"/>
+      <body name="upper" pos="0 0 .323">
+        <joint name="base" type="hinge" axis="0 0 1"/>
+        <geom type="cylinder" size=".083 .036"/>
+        <geom type="box" size=".165 .063 .036" pos=".165 0 0"/>
+        <geom type="cylinder" size=".069 .036" pos=".33 0 0"/>
+        <geom type="cylinder" size=".061 .013" pos=".33 0 .045" material="ink"/>
+        <geom type="box" size=".091 .002 .004" pos=".154 -.064 .011" material="trim"/>
+        <body name="lower" pos=".33 0 .098">
+          <joint name="elbow" type="hinge" axis="0 0 1"/>
+          <geom type="cylinder" size=".077 .04"/>
+          <geom type="box" size=".161 .06 .04" pos=".161 0 0"/>
+          <geom type="cylinder" size=".063 .04" pos=".322 0 0"/>
+          <geom type="cylinder" size=".062 .009" pos="0 0 .048" material="metal"/>
+          <geom type="cylinder" size=".045 .01" pos="0 0 .056" material="trim"/>
+          <geom type="box" size=".06 .001 .009" pos=".146 -.061 0" material="ink"/>
+          <geom type="box" size=".012 .001 .009" pos=".073 -.061 0" material="red"/>
+          <geom type="cylinder" size=".041 .052" pos=".322 0 0" material="ink"/>
+          <body name="tip" gravcomp="1" pos=".322 0 -.421">
+            <joint name="lift" type="slide" axis="0 0 1"/>
+            <joint name="wrist" type="hinge" axis="0 0 1"/>
+            <geom type="cylinder" size=".022 .206" pos="0 0 .319" material="metal"/>
+            <geom type="cylinder" size=".028 .01" pos="0 0 .53" material="ink"/>
+            <geom type="cylinder" size=".041 .018" pos="0 0 .106" material="ink"/>
+            <geom type="cylinder" size=".043 .005" pos="0 0 .09" material="red"/>
+            <geom type="box" size=".068 .031 .022" pos="0 0 .067" material="trim"/>
+            <geom type="box" size=".048 .032 .005" pos="0 0 .045" material="metal"/>
+            <body name="left" gravcomp="1" pos="-.066 0 0">
+              <joint name="jaw" type="slide" axis="1 0 0" damping="2"/>
+              <geom type="box" size=".009 .02 .032" pos="0 0 .013" material="metal"/>
+              <geom type="box" name="left_pad" class="contact" size=".003 .018 .016" pos=".01 0 -.003" material="ink"/>
+            </body>
+            <body name="right" gravcomp="1" pos=".066 0 0">
+              <joint name="jaw_r" type="slide" axis="-1 0 0" damping="2"/>
+              <geom type="box" size=".009 .02 .032" pos="0 0 .013" material="metal"/>
+              <geom type="box" name="right_pad" class="contact" size=".003 .018 .016" pos="-.01 0 -.003" material="ink"/>
+            </body>
+            <camera name="wrist" pos=".07 -.18 .104" xyaxes=".936 .352 0 -.16 .44 .885" fovy="61"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position joint="base" kp="1250" dampratio="1"/>
+    <position joint="elbow" kp="1000" dampratio="1"/>
+    <position joint="lift" kp="3000" dampratio="1"/>
+    <position joint="wrist" kp="700" dampratio="1"/>
+    <position joint="jaw" kp="2600" dampratio="1"/>
+    <position joint="jaw_r" kp="2600" dampratio="1"/>
+  </actuator>
+</mujoco>

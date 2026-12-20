@@ -1,0 +1,9 @@
+{
+  "reference_variant":"A",
+  "path_mm":[[0,0,35],[0,0,8],[0,0,0]],
+  "probe_tolerance_mm":0.25,
+  "parts":{
+    "A":{"width_mm":20,"latch_x_mm":-6},
+    "B":{"width_mm":20,"latch_x_mm":6}
+  }
+}

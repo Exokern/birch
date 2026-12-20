@@ -1,0 +1,12 @@
+{
+  "session": "synthetic-only",
+  "reference": "Synthetic pulses, shared counter, fixed 2 ms offset in the camera timestamps",
+  "valid_until_ns": 5000000000,
+  "state": {"channel": "marker", "low": 0.2, "high": 0.8},
+  "cameras": {"front":{"box": [4,4,12,12], "low": 40, "high": 200}},
+  "streams": {
+    "state": {"source_clock":"counter", "timeline":"sim", "stamp":"measurement", "uncertainty_ms":0.25},
+    "action": {"source_clock":"counter", "timeline":"sim", "stamp":"issued", "uncertainty_ms":0.25},
+    "camera.front": {"source_clock":"counter", "timeline":"sim", "stamp":"exposure", "uncertainty_ms":0.25}
+  }
+}

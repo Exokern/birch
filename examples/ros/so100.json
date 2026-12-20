@@ -1,0 +1,14 @@
+{
+  "robot":"SO-100-like simulation",
+  "task":"Review arm and camera timing",
+  "method":"simulation",
+  "state":{
+    "names":["shoulder_pan","shoulder_lift","elbow_flex","wrist_flex","wrist_roll"],
+    "units":["rad","rad","rad","rad","rad"],
+    "hz":50
+  },
+  "cameras":{"front":{"width":128,"height":128,"hz":15},"wrist":{"width":128,"height":128,"hz":15}},
+  "clock":"shared",
+  "sync_ms":10,
+  "min_duration_s":1
+}

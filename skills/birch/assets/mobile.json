@@ -1,0 +1,14 @@
+{
+  "robot":"Example differential drive",
+  "task":"Track a marked lane",
+  "method":"teleoperation",
+  "state":{"names":["vx","wz"],"units":["m/s","rad/s"],"hz":50},
+  "action":{"names":["vx","wz"],"units":["m/s","rad/s"],"hz":20},
+  "action_kind":"command",
+  "cameras":{"front":{"width":640,"height":480,"hz":20}},
+  "clock":"unknown",
+  "sync_ms":15,
+  "min_duration_s":2,
+  "limit_s":90,
+  "coverage":{"curve":["left","right","straight"],"lighting":["diffuse","backlight"]}
+}

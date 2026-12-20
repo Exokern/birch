@@ -1,0 +1,5 @@
+{
+  "state":{"topic":"/odom","type":"nav_msgs/msg/Odometry","frame_id":"odom","child_frame_id":"base_link"},
+  "action":{"topic":"/operator_reference","type":"geometry_msgs/msg/TwistStamped","frame_id":"base_link"},
+  "camera.front":{"topic":"/front/image_raw","type":"sensor_msgs/msg/Image","frame_id":"front_optical_frame"}
+}

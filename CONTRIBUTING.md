@@ -1,0 +1,54 @@
+# Contributing to BIRCH
+
+Start with a task and an observable result. Include a small failing input, the current behavior, the proposed change and an independent countercheck. Prefer a configuration or a narrow adapter when an existing tool solves most of the problem. For a new integration, identify the upstream version, license, data handling and maintenance burden. Include evidence from a second configuration when claiming generality.
+
+Keep real machine and customer data out of this repository. Use synthetic fixtures or public data with traceable terms. Put third-party links, exact revisions, sizes and content hashes in a manifest. Make network access opt-in. Describe whether each result was calculated, simulated, observed on a test bench or observed during operation. Never require access to a real device for the default tests.
+
+## Local checks
+
+From a fresh checkout, with Git, Python and [uv](https://docs.astral.sh/uv/), run
+
+```sh
+uv venv --python 3.13 .venv
+uv pip install --python .venv ".[test]"
+. .venv/bin/activate
+ruff check .
+ruff format --check .
+python -m unittest discover -s tests -v
+python evaluations/recorder_trial.py
+```
+
+The package is installed as a copy. Reinstall after code changes. The portable skill is under `skills/birch`. Changes to it belong in this directory. The wheel packages the same guides, scripts and templates. Use `gh skill publish skills --dry-run` with a recent GitHub CLI to check discovery.
+
+For a test of the actual archive, run `uv build`. Install the wheel into a fresh environment and run the suite from the checkout. Inspect the skipped cases. Optional tests require the appropriate extras, local sample files or dedicated environments. See [setup](skills/birch/references/setup.md) and [observed version combinations](docs/validation.md#installation-and-environments).
+
+## Browser
+
+With the installed `birch` command on PATH, Node.js 22 and Chrome available locally, run
+
+```sh
+npm ci --prefix tests/browser
+PLAYWRIGHT_CHANNEL=chrome npm test --prefix tests/browser
+```
+
+The two flows create temporary local projects. They exercise both interface languages, episode decisions, replay, diagnostic-only recording, keyboard access and automated accessibility checks. To use Playwright's own Chromium, install that browser and omit `PLAYWRIGHT_CHANNEL`. These checks cover selected screens and require a browser installation.
+
+## Integration checks
+
+- Use `".[test,rosbag,simulation,camera,kinematics,baseline,vision]"` to exercise more local adapters. A generated video tests camera input without opening hardware. The optional simulation renderer needs a working graphics context.
+- Use `".[test,learning]"` in an isolated environment with `TEST_ACT=1` for CPU training, reloading and continuation. See [the learning experiments](docs/learning.md) for the optional PushT simulator and model checks. Use the absolute model root for `PUSHT_MODELS` and `PUSHT_DIFFUSION` after downloading and verifying the relevant checkpoints. `PUSHT_ROOT` expects `samples/lerobot` and an associated `policy/push-act` run.
+- Set `YAM_DIR` to a verified directory containing the `yam`, `pusht`, `so100` and `so101` samples for the public-data tests. Use `python evaluations/fetch_samples.py yam pusht so100 so101` to review sources and sizes. Add `--fetch LOCAL_DIR` only for authorized downloads.
+- Run the DDS tests only on a development machine isolated from robot networks. Use a matching ROS 2 installation with Cyclone DDS, rclpy, message packages, the `rosbag` extra and an unused local ROS domain. The tests create synthetic publishers. On a host with loopback interface `lo`, use the following configuration. On macOS substitute `lo0` for `lo`. Verify the interface and local discovery before running.
+
+```sh
+export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+export CYCLONEDDS_URI='<CycloneDDS><Domain><General><Interfaces><NetworkInterface name="lo"/></Interfaces><AllowMulticast>false</AllowMulticast></General></Domain></CycloneDDS>'
+EXOKERN_TEST_LOCAL_ROS=1 python -m unittest discover -s tests -p 'test_ros*.py' -v
+```
+
+For skill evaluation, generate unfamiliar tickets with `python evaluations/prepare.py NEW_DIRECTORY`, keep [the rubric](evaluations/rubric.md) separate and compare matched runs. Never use a hardware success claim to describe a model, software or manifest check.
+
+## Submitting a change
+
+Use a small pull request describing who benefits, how to reproduce the result, the baseline, any new dependencies and remaining limits. Keep new behavior vendor-neutral. Include failure and regression cases. Contributions are submitted under the repository's [Apache-2.0 license](LICENSE). Keep third-party attribution intact. Use [private reporting](SECURITY.md) for security concerns.

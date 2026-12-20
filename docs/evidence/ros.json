@@ -1,0 +1,117 @@
+{
+  "basis": "offline simulation recordings",
+  "hardware": "unverified",
+  "scope": "Files and source messages only. The simulation clock comes from the profile. The recording lacks verified action targets.",
+  "cases": [
+    {
+      "source_sha256": "ab404dab9a529fbe9b5b144b4cdb453f66cae0794bb05574667400bc1dbb80f9",
+      "source_window_ns": [
+        1700000000000000000,
+        1700000003000000000
+      ],
+      "duration_s": 2.66,
+      "sync_ms": 0.0,
+      "blockers": [
+        "action_target_unknown"
+      ],
+      "profile": "so100",
+      "streams": {
+        "state": {
+          "count": 134,
+          "hz": 50.0,
+          "max_gap_ms": 20.0
+        },
+        "camera.front": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        },
+        "camera.wrist": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        }
+      }
+    },
+    {
+      "source_sha256": "ab404dab9a529fbe9b5b144b4cdb453f66cae0794bb05574667400bc1dbb80f9",
+      "source_window_ns": [
+        1700000030000000000,
+        1700000033000000000
+      ],
+      "duration_s": 2.66,
+      "sync_ms": 0.0,
+      "blockers": [
+        "action_target_unknown"
+      ],
+      "profile": "so100",
+      "streams": {
+        "state": {
+          "count": 134,
+          "hz": 50.0,
+          "max_gap_ms": 20.0
+        },
+        "camera.front": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        },
+        "camera.wrist": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        }
+      }
+    },
+    {
+      "source_sha256": "ab404dab9a529fbe9b5b144b4cdb453f66cae0794bb05574667400bc1dbb80f9",
+      "source_window_ns": [
+        1700000060000000000,
+        1700000063000000000
+      ],
+      "duration_s": 2.66,
+      "sync_ms": 0.0,
+      "blockers": [
+        "action_target_unknown"
+      ],
+      "profile": "so100",
+      "streams": {
+        "state": {
+          "count": 134,
+          "hz": 50.0,
+          "max_gap_ms": 20.0
+        },
+        "camera.front": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        },
+        "camera.wrist": {
+          "count": 40,
+          "hz": 15.0,
+          "max_gap_ms": 80.0
+        }
+      }
+    },
+    {
+      "source_sha256": "3031cffc9de0eee2ee4d843573eda27c63d44c4c60166e874711ce97c85e883c",
+      "source_window_ns": [
+        0,
+        9223372036854775808
+      ],
+      "duration_s": 64.77,
+      "sync_ms": null,
+      "blockers": [
+        "action_target_unknown"
+      ],
+      "profile": "mobile",
+      "streams": {
+        "state": {
+          "count": 1906,
+          "hz": 29.412,
+          "max_gap_ms": 34.0
+        }
+      }
+    }
+  ]
+}

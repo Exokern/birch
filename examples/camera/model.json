@@ -1,0 +1,8 @@
+{
+  "function": "locate the part for grasping",
+  "input": "observation.images.wrist",
+  "topic": "/wrist/image",
+  "type": "sensor_msgs/msg/Image",
+  "frame_id": "wrist_optical_frame",
+  "reliability": "reliable"
+}

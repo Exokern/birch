@@ -1,0 +1,41 @@
+{
+  "input": "generated signals through stdin and loopback only",
+  "hardware": "unverified",
+  "streams": {
+    "state": {
+      "count": 301,
+      "hz": 100.0,
+      "max_gap_ms": 10.0
+    },
+    "action": {
+      "count": 301,
+      "hz": 100.0,
+      "max_gap_ms": 10.0
+    },
+    "camera.front": {
+      "count": 91,
+      "hz": 30.0,
+      "max_gap_ms": 33.3333
+    },
+    "camera.wrist": {
+      "count": 91,
+      "hz": 30.0,
+      "max_gap_ms": 33.3333
+    }
+  },
+  "sample_window_s": 3.0,
+  "elapsed_s": 3.02,
+  "file_bytes": 36010480,
+  "image_resolution": [
+    640,
+    480
+  ],
+  "time_budget_ms": 8.0,
+  "max_skew_ms": 3.333333,
+  "clock_error_ms": 1.2,
+  "grip_closures_s": [
+    0.75
+  ],
+  "selected_pending": 0,
+  "selected_after_result": 1
+}

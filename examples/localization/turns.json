@@ -1,0 +1,13 @@
+{
+  "max_error_rad":0.003,
+  "min_rate_span_rad_s":0.5,
+  "runs":[
+    {"id":"stationary","set":"fit","omega_rad_s":0.0,"bearing_error_rad":0.0002},
+    {"id":"left-slow","set":"fit","omega_rad_s":0.4,"bearing_error_rad":0.0315},
+    {"id":"right-slow","set":"fit","omega_rad_s":-0.4,"bearing_error_rad":-0.0324},
+    {"id":"left-fast","set":"fit","omega_rad_s":1.0,"bearing_error_rad":0.0801},
+    {"id":"right-fast","set":"fit","omega_rad_s":-1.0,"bearing_error_rad":-0.0799},
+    {"id":"left-unseen","set":"holdout","omega_rad_s":0.75,"bearing_error_rad":0.0604},
+    {"id":"right-unseen","set":"holdout","omega_rad_s":-0.55,"bearing_error_rad":-0.0446}
+  ]
+}

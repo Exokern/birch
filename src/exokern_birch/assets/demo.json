@@ -1,0 +1,19 @@
+{
+  "robot": "SCARA · S4",
+  "task": "Connector transfer",
+  "method": "simulation",
+  "state": {"names":["base","elbow","lift","wrist","gripper"],"units":["rad","rad","m","rad","fraction"],"hz":100},
+  "action": {"names":["base","elbow","lift","wrist","gripper"],"units":["rad","rad","m","rad","fraction"],"hz":100},
+  "action_kind": "command",
+  "gripper": {"name":"gripper","open":0.0,"closed":1.0,"require_close":true},
+  "cameras": {
+    "wrist": {"width":512,"height":320,"hz":20},
+    "overview": {"width":512,"height":320,"hz":20}
+  },
+  "clock": "shared",
+  "sync_ms": 8,
+  "min_duration_s": 2,
+  "limit_s": 30,
+  "reference_tags": {"position":"center","orientation":"straight"},
+  "coverage": {"position":["center","rear-left","rear-right"],"orientation":["straight","angled"]}
+}

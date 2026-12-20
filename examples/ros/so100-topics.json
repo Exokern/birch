@@ -1,0 +1,5 @@
+{
+  "state":{"topic":"/joint_states","type":"sensor_msgs/msg/JointState","frame_id":"base_link"},
+  "camera.wrist":{"topic":"/camera/wrist/image_raw/compressed","type":"sensor_msgs/msg/CompressedImage","frame_id":"wrist_optical_frame"},
+  "camera.front":{"topic":"/camera/front/image_raw/compressed","type":"sensor_msgs/msg/CompressedImage","frame_id":"front_optical_frame"}
+}

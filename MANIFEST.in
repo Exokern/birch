@@ -1,0 +1,10 @@
+include LICENSE NOTICE CONTRIBUTING.md SECURITY.md CHANGELOG.md uv.lock
+recursive-include skills/birch *.py *.md *.json *.txt
+recursive-include docs *.md *.json *.png
+recursive-include examples *.json *.yaml *.urdf *.py *.md
+recursive-include simulation *.py
+recursive-include evaluations *.py *.md *.json
+recursive-include tests *.py
+include tests/browser/package.json tests/browser/package-lock.json tests/browser/recorder.test.mjs
+prune tests/browser/node_modules
+global-exclude __pycache__ *.py[cod] .DS_Store

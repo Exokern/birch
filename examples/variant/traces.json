@@ -1,0 +1,8 @@
+[
+  {"id":"a-1","variant":"A","end_reached":true,"signals":[{"x_mm":-6,"locked":true}]},
+  {"id":"a-2","variant":"A","end_reached":true,"signals":[{"x_mm":-6,"locked":false}]},
+  {"id":"b-1","variant":"B","end_reached":true,"signals":[{"x_mm":-6,"locked":false},{"x_mm":6,"locked":true}]},
+  {"id":"b-2","variant":"B","end_reached":true,"signals":[{"x_mm":-6,"locked":true},{"x_mm":6,"locked":false}]},
+  {"id":"b-3","variant":"B","end_reached":true,"signals":[]},
+  {"id":"b-4","variant":"B","end_reached":false,"signals":[{"x_mm":6,"locked":false}]}
+]

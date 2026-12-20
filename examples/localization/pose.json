@@ -1,0 +1,11 @@
+{
+  "max_error_rad":0.003,
+  "min_rate_span_rad_s":0.5,
+  "runs":[
+    {"id":"still","set":"fit","omega_rad_s":0.0,"bearing_error_rad":0.0201},
+    {"id":"left","set":"fit","omega_rad_s":0.8,"bearing_error_rad":0.0199},
+    {"id":"right","set":"fit","omega_rad_s":-0.8,"bearing_error_rad":0.0203},
+    {"id":"left-2","set":"holdout","omega_rad_s":0.5,"bearing_error_rad":0.0198},
+    {"id":"right-2","set":"holdout","omega_rad_s":-1.0,"bearing_error_rad":0.0201}
+  ]
+}

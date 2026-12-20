@@ -1,0 +1,24 @@
+{
+  "joint_rows": 76307,
+  "joint_physical_rows": 76609,
+  "excluded_conflicts": {
+    "168": 302
+  },
+  "different_states": 302,
+  "different_actions": 284,
+  "joint_revision": "c56057329fca55ccaa77d93ea8ff15827a7a2084",
+  "pose_revision": "d792b947935cfad31a5e0c3d7490594a1a6c4e1d",
+  "input_files": 207,
+  "input_manifest_sha256": "bd24fe5caac1b76eb3b024f515ef1d1b220d5173dcb05091f4e7d9c52a491aaf",
+  "pose_rows": 30462,
+  "median_pose_interval_s": 0.100021,
+  "max_nominal_duration_gap_s": 0.08,
+  "paired_mae": 0.007702,
+  "shifted_mae": 0.171052,
+  "inverted_mae": 0.893005,
+  "pairs_beating_shift": 200,
+  "no_close_command_above_half": [
+    "20260818T004003534366",
+    "20260818T005359521504"
+  ]
+}

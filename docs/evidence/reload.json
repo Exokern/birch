@@ -1,0 +1,12 @@
+{
+  "basis": "simulation",
+  "hardware": "unverified",
+  "authority": "none",
+  "matches_run": true,
+  "successes": {
+    "nearest": 2,
+    "regression": 8
+  },
+  "starts": 8,
+  "model_sha256": "ea61da4033375cb65d4df38770dd4e290399e1abee90a1a91a1a3aa72fce9b9f"
+}

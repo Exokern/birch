@@ -1,0 +1,48 @@
+{
+  "source_frame": "estimated_base",
+  "target_frame": "base",
+  "input_sha256": "2099f0f3487cbf03052656dcf5684c747b2622194fa0c20e5a62bf0b71a1542f",
+  "basis": "calculation",
+  "clock_alignment": "unverified",
+  "hardware": "unverified",
+  "authority": "none",
+  "scipy": "1.18.1",
+  "geometry": {
+    "status": "candidate_supported",
+    "fit": 4,
+    "test": 4,
+    "current_fit_max_m": 0.006000000000000005,
+    "current_test_max_m": 0.006000000000000005,
+    "candidate_fit_max_m": 5.887846720064156e-17,
+    "candidate_test_max_m": 3.98609107286759e-17,
+    "candidate": {
+      "xyz_m": [
+        0.0,
+        -0.005999999999999978,
+        6.938893903907228e-17
+      ],
+      "xyzw": [
+        1.9729511026431237e-16,
+        -2.2732933073390477e-17,
+        -1.7596542795619987e-17,
+        1.0
+      ]
+    }
+  },
+  "motion": {
+    "status": "possible_time_offset",
+    "offset_s": 0.01999999999999995,
+    "without_delay_max_m": {
+      "fit": 0.0049999999999999906,
+      "test": 0.006000000000000019
+    },
+    "with_delay_max_m": {
+      "fit": 1.4304896245381992e-17,
+      "test": 4.654751537338637e-17
+    },
+    "convention": "target minus transformed source equals target-frame velocity times offset. Verify independently."
+  },
+  "tolerance_m": 0.001,
+  "uncertainty_m": 0.0002,
+  "scope": "Rigid corresponding 3D points in metres. Motion assumes locally constant velocity. This is neither a clock reference nor a device configuration."
+}

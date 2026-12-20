@@ -1,0 +1,40 @@
+{
+  "versions": {
+    "gym-pusht": "0.1.8",
+    "lerobot": "0.7.1",
+    "torch": "2.15.0",
+    "pymunk": "6.11.1",
+    "numpy": "2.5.5",
+    "diffusers": "0.39.0"
+  },
+  "basis": "model calls in simulation, concurrent local workload",
+  "scope": "Per-call wall times include action selection. CPU scheduling and environment vary. No real-time or hardware claim.",
+  "steps_per_trial": 300,
+  "cpu_threads": 3,
+  "policies": {
+    "vqbet_pusht": {
+      "source": "lerobot/vqbet_pusht",
+      "revision": "7ce0176df21f24097fec4f1d3ffbb95573eaffc3",
+      "calls": 7264,
+      "clipped": 0,
+      "over_100ms": 6,
+      "max_ms": 162.867291
+    },
+    "act_pusht": {
+      "source": "aadarshram/act_pusht",
+      "revision": "6d403b142934aaef61fc07f5eec1515c4325751f",
+      "calls": 9000,
+      "clipped": 26,
+      "over_100ms": 0,
+      "max_ms": 39.404792
+    },
+    "diffusion_pusht": {
+      "source": "lerobot/diffusion_pusht",
+      "revision": "046fc281b07dcb97b191aaf3d48b457347f3dabe",
+      "calls": 6517,
+      "clipped": 0,
+      "over_100ms": 827,
+      "max_ms": 8603.639667
+    }
+  }
+}
