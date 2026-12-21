@@ -1,6 +1,6 @@
 # How BIRCH chooses tools
 
-The starting point is the user's task, the present system and a test that could disprove success. The user can keep an existing stack, accept a recommendation, change one component or skip setup. A new operator can start by describing what they want. A specialist can name an exact stack and benchmark. See [the setup guide](../skills/birch/references/setup.md).
+The starting point is the user's task, the present system and a test that could disprove success. The user can keep an existing stack, accept a recommendation, change one component or skip setup. A new operator can start by describing what they want. A specialist can name an exact stack and benchmark. See [the setup guide](../skills/birch-robotics-engineer/references/setup.md).
 
 ## Lessons from existing tools
 
@@ -43,7 +43,7 @@ The review used three focused searches, primary source inspection and counterexa
 
 ## Decide when to build
 
-Search beyond the [pinned catalog](../skills/birch/assets/catalog.json). An upstream link is a candidate and requires review. An inaccessible option stays untested. Preserve the incumbent and compare the same input, test version, budget and outcome. Record a remaining failure, the smallest remedy, expected benefit, upkeep and the result that would retire it. Try configuration, a narrow adapter or an upstream contribution before proposing a product.
+Search beyond the [pinned catalog](../skills/birch-robotics-engineer/assets/catalog.json). An upstream link is a candidate and requires review. An inaccessible option stays untested. Preserve the incumbent and compare the same input, test version, budget and outcome. Record a remaining failure, the smallest remedy, expected benefit, upkeep and the result that would retire it. Try configuration, a narrow adapter or an upstream contribution before proposing a product.
 
 The [brand swap check](../tests/test_selection.py) changes names and order with all technical evidence fixed. It expects reuse, one adapter or an open result in three distinct cases. It tests the comparison code. Independent evaluation of an agent's supplier search remains a separate question.
 

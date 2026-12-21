@@ -1,12 +1,12 @@
-schema_version: "0.2"
+schema_version: "0.3"
 id: "com.exokern.birch-simulated-transfer"
 name: "BIRCH simulated connector transfer"
 summary: "Compare learned and geometric transfers using the same MuJoCo scene, demonstrations and held-out poses."
 what_it_does: "A simulated arm transfers a part. The exercise scores the final position, orientation, contacts and rest interval independently of the arm endpoint."
-version: "1.1.1"
+version: "1.2.0"
 source:
   type: "github"
-  url: "https://github.com/Exokern/birch/tree/v1.1.1"
+  url: "https://github.com/Exokern/birch/tree/v1.2.0"
 package:
   type: "skill_pack"
   license: "Apache-2.0"
@@ -16,6 +16,23 @@ task:
   categories: ["grasping", "simulation"]
   contact_rich: true
   objects: ["simulated connector", "support fixture"]
+success_criterion:
+  task: stable-transfer
+  controller: arm-endpoint
+  lineage:
+    fixture-observer:
+    - part-state
+    - contact-state
+  rules:
+  - signal: rest_s
+    sources:
+    - fixture-observer
+    unit: s
+    op: ge
+    threshold: 0.5
+    from_ms: 9500
+    through_ms: 9500
+    max_gap_ms: 10
 compatibility:
   robots:
     - vendor: "custom"
@@ -37,7 +54,7 @@ simulation_support:
   notes: "The publisher exercised the example on generated inputs. Recheck with the installed physics engine and package versions."
   evidence:
     - type: "other"
-      url: "https://github.com/Exokern/birch/blob/v1.1.1/docs/validation.md"
+      url: "https://github.com/Exokern/birch/blob/v1.2.0/docs/validation.md"
 hardware_tested:
   status: "not_tested"
   notes: "This example has no link to physical equipment."
@@ -71,7 +88,7 @@ metadata_review:
   notes: "Schema validation covers the skill description. The separate exercise supplies the simulation evidence."
   evidence:
     - type: "other"
-      url: "https://github.com/Exokern/birch/blob/v1.1.1/tests/test_practice.py"
+      url: "https://github.com/Exokern/birch/blob/v1.2.0/tests/test_practice.py"
 known_limitations:
   - "Initial pose is supplied directly. No learned perception is evaluated."
   - "The result depends on the simulated contact, shape and controller assumptions."

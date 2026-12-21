@@ -6,6 +6,7 @@ import json
 import math
 import operator
 from collections import Counter, defaultdict
+from fractions import Fraction
 from hashlib import sha256
 from pathlib import Path
 
@@ -73,7 +74,13 @@ def validate(plan):
     rules = plan["rules"]
     require(isinstance(rules, list) and rules, "provide at least one acceptance rule")
     for rule in rules:
-        fields(rule, "signal unit sources op threshold from_ms through_ms max_gap_ms")
+        fields(
+            rule,
+            "signal unit sources op threshold from_ms through_ms max_gap_ms"
+            + (" absolute_error" if "absolute_error" in rule else ""),
+        )
+        error = rule.get("absolute_error", 0)
+        require(number(error) and error >= 0, "expected a nonnegative absolute error bound")
         require(named(rule["signal"]) and named(rule["unit"]), "signal and unit required")
         require(rule["op"] in OPS and number(rule["threshold"]), "invalid threshold")
         sources = rule["sources"]
@@ -94,9 +101,23 @@ def validate(plan):
     require(len({r["signal"] for r in rules}) == len(rules), "duplicate rule signal")
 
 
+def verdict(rule, value):
+    """Classify the entire measurement interval. Compare decimal inputs exactly."""
+    error = rule.get("absolute_error", 0)
+    op = OPS[rule["op"]]
+    if not error:
+        return op(value, rule["threshold"])
+    x, e, cut = (Fraction(str(v)) for v in (value, error, rule["threshold"]))
+    lo, hi = x - e, x + e
+    if op is operator.eq:
+        return None if lo <= cut <= hi else False
+    return op(lo, cut) if op(lo, cut) == op(hi, cut) else None
+
+
 def adjudicate(rule, rows, roots, controller, aligned):
     used = roots(controller).copy()
     reasons = []
+    shared = False
     failed = set()
     outcomes = defaultdict(set)
     window = (rule["from_ms"], rule["through_ms"])
@@ -104,6 +125,7 @@ def adjudicate(rule, rows, roots, controller, aligned):
         raw = roots(source)
         if used & raw:
             reasons.append(f"{source}: shared origin")
+            shared = True
         used.update(raw)
         values = {}
         for row in rows.get((source, rule["signal"]), []):
@@ -114,7 +136,10 @@ def adjudicate(rule, rows, roots, controller, aligned):
             if row["independent"] is not True or row["unit"] != rule["unit"] or value is None:
                 reasons.append(f"{source}: invalid witness at {t} ms")
                 continue
-            met = OPS[rule["op"]](value, rule["threshold"])
+            met = verdict(rule, value)
+            if met is None:
+                reasons.append(f"{source}: measurement uncertainty at {t} ms")
+                continue
             outcomes[t].add(met)
             if not met:
                 failed.add(t)
@@ -129,7 +154,7 @@ def adjudicate(rule, rows, roots, controller, aligned):
     conflict = sorted(t for t, s in outcomes.items() if len(s) > 1)
     if not aligned:
         reasons.append("time reference unknown")
-    if conflict and aligned:
+    if conflict and aligned and not shared:
         status = "conflict"
     elif reasons:
         status = "unknown"
@@ -203,10 +228,70 @@ def evaluate(plan, log):
     }
 
 
+def summarize(schedule, result):
+    """Account for absent trials using an independently supplied ordered roster."""
+    fields(schedule, "task cycles")
+    require(schedule["task"] == result["task"], "series task mismatch")
+    cycles = schedule["cycles"]
+    require(isinstance(cycles, list) and cycles, "expected the ordered cycle list")
+    layout = {}
+    for row in cycles:
+        fields(row, "id variant")
+        require(
+            named(row["id"]) and named(row["variant"]) and row["id"] not in layout,
+            "invalid or duplicate planned cycle",
+        )
+        layout[row["id"]] = row["variant"]
+    actual = {row["id"]: row for row in result["trials"]}
+    require(actual.keys() <= layout.keys(), "unexpected cycle outside the plan")
+    total, variants, signals = Counter(), defaultdict(Counter), defaultdict(Counter)
+    missing = []
+    streak = 0
+    longest = {"count": 0, "start": None, "end": None}
+    for key, variant in layout.items():
+        row = actual.get(key)
+        if row is None:
+            state = "missing"
+            missing.append(key)
+        else:
+            state = row["status"]
+            for witness in row["rules"]:
+                signals[witness["signal"]][witness["status"]] += 1
+        total[state] += 1
+        variants[variant][state] += 1
+        if state == "fail":
+            if not streak:
+                first = key
+            streak += 1
+            if streak > longest["count"]:
+                longest = {"count": streak, "start": first, "end": key}
+        else:
+            streak = 0
+
+    def counts(counter):
+        return {k: counter[k] for k in (*STATES, "missing")}
+
+    return {
+        "planned": len(layout),
+        "observed": len(actual),
+        "total": counts(total),
+        "missing": missing,
+        "pass_count_bounds": [total["pass"], len(layout) - total["fail"]],
+        "longest_failure_run": longest,
+        "by_variant": {k: counts(v) for k, v in variants.items()},
+        "by_signal": {k: counts(v | Counter(missing=len(missing))) for k, v in signals.items()},
+        "scope": "Observed classifications under this plan. Bounds treat unresolved and absent observations as either outcome. No extrapolation to future cycles.",
+    }
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("criteria", type=Path)
     cli.add_argument("observations", type=Path)
+    cli.add_argument(
+        "--series", type=Path, help="predeclared cycle IDs and variants, in planned order"
+    )
+    cli.add_argument("--summary", action="store_true", help="omit per-trial detail")
     cli.add_argument(
         "--strict",
         action="store_true",
@@ -219,9 +304,18 @@ def main():
         result["sha256"] = {
             key: sha256(b).hexdigest() for key, b in zip(("criteria", "observations"), blobs)
         }
+        if args.series:
+            schedule = args.series.read_bytes()
+            result["series"] = summarize(json.loads(schedule, object_pairs_hook=unique), result)
+            result["sha256"]["series"] = sha256(schedule).hexdigest()
+        observed = len(result["trials"])
+        if args.summary:
+            del result["trials"]
         print(json.dumps(result, allow_nan=False, indent=2))
         if args.strict and (
-            result["counts"]["pass"] != len(result["trials"]) or result["false_negatives"]
+            result["counts"]["pass"] != observed
+            or result["false_negatives"]
+            or result.get("series", {}).get("missing")
         ):
             raise SystemExit(3)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError, KeyError) as exc:

@@ -4,18 +4,21 @@ import hashlib
 import os
 import platform
 import sys
+from bisect import bisect_right
 from contextlib import redirect_stdout
 from importlib.metadata import version
+from itertools import pairwise
 from time import perf_counter
 from uuid import uuid4
 
 import numpy as np
 
+from .dataset import names
 from .export import output_folder
 from .native import local_info
 from .robot_check.scripts import robot_check
 from .robot_policy_deployment.scripts import edge
-from .robot_policy_deployment.scripts.edge_runtime import input_digest, tensor_hash
+from .robot_policy_deployment.scripts.edge_runtime import check_views, input_digest, tensor_hash
 from .skill.scripts.project import append, require
 
 STATE = "observation.state"
@@ -45,7 +48,7 @@ def reconcile(c, cfg, info):
             and source[name]["dtype"] == "float32"
             and spec["type"] == key.upper()
             and spec["shape"] == source[name]["shape"] == [len(c[key]["names"])]
-            and source[name].get("names") == c[key]["names"],
+            and names(info, name, explicit=True) == c[key]["names"],
             f"check names, dtype and shape for {name}",
         )
     for policy_name, source_name in c["images"].items():
@@ -104,6 +107,7 @@ def collect(row, keymap):
             )
             v = np.rint(v.transpose(1, 2, 0) * 255).astype(np.uint8)
         values[source] = v
+    check_views(values)
     return values
 
 
@@ -180,6 +184,53 @@ def runner_for(checkpoint, c, device):
     )
 
 
+def center_frames(meta, width):
+    """Use the same number of adjacent observations from every original episode."""
+    require(
+        type(width) is int and width >= 2 and width * meta.total_episodes <= 10000,
+        "choose at least 2 adjacent frames per episode and up to 10000 total",
+    )
+    selected = []
+    for episode, (start, end) in enumerate(
+        zip(meta.episodes["dataset_from_index"], meta.episodes["dataset_to_index"], strict=True)
+    ):
+        require(end - start >= width, f"episode {episode} shorter than requested window")
+        first = start + (end - start - width) // 2
+        selected.extend(range(first, first + width))
+    return selected
+
+
+def episode_window(root, meta, indices):
+    """Translate absolute frame numbers to LeRobot's selected-episode row numbers."""
+    bounds = [0, *meta.episodes["dataset_to_index"]]
+    require(
+        len(bounds) == meta.total_episodes + 1
+        and bounds[-1] == meta.total_frames
+        and bounds[:-1] == list(meta.episodes["dataset_from_index"])
+        and all(a < b for a, b in pairwise(bounds)),
+        "check the original LeRobot episode offsets",
+    )
+    episodes, offsets = [], []
+    length = 0
+    for index in indices:
+        require(0 <= index < bounds[-1], "requested frame outside dataset")
+        episode = bisect_right(bounds, index) - 1
+        if not episodes or episode != episodes[-1]:
+            files = [("data", meta.get_data_file_path(episode))]
+            files.extend((key, meta.get_video_file_path(episode, key)) for key in meta.video_keys)
+            for stream, file in files:
+                path = root / file
+                require(
+                    path.is_file() and path.stat().st_size,
+                    f"episode {episode} missing local {stream} file {file}",
+                )
+            episodes.append(episode)
+            start = length - bounds[episode]
+            length += bounds[episode + 1] - bounds[episode]
+        offsets.append(start + index)
+    return episodes, offsets
+
+
 def run_local(
     checkpoint,
     dataset,
@@ -193,8 +244,13 @@ def run_local(
     device,
     inputs,
     all_episodes,
+    indices=None,
+    per_episode=None,
 ):
+    for var in ("HF_HUB_OFFLINE", "HF_DATASETS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY"):
+        os.environ[var] = "1"
     import torch
+    from lerobot.datasets.dataset_metadata import LeRobotDatasetMetadata
     from lerobot.datasets.lerobot_dataset import LeRobotDataset
     from lerobot.inference import ObservationSnapshot
 
@@ -206,10 +262,24 @@ def run_local(
     )
     torch.set_num_threads(threads)
     torch.manual_seed(0)
-    data = LeRobotDataset(
-        "local/recordings", root=dataset, download_videos=False, video_backend="pyav"
+    meta = LeRobotDatasetMetadata("local/recordings", root=dataset)
+    if per_episode is not None:
+        indices = center_frames(meta, per_episode)
+    selected = range(start, start + frames) if indices is None else indices
+    require(
+        len(selected) == frames
+        and len(selected) > 0
+        and (indices is None or sorted(set(selected)) == list(selected)),
+        "requested frames exceed dataset or are not ordered",
     )
-    require(start + frames <= len(data), "requested frames exceed dataset")
+    episodes, offsets = episode_window(dataset, meta, selected)
+    data = LeRobotDataset(
+        "local/recordings",
+        root=dataset,
+        episodes=episodes,
+        download_videos=False,
+        video_backend="pyav",
+    )
     runner = runner_for(checkpoint, c, device)
     run_id = uuid4().hex
     trace = {
@@ -225,6 +295,10 @@ def run_local(
         "samples": [],
         "scope": "Fresh predictions. Includes first invocation. Excludes file IO, sensor transport, and controller.",
     }
+    if per_episode is not None:
+        trace["scope"] += (
+            f" Sampled {per_episode} adjacent frames at each episode center. Other frames unchecked."
+        )
     logs = {}
     index = {"source_sha256": fingerprint, "contract": c, "samples": []}
     captured = []
@@ -241,13 +315,14 @@ def run_local(
     handle = runner.policy.model.register_forward_pre_hook(hook)
     try:
         episode = None
-        for t in range(start, start + frames):
-            row = data[t]
+        for offset, t in enumerate(selected):
+            row = data[offsets[offset]]
+            require(int(row["index"]) == t, "recording index differs from requested frame")
             current = int(row["episode_index"])
             if current != episode:
                 require(
                     episode is None or all_episodes,
-                    "choose a window in one episode or --all-episodes",
+                    "choose a window in one episode, --frames-per-episode or --all-episodes",
                 )
                 require(current >= 0 and current not in logs, "invalid or repeated episode index")
                 episode = current
@@ -272,7 +347,7 @@ def run_local(
             task_digest = hashlib.sha256(snapshot.task.encode()).hexdigest()
             digest = input_digest(values, task_digest, snapshot.capture_time)
             if inputs:
-                np.savez(inputs / f"{t - start:06d}.npz", **values)
+                np.savez(inputs / f"{offset:06d}.npz", **values)
                 index["samples"].append(
                     {
                         "id": sample_id,
@@ -314,6 +389,7 @@ def replay(
     device,
     save_inputs=False,
     all_episodes=False,
+    per_episode=None,
 ):
     require(
         2 <= frames <= 10000 and start >= 0 and 1 <= threads <= 64,
@@ -328,7 +404,19 @@ def replay(
     )
     cfg = edge.read(root / "config.json")
     info = local_info(dataset)
-    if all_episodes:
+    if per_episode is not None:
+        require(
+            not all_episodes and start == 0 and type(per_episode) is int and per_episode >= 2,
+            "--frames-per-episode requires start 0 and at least two adjacent frames",
+        )
+        count = info["total_episodes"]
+        require(
+            type(count) is int and 0 < count <= 10000 // per_episode,
+            "use 2 to 10000 samples in total",
+        )
+        frames = count * per_episode
+        all_episodes = True
+    elif all_episodes:
         frames = info["total_frames"]
         require(
             start == 0 and type(frames) is int and 2 <= frames <= 10000,
@@ -343,8 +431,6 @@ def replay(
         if inputs:
             inputs.mkdir(mode=0o700)
             (inputs / ".gitignore").write_text("*\n", encoding="utf-8")
-        for var in ("HF_HUB_OFFLINE", "HF_DATASETS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY"):
-            os.environ[var] = "1"
         try:
             with redirect_stdout(sys.stderr):
                 trace, req, logs = run_local(
@@ -360,6 +446,7 @@ def replay(
                     device,
                     inputs,
                     all_episodes,
+                    per_episode=per_episode,
                 )
         except ImportError as exc:
             raise ValueError(f"install the learning extra with Python 3.12+ ({exc})") from exc

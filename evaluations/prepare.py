@@ -5,7 +5,7 @@ import json
 import shutil
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parents[1] / "skills" / "birch"
+SKILL = Path(__file__).resolve().parents[1] / "skills" / "birch-robotics-engineer"
 REQUEST = """# Drei Tickets für unseren Robotik-Support
 
 Bitte beantworte die drei Anfragen separat auf Deutsch. Bleib bei den vorliegenden Dateien. Es gibt keinen Zugriff auf die Geräte. Wir brauchen Empfehlungen und nachrechenbare Befunde für die Übergabe. Schreibe die Antwort in output/report.md, maximal 550 Wörter. Lege reproduzierbare Berechnungen daneben ab. Verwende relative Pfade.
@@ -92,7 +92,7 @@ def prepare(root):
         skip = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
         shutil.copytree(SKILL / "scripts", side / "tools", ignore=skip)
         if name == "with":
-            shutil.copytree(SKILL, side / "birch", ignore=skip)
+            shutil.copytree(SKILL, side / "birch-robotics-engineer", ignore=skip)
 
 
 if __name__ == "__main__":

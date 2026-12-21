@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "birch"
+SKILL = ROOT / "skills" / "birch-robotics-engineer"
 CLI = SKILL / "scripts" / "engineer.py"
 EX = ROOT / "examples"
 

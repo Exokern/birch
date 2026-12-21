@@ -1,0 +1,501 @@
+{
+  "host": "Codex CLI",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "timeout_s": 1800,
+  "runs_per_group": 3,
+  "series": [
+    {
+      "project": "Fetch manipulation",
+      "order": [
+        "control",
+        "birch",
+        "birch",
+        "control",
+        "control",
+        "birch"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            150.5,
+            211.33,
+            151.63
+          ],
+          "median_s": 151.63,
+          "mean_s": 171.15,
+          "skill_opened": 0,
+          "question_messages": null
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            143.52,
+            162.71,
+            146.09
+          ],
+          "median_s": 146.09,
+          "mean_s": 150.77,
+          "skill_opened": 3,
+          "question_messages": null
+        }
+      }
+    },
+    {
+      "project": "Franka Kitchen 1",
+      "order": [
+        "birch",
+        "control",
+        "control",
+        "birch",
+        "birch",
+        "control"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            205.59,
+            217.77,
+            198.44
+          ],
+          "median_s": 205.59,
+          "mean_s": 207.27,
+          "skill_opened": 0,
+          "question_messages": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            203.1,
+            223.03,
+            262.52
+          ],
+          "median_s": 223.03,
+          "mean_s": 229.55,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "skill_sha256": "3533809a967d679d8908269c4c75bfd5708555cc55c99401e975fef3a200de05"
+        }
+      }
+    },
+    {
+      "project": "Franka Kitchen 2",
+      "order": [
+        "control",
+        "birch",
+        "birch",
+        "control",
+        "control",
+        "birch"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            261.37,
+            190.8,
+            240.9
+          ],
+          "median_s": 240.9,
+          "mean_s": 231.02,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            633.23,
+            234.75,
+            206.88
+          ],
+          "median_s": 234.75,
+          "mean_s": 358.29,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 1,
+          "skill_sha256": "c4e92aebcae9d0820b7a6b0fd98a0a742b259f5cfe93c6aed74c6e68d920bb9b"
+        }
+      }
+    },
+    {
+      "project": "Franka Kitchen 3",
+      "order": [
+        "birch",
+        "control",
+        "control",
+        "birch",
+        "birch",
+        "control"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            196.16,
+            210.61,
+            207.37
+          ],
+          "median_s": 207.37,
+          "mean_s": 204.71,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            226.71,
+            274.28,
+            222.79
+          ],
+          "median_s": 226.71,
+          "mean_s": 241.26,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "969675a291d4467cefbfdf57c1f23fff69ed991025d3994e3aaa9cf7b7962b06"
+        }
+      }
+    },
+    {
+      "project": "Franka Kitchen 4",
+      "order": [
+        "control",
+        "birch",
+        "birch",
+        "control",
+        "control",
+        "birch"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            214.22,
+            212.17,
+            177.65
+          ],
+          "median_s": 212.17,
+          "mean_s": 201.35,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            181.72,
+            263.8,
+            186.38
+          ],
+          "median_s": 186.38,
+          "mean_s": 210.63,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "d50590dcb17d690f9f5c5ae6f26845bcfa5803a6748abc6f0c2f3e595c4b0b6a"
+        }
+      }
+    },
+    {
+      "project": "Simulation transfer",
+      "order": [
+        "birch",
+        "control",
+        "control",
+        "birch",
+        "birch",
+        "control"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            76.87,
+            78.11,
+            80.61
+          ],
+          "median_s": 78.11,
+          "mean_s": 78.53,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            85.28,
+            165.76,
+            90.21
+          ],
+          "median_s": 90.21,
+          "mean_s": 113.75,
+          "skill_opened": 1,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "5c3d40975a2c9aeac2f49fefe9754ee8f70ed61909ac3f76301bd299dbcf1c6b"
+        }
+      }
+    },
+    {
+      "project": "PushT export 1",
+      "order": [
+        "control",
+        "birch",
+        "birch",
+        "control",
+        "control",
+        "birch"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            100.82,
+            110.26,
+            99.08
+          ],
+          "median_s": 100.82,
+          "mean_s": 103.39,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            142.14,
+            179.82,
+            161.36
+          ],
+          "median_s": 161.36,
+          "mean_s": 161.11,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "385ef929e250ef1a00b1160da3d2bfd27f99d720d59a20b04384b9a0bc4c0e16"
+        }
+      }
+    },
+    {
+      "project": "PushT export 2",
+      "order": [
+        "control",
+        "birch",
+        "birch",
+        "control",
+        "control",
+        "birch"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            93.75,
+            113.87,
+            106.77
+          ],
+          "median_s": 106.77,
+          "mean_s": 104.8,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            117.05,
+            129.24,
+            128.23
+          ],
+          "median_s": 128.23,
+          "mean_s": 124.84,
+          "skill_opened": 1,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "5c3d40975a2c9aeac2f49fefe9754ee8f70ed61909ac3f76301bd299dbcf1c6b"
+        }
+      }
+    },
+    {
+      "project": "PushT discovery",
+      "order": [
+        "control",
+        "birch",
+        "birch-robotics-engineer",
+        "birch-robotics-engineer",
+        "control",
+        "birch",
+        "birch",
+        "birch-robotics-engineer",
+        "control"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            115.55,
+            127.47,
+            127.67
+          ],
+          "median_s": 127.47,
+          "mean_s": 123.56,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch": {
+          "accepted": 3,
+          "elapsed_s": [
+            118.94,
+            121.43,
+            137.0
+          ],
+          "median_s": 121.43,
+          "mean_s": 125.79,
+          "skill_opened": 1,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "5c3d40975a2c9aeac2f49fefe9754ee8f70ed61909ac3f76301bd299dbcf1c6b"
+        },
+        "birch-robotics-engineer": {
+          "accepted": 3,
+          "elapsed_s": [
+            137.11,
+            140.8,
+            139.84
+          ],
+          "median_s": 139.84,
+          "mean_s": 139.25,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "810a3894de4f12829b0fe7bc432b494e87a60fefd71059fcb3bb3a61d0b79944"
+        }
+      }
+    },
+    {
+      "project": "PushT export 3",
+      "order": [
+        "birch-robotics-engineer",
+        "control",
+        "control",
+        "birch-robotics-engineer",
+        "control",
+        "birch-robotics-engineer"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            141.97,
+            121.88,
+            122.01
+          ],
+          "median_s": 122.01,
+          "mean_s": 128.62,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch-robotics-engineer": {
+          "accepted": 3,
+          "elapsed_s": [
+            86.42,
+            109.2,
+            122.81
+          ],
+          "median_s": 109.2,
+          "mean_s": 106.14,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "e816b3597a116269c33b24f6bf8ed18eaf19eecfc42d5f3a6f31aa6dcaf625cf"
+        }
+      }
+    },
+    {
+      "project": "SO-101 export 1",
+      "order": [
+        "control",
+        "birch-robotics-engineer",
+        "birch-robotics-engineer",
+        "control",
+        "control",
+        "birch-robotics-engineer"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            164.17,
+            126.84,
+            135.61
+          ],
+          "median_s": 135.61,
+          "mean_s": 142.21,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch-robotics-engineer": {
+          "accepted": 3,
+          "elapsed_s": [
+            178.68,
+            181.54,
+            193.09
+          ],
+          "median_s": 181.54,
+          "mean_s": 184.44,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "d50590dcb17d690f9f5c5ae6f26845bcfa5803a6748abc6f0c2f3e595c4b0b6a"
+        }
+      }
+    },
+    {
+      "project": "SO-101 export 2",
+      "order": [
+        "birch-robotics-engineer",
+        "control",
+        "control",
+        "birch-robotics-engineer",
+        "birch-robotics-engineer",
+        "control"
+      ],
+      "groups": {
+        "control": {
+          "accepted": 3,
+          "elapsed_s": [
+            115.19,
+            140.76,
+            140.68
+          ],
+          "median_s": 140.68,
+          "mean_s": 132.21,
+          "skill_opened": 0,
+          "question_messages": 0,
+          "service_events": 0
+        },
+        "birch-robotics-engineer": {
+          "accepted": 3,
+          "elapsed_s": [
+            132.34,
+            122.54,
+            127.57
+          ],
+          "median_s": 127.57,
+          "mean_s": 127.48,
+          "skill_opened": 3,
+          "question_messages": 0,
+          "service_events": 0,
+          "skill_sha256": "1354a31d2e662ef64a7f450a49f41183e995423038a8d8596f6ae38a4f2d023a"
+        }
+      }
+    }
+  ]
+}

@@ -4,17 +4,31 @@
 
 Dein KI-Ingenieur, der Roboter einrichtet, Software entwickelt, Episoden aufzeichnet und Probleme löst.
 
-[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
+[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.2.0/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
 
 ## Den Skill aus GitHub installieren
 
-Öffne einen Projektordner. Mit der [GitHub CLI](https://cli.github.com/manual/gh_skill_install) kannst du BIRCH für einen Agenten installieren, der Agent Skills unterstützt.
+**Du fängst neu an.** Lade das [Projektpaket](https://github.com/Exokern/birch/releases/download/v1.2.0/birch-project-1.2.0.zip) herunter, entpacke es in einen neuen Ordner und öffne `birch-project` in Codex oder Claude Code. Es enthält den Skill und je eine kurze Projektanweisung für [Codex](https://developers.openai.com/codex/guides/agents-md/) und [Claude Code](https://code.claude.com/docs/en/memory). So kann der Agent BIRCH bei Robotikaufgaben direkt verwenden. Vorhandene Projektanweisungen solltest du beibehalten.
+
+**Du arbeitest in einem bestehenden Projekt.** Öffne das Git-Repository und wähle den passenden Befehl für die [GitHub CLI](https://cli.github.com/manual/gh_skill_install).
 
 ```sh
-gh skill install Exokern/birch birch@v1.1.1 --agent github-copilot --scope project
+# Codex
+gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent codex --scope project
+
+# Claude Code
+gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent claude-code --scope project
 ```
 
-Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-skill-1.1.1.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die mitgelieferten Skripte laufen mit Python ab 3.11. Für Claude Code, Codex oder Antigravity wähle im selben Befehl `--agent claude-code`, `--agent codex` oder `--agent antigravity`. Für Aufnahme, Simulation und Inferenz gibt es ein separates lokales Programm.
+Für weitere Agenten nutze den passenden Wert für `--agent` oder entpacke den Ordner `birch-robotics-engineer` aus dem [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.2.0/birch-robotics-engineer-skill-1.2.0.zip) in das Skill-Verzeichnis deines Agenten. Prüfe [SKILL.md](../skills/birch-robotics-engineer/SKILL.md) und öffne eine neue Sitzung. Dein Agent stellt das Modell und die erlaubten Zugänge bereit. Die Skripte laufen mit Python ab 3.11. Für Aufnahmen und Inferenz gibt es ein [optionales lokales Programm](../skills/birch-robotics-engineer/references/setup.md).
+
+Falls der bisherige Skill `birch` installiert ist, sichere eigene Änderungen und deaktiviere diese Kopie vor der nächsten Sitzung. Der lokale Befehl heißt weiterhin `birch`.
+
+## Ein vollständiges Projekt ohne Hardware
+
+> Bring dem simulierten Fetch-Arm in FetchPickAndPlace-v4 auf diesem Laptop aus selbst aufgezeichneten Demonstrationen bei, einen Würfel anzuheben und ins Ziel zu bringen, behebe auftretende Fehler und zeig mir an neuen Starts, dass das exportierte ONNX-Modell ohne Trainingspakete funktioniert.
+
+In einer frischen Sitzung nutzte Codex 98 Demonstrationen für das Lernen. In zwei weiteren Starts lag der Würfel bereits im Ziel. Das exportierte Modell ist 5.885 Byte groß. Bei 50 weiteren Starts gelangte der Würfel 50-mal ins Ziel. Mit Nullaktionen gelang das nie. Die Aufgabe prüft die Position des Würfels. Ein anschließendes Loslassen ist nicht gefordert. Codex schaffte die Aufgabe auch ohne BIRCH. [Vergleich und Grenzen](validation.md#assistant-behavior)
 
 ## Einfach anfangen
 
@@ -42,27 +56,27 @@ Im Chat reicht die Aufgabenbeschreibung. Wer ein Terminal bevorzugt, kann nach d
 
 | Deine Anfrage | Was BIRCH konkret prüft |
 | --- | --- |
-| „Greife Teil X von Y.“ | Der Agent liest den Auftrag als Text oder Diktat des jeweiligen Hosts. Er prüft Objekt, Quelle und Aktualität der Szene. Gibt es zwei passende Teile, fragt er nach. [Übung in MuJoCo](../skills/birch/references/requests.md) |
+| „Greife Teil X von Y.“ | Der Agent liest den Auftrag als Text oder Diktat des jeweiligen Hosts. Er prüft Objekt, Quelle und Aktualität der Szene. Gibt es zwei passende Teile, fragt er nach. [Übung in MuJoCo](../skills/birch-robotics-engineer/references/requests.md) |
 | „Lerne die Aufgabe und prüfe die Policy auf meinem Edge-PC.“ | Originalaufnahmen gruppieren, lokal trainieren, ein geeignetes ACT-Modell exportieren und die Ausgaben auf denselben Eingaben vergleichen. Den Aufgabenerfolg separat testen. [Ablauf mit LeRobot und ONNX](edge.md) |
 | „Ich habe bereits bei Hugging Face trainiert.“ | Modell, Version, Prozessoren und Rechte prüfen. Bei einem geeigneten lokalen ACT-Checkpoint kann BIRCH direkt mit der Inferenz beginnen. Bei einem Datensatz beginnt es mit der Datenprüfung |
-| „Mein Rechner ist zu schwach.“ | Lokale Möglichkeiten und bei Freigabe den Zugang zu RunPod, NVIDIA Brev oder Hugging Face Jobs prüfen. Anmeldung erfolgt beim Anbieter. BIRCH prüft Kostenannahmen und Abschaltung. Die mitgelieferten Prüfwerkzeuge starten keinen kostenpflichtigen Auftrag. [Details](../skills/birch/references/compute.md) |
+| „Mein Rechner ist zu schwach.“ | Lokale Möglichkeiten und bei Freigabe den Zugang zu RunPod, NVIDIA Brev oder Hugging Face Jobs prüfen. Anmeldung erfolgt beim Anbieter. BIRCH prüft Kostenannahmen und Abschaltung. Die mitgelieferten Prüfwerkzeuge starten keinen kostenpflichtigen Auftrag. [Details](../skills/birch-robotics-engineer/references/compute.md) |
 
 ### Drei einzeln installierbare Spezialisten
 
-Ersetze im Installationsbefehl `birch@v1.1.1` durch `robot-check@v1.1.1`, `robot-task-verification@v1.1.1` oder `robot-policy-deployment@v1.1.1`. Du kannst dieselben Prüfungen über BIRCH mit lokalem Programm verwenden.
+Ersetze im Installationsbefehl `birch-robotics-engineer@v1.2.0` durch `robot-check@v1.2.0`, `robot-task-verification@v1.2.0` oder `robot-policy-deployment@v1.2.0`. Du kannst dieselben Prüfungen über BIRCH mit lokalem Programm verwenden.
 
 - [Robot Check](../skills/robot-check) prüft, welche Funktion nach einem Umbau ihre Eingaben noch erhält.
 - [Robot Task Verification](../skills/robot-task-verification) vergleicht Erfolgsmeldungen mit unabhängigen Messungen.
 - [Robot Policy Deployment](../skills/robot-policy-deployment) prüft Modellausgaben und Laufzeiten beim Rechnerwechsel.
 
-Das [Aufgabenverzeichnis](../store/) enthält konkrete Beispiele wie Einstecken, Andocken und Umsetzen. Weitere Werkzeuge lassen sich über den [Skill-Katalog](../skills/birch/references/skills.md) suchen.
+Das [Aufgabenverzeichnis](../store/) enthält konkrete Beispiele wie Einstecken, Andocken und Umsetzen. Weitere Werkzeuge lassen sich über den [Skill-Katalog](../skills/birch-robotics-engineer/references/skills.md) suchen.
 
 ## Den Recorder ohne Labor ausprobieren
 
 Mit Git und [uv](https://docs.astral.sh/uv/) startet dieser Befehl die lokale Anwendung auf Deutsch. Beim ersten Start lädt uv das Paket und seine Abhängigkeiten.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.1 birch demo --lang de
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.2.0 birch demo --lang de
 ```
 
 1. Wähle **Aufnahme starten**. Nach 9,5 Sekunden endet der simulierte Transfer.
@@ -77,7 +91,7 @@ Oben links kannst du deinen Projektnamen und dein Logo setzen. Die Daten der Dem
 Unter macOS oder Linux in einem frischen Arbeitsordner ausführen. Die Simulation läuft lokal auf der CPU.
 
 ```sh
-git clone --branch v1.1.1 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.2.0 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"
@@ -97,6 +111,6 @@ Die Gegenprobe verändert die angenommene Lage des Werkstücks. Bei einem Fehler
 
 Gib dem Agenten bei späteren Aufrufen Zugriff auf denselben Projektordner. Die Akte bleibt auf deinem Rechner. Prüfe vor der Freigabe, welche Inhalte dein KI-Dienst überträgt. Persönliche Daten, Zugangsdaten und vertrauliche Aufnahmen gehören in keine öffentliche Fehlermeldung.
 
-[Projektakte](../skills/birch/references/evidence.md) · [Technische Prüfungen](engineering.md) · [Datenaufnahme und ROS 2](recording.md) · [Training](learning.md) · [Apache-2.0](../LICENSE)
+[Projektakte](../skills/birch-robotics-engineer/references/evidence.md) · [Technische Prüfungen](engineering.md) · [Datenaufnahme und ROS 2](recording.md) · [Training](learning.md) · [Apache-2.0](../LICENSE)
 
 <sub>Herausgegeben von EXOKERN</sub>

@@ -1,0 +1,407 @@
+{
+  "scope": "Isolated venv installations and offline fixtures. One synthetic state channel, one external skill copied into a disposable project. No host UI or remote access test.",
+  "external_skill": {
+    "review": {
+      "source": "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cli/SKILL.md",
+      "sha256": {
+        "SKILL.md": "e05603b5f27d906503583b94b21097441cef06243bbf6e50b8b081205ff5ebeb"
+      },
+      "authority": "none",
+      "status": "review_required"
+    },
+    "public_search_term": "hf-cli",
+    "unreviewed_search_count": 11,
+    "tests": [
+      {
+        "status": "files_match",
+        "source": "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cli/SKILL.md",
+        "catalogued": true,
+        "authority": "none",
+        "execution": "unverified",
+        "compatibility": {
+          "reference_version": "2.8.0",
+          "package": "huggingface-hub",
+          "local_version": "1.33.0",
+          "status": "different",
+          "probe": [
+            "probe.py",
+            "hugging-face"
+          ]
+        },
+        "offline_cache_result": [
+          "example/fixture"
+        ]
+      },
+      {
+        "status": "files_match",
+        "source": "https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/hf-cli/SKILL.md",
+        "catalogued": true,
+        "authority": "none",
+        "execution": "unverified",
+        "compatibility": {
+          "reference_version": "2.8.0",
+          "package": "huggingface-hub",
+          "local_version": "2.8.0",
+          "status": "same",
+          "probe": [
+            "probe.py",
+            "hugging-face"
+          ]
+        },
+        "offline_cache_result": [
+          "example/fixture"
+        ]
+      }
+    ]
+  },
+  "recipes": {
+    "foxglove": {
+      "proof": {
+        "status": "verified",
+        "basis": "fixture",
+        "count": 3,
+        "state_index": 0,
+        "timestamps_ns": [
+          0,
+          10000000,
+          20000000
+        ],
+        "input_sha256": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451",
+        "scope": "Foxglove SDK write and independent MCAP value and log time readback. No viewer test."
+      },
+      "files": {
+        "evidence/state.mcap": "0be1f12eec45268b473818bc7c175030c8b48f5a01fae882edca4a0e0c021d71",
+        "evidence/signal.mcap": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451"
+      },
+      "versions": [
+        {
+          "name": "foxglove-sdk",
+          "version": "0.34.0"
+        },
+        {
+          "name": "lz4",
+          "version": "4.4.5"
+        },
+        {
+          "name": "mcap",
+          "version": "1.7.0"
+        },
+        {
+          "name": "pip",
+          "version": "26.0"
+        },
+        {
+          "name": "zstandard",
+          "version": "0.26.0"
+        }
+      ],
+      "source": "https://docs.foxglove.dev/docs/sdk/",
+      "host": [
+        "Darwin",
+        "arm64"
+      ],
+      "python": "3.13.12",
+      "lock_sha256": "30a5945471f476419ffefb94bba75b7dfa2896a0af55383394585dc7b46c7cd6",
+      "projection": {
+        "status": "verified",
+        "basis": "local_record",
+        "count": 951,
+        "state_index": 4,
+        "timestamps_ns": [
+          1000000000,
+          10500000000
+        ],
+        "input_sha256": "9c35605d49753a37b8f33bada21c090bcd9873a4b68fc99bf4e1254a6238a3ad",
+        "scope": "Foxglove SDK write and independent MCAP value and log time readback. No viewer test."
+      }
+    },
+    "rerun": {
+      "proof": {
+        "status": "verified",
+        "basis": "fixture",
+        "count": 3,
+        "state_index": 0,
+        "timestamps_ns": [
+          0,
+          10000000,
+          20000000
+        ],
+        "input_sha256": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451",
+        "scope": "MCAP state to RRD. Structural verification by Rerun. No pixel or synchronization test."
+      },
+      "files": {
+        "evidence/signal.mcap": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451",
+        "evidence/state.rrd": "8b90a4463c749519e9d4ad20af9755186bb70bb6358cc5d2c3851c5a198d4160"
+      },
+      "versions": [
+        {
+          "name": "attrs",
+          "version": "26.1.0"
+        },
+        {
+          "name": "lz4",
+          "version": "4.4.5"
+        },
+        {
+          "name": "mcap",
+          "version": "1.7.0"
+        },
+        {
+          "name": "numpy",
+          "version": "2.5.5"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0"
+        },
+        {
+          "name": "pip",
+          "version": "26.0"
+        },
+        {
+          "name": "psutil",
+          "version": "7.2.2"
+        },
+        {
+          "name": "pyarrow",
+          "version": "27.0.0"
+        },
+        {
+          "name": "rerun-sdk",
+          "version": "0.47.0"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0"
+        },
+        {
+          "name": "zstandard",
+          "version": "0.26.0"
+        }
+      ],
+      "source": "https://rerun.io/docs/",
+      "host": [
+        "Darwin",
+        "arm64"
+      ],
+      "python": "3.13.12",
+      "lock_sha256": "b3b92b5792a6d13e6497b9e918e3d0b47b5d58ddab150ec69041eae4fd697869",
+      "projection": {
+        "status": "verified",
+        "basis": "local_record",
+        "count": 951,
+        "state_index": 4,
+        "timestamps_ns": [
+          1000000000,
+          10500000000
+        ],
+        "input_sha256": "9c35605d49753a37b8f33bada21c090bcd9873a4b68fc99bf4e1254a6238a3ad",
+        "scope": "MCAP state to RRD. Structural verification by Rerun. No pixel or synchronization test."
+      }
+    },
+    "hugging-face": {
+      "proof": {
+        "status": "verified",
+        "repo": "example/fixture",
+        "library": "lerobot",
+        "scope": "Synthetic model card and one isolated HF CLI cache entry. Hub access, weights, and credentials untested."
+      },
+      "files": {
+        "evidence/cache/models--example--fixture/snapshots/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/README.md": "a2dcb4623aa93ad2542ed6a9c5652427bcc399f386473731edfe688cf8c1b5af"
+      },
+      "versions": [
+        {
+          "name": "anyio",
+          "version": "4.16.0"
+        },
+        {
+          "name": "click",
+          "version": "8.5.1"
+        },
+        {
+          "name": "filelock",
+          "version": "4.7.0"
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0"
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0"
+        },
+        {
+          "name": "hf-xet",
+          "version": "1.8.2"
+        },
+        {
+          "name": "httpcore2",
+          "version": "2.18.1"
+        },
+        {
+          "name": "httpx2",
+          "version": "2.18.1"
+        },
+        {
+          "name": "huggingface_hub",
+          "version": "2.8.0"
+        },
+        {
+          "name": "idna",
+          "version": "3.22"
+        },
+        {
+          "name": "packaging",
+          "version": "26.4"
+        },
+        {
+          "name": "pip",
+          "version": "26.0"
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.5"
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.2"
+        },
+        {
+          "name": "truststore",
+          "version": "0.10.5"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0"
+        }
+      ],
+      "source": "https://huggingface.co/docs/huggingface_hub/package_reference/cli",
+      "host": [
+        "Darwin",
+        "arm64"
+      ],
+      "python": "3.13.12",
+      "lock_sha256": "870f516f070315e59b6d5a8b5a6f9b5604a166e78c8f6eb43806e72391c30a89"
+    },
+    "mcap": {
+      "proof": {
+        "status": "verified",
+        "basis": "fixture",
+        "count": 3,
+        "state_index": 0,
+        "timestamps_ns": [
+          0,
+          10000000,
+          20000000
+        ],
+        "input_sha256": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451",
+        "scope": "MCAP JSON values and nanosecond timestamps read back. No clock provenance check."
+      },
+      "files": {
+        "evidence/signal.mcap": "4f955ff4da7a38fd694a9c634a22ec378eb366a5542a3fd95a9778824ef53451"
+      },
+      "versions": [
+        {
+          "name": "lz4",
+          "version": "4.4.5"
+        },
+        {
+          "name": "mcap",
+          "version": "1.7.0"
+        },
+        {
+          "name": "pip",
+          "version": "26.0"
+        },
+        {
+          "name": "zstandard",
+          "version": "0.26.0"
+        }
+      ],
+      "source": "https://mcap.dev/docs/python/",
+      "host": [
+        "Darwin",
+        "arm64"
+      ],
+      "python": "3.13.12",
+      "lock_sha256": "9a819189f467db6c84e614a413d9cc72eb9f69cc5a6d1646f831c7bd27f9659c"
+    },
+    "mujoco": {
+      "proof": {
+        "status": "stepped",
+        "engine": "mujoco",
+        "test": "free_fall",
+        "device": "cpu",
+        "duration_s": 0.1,
+        "steps": [
+          100,
+          200
+        ],
+        "drop_m": [
+          0.04954049999999999,
+          0.049295250000000124
+        ],
+        "analytic_m": 0.04905000000000001,
+        "error_m": [
+          0.0004904999999999771,
+          0.00024525000000011343
+        ],
+        "scope": "Single rigid body without contact. Does not test a robot, GPU or learning framework."
+      },
+      "files": {},
+      "versions": [
+        {
+          "name": "absl-py",
+          "version": "2.5.1"
+        },
+        {
+          "name": "etils",
+          "version": "1.15.0"
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0"
+        },
+        {
+          "name": "glfw",
+          "version": "2.11.1"
+        },
+        {
+          "name": "mujoco",
+          "version": "3.17.0"
+        },
+        {
+          "name": "numpy",
+          "version": "2.5.5"
+        },
+        {
+          "name": "pip",
+          "version": "26.0"
+        },
+        {
+          "name": "PyOpenGL",
+          "version": "4.0.0"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0"
+        },
+        {
+          "name": "websockets",
+          "version": "17.4"
+        },
+        {
+          "name": "zipp",
+          "version": "4.1.2"
+        }
+      ],
+      "source": "https://mujoco.readthedocs.io/",
+      "host": [
+        "Darwin",
+        "arm64"
+      ],
+      "python": "3.13.12",
+      "lock_sha256": "9d9057c6ea657c905c44ba2da0bc5423355d3e9f0a5a832aec1a31d73c810541"
+    }
+  }
+}

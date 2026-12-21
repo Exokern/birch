@@ -1,6 +1,6 @@
 # From LeRobot training to an edge computer
 
-Start with the artifact you have. For a Hub URL, [check the repository type and preview the download](../skills/birch/references/deployment.md#resolve-a-hub-reference). If you already have a standard ACT checkpoint, skip training. If you have demonstrations, first confirm clock alignment, action meaning and independent success labels. An edge experiment needs an explicit target, runtime, budget and rollback plan. This walkthrough ends at offline replay and a closed-loop **simulation**. No device receives commands.
+Start with the artifact you have. For a Hub URL, [check the repository type and preview the download](../skills/birch-robotics-engineer/references/deployment.md#resolve-a-hub-reference). If you already have a standard ACT checkpoint, skip training. If you have demonstrations, first confirm clock alignment, action meaning and independent success labels. An edge experiment needs an explicit target, runtime, budget and rollback plan. This walkthrough ends at offline replay and a closed-loop **simulation**. No device receives commands.
 
 ## Choose a path
 
@@ -20,12 +20,14 @@ From the release checkout, use Python 3.13, [uv](https://docs.astral.sh/uv/) and
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.venv-act uv sync --locked --no-editable --python 3.13 \
-  --extra learning --extra native --extra conversion --extra edge --extra pusht
+  --extra learning --extra native --extra conversion --extra edge
 . .venv-act/bin/activate
 birch doctor
 ```
 
-For the example, generate `../lessons` with the [PushT collection and export commands](learning.md#collect-teach-and-test-in-pusht) using `../weights`. Those commands can download public models. Stay in the environment above. For an existing local copy, proceed offline.
+The lock uses [CPU builds of PyTorch](https://docs.astral.sh/uv/guides/integration/pytorch/) on Linux. If the target needs GPU training, use its approved PyTorch and driver combination in a separate environment. Retest the native model and any export there.
+
+For an existing recording, proceed offline. To generate `../lessons` for the example, add `--extra pusht` to the sync command before running the [PushT simulation and export](learning.md#collect-teach-and-test-in-pusht) with `../weights`. Those commands can download public models. The simulator adds Pymunk, which may need a local build on Linux ARM64. Training and exporting a recorded dataset can skip the simulator.
 
 ```sh
 export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
@@ -58,11 +60,28 @@ DATA=../partitions/holdout
 
 Alternatively use the existing public PushT ACT in the [pinned model catalog](../src/exokern_birch/assets/pusht.json) with `MODEL=../weights/act_pusht`, `MAP=examples/policy/pusht.json` and `DATA=../lessons`. It predicts 100 targets and expects a different image key. The training membership of this public checkpoint is unverified. Use different output directories for each experiment.
 
+## Check the application in a second interpreter
+
+For a quick numerical check on the mapped PushT inputs, use the reviewed folders above. Point `--runtime-python` at a trusted Python environment with NumPy and ONNX Runtime, free of LeRobot, PyTorch and the companion. The two tolerances below are absolute errors in world pixels.
+
+```sh
+uv venv --python 3.13 ../cpu
+uv pip install --python ../cpu --only-binary :all: numpy==2.5.5 onnxruntime==1.32.0
+birch export-onnx "$MODEL" "$MAP" ../checked --verify-on "$DATA" \
+  --runtime-python ../cpu/bin/python --max-error 0.001 0.001 > ../checked-report.json
+```
+
+The export samples up to 16 frames including the first and last. It compares `deploy.predict(state, images)` with the native predictions, tests rejection of a missing camera and checks a duplicate view for multi-camera models. It repeats the first valid input after the invalid calls. Exact pixel equality can also occur with two dark frames. A rejection flags uncertainty about the images. Determine which physical camera supplied each view separately.
+
+The default proof covers ONNX Runtime's CPU provider. For deployment with Core ML on the same Mac, add `--also-verify coreml-cpu` to require a second comparison with that provider on the same inputs. Both providers must pass for the output directory to appear. Check `additional_provider` in `verification.json`. The report records the requested and registered providers. Check the actual target again after changing machine or software.
+
+The delivered folder includes `deploy.py`, `verification.json` and a `requirements.txt` recording the two direct runtime dependencies and tested Python version. Use a platform-specific dependency lock for distribution. Private frame copies are temporary. The report counts calls over one frame interval for observation only. Use the longer comparison below for a predeclared timing budget, full recording or a different target computer.
+
 ## Record and convert
 
 1. Freeze tolerances before conversion. The [example limits](../examples/policy/limits.json) use 0.001 world pixels per axis, at least 20 observations and no measured calls over 100 ms. These are diagnostic thresholds for one simulation. Select appropriate units, tolerances and deadlines for the actual project.
 2. Review the [small model mapping](../examples/policy/native-pusht.json). Verify state order, units, action direction, camera identity, dimensions, time base, processor state and prediction horizon. Do not repurpose pixel coordinates as joint targets.
-3. Keep raw frames private. Omit `--save-inputs` for an inspection without retained replay inputs. For a window, use `--start 0 --frames 32` inside one episode. `--all-episodes` resets the policy and starts a separate input audit per episode, up to 10,000 observations.
+3. Keep raw frames private. Omit `--save-inputs` for an inspection without retained replay inputs. Use `--start 0 --frames 32` for a window in one episode. The frame index is global. Only the selected episodes need their local data and video files. Keep the original metadata. `--all-episodes` reads the whole recording, up to 10,000 observations. For longer recordings, `--frames-per-episode 2` samples two adjacent observations at the center of every episode. Both modes reset the policy and start a separate delivery check per episode. Each sampled window must fit, with up to 10,000 observations total. Gaps outside the windows remain untested.
 
 ```sh
 birch edge inspect "$MODEL"
@@ -73,6 +92,35 @@ DIGEST=$(python -c 'import json; print(json.load(open("../export-report.json"))[
 
 Inspect the report, model identity, per-episode input checks and bundle. The [PyTorch exporter](https://docs.pytorch.org/docs/stable/onnx_export.html) is used for a restricted ACT path with fixed shapes and reviewed mean/std processors. Preserve the reviewed digest separately. The digest pins the bundle description, model hash, mappings and normalization. Check it independently after any copy. BIRCH removes PyTorch stack traces and graph documentation before hashing the export. Inspect the remaining model, feature names and contract for private details before sharing.
 
+## Call the exported application
+
+For a callable CPU bundle, append `--standalone` to the export command. It copies the same input checks, normalization and output restoration used for replay. Keep the trusted export report separate from the transferred directory. Review the code before first use and check its identity against the report. The function checks the companion scripts, bundle and model on first prediction. Use a read-only copy during inference.
+
+```python
+from hashlib import file_digest
+import json
+from pathlib import Path
+import runpy
+
+import numpy as np
+
+entry = Path("../export/deploy.py")
+report = json.loads(Path("../export-report.json").read_text())
+with entry.open("rb") as source:
+    if file_digest(source, "sha256").hexdigest() != report["deploy_sha256"]:
+        raise ValueError("unexpected prediction code")
+predict = runpy.run_path(str(entry))["predict"]
+contract = json.loads((entry.parent / "bundle.json").read_text())["contract"]
+with np.load("../reference/inputs/000000.npz", allow_pickle=False) as sample:
+    views = {key: sample[key] for key in contract["images"].values()}
+    chunk = predict(sample["observation.state"], views)
+print(chunk.shape)
+```
+
+Pass one state vector in the recorded order and one HWC RGB byte array for a single camera, or the named views above. Each call returns a fresh chunk of shape `(steps, action_width)` in the declared action units. Python 3.11+, NumPy and CPU ONNX Runtime suffice. Compare against the original on held-out observations and test the actual task separately. The example reads the first saved observation and never sends a command.
+
+Two camera keys with exactly the same pixels leave the view identity uncertain, even if both images are blank. The native and exported runners stop on that observation. Check a frame with a recognisable change in one view, the physical source and the mapping. Different pixels alone do not verify the mapping. Read the ONNX input names from `bundle.json`. The state input in new graphs is `robot_state`.
+
 ## Replay on the selected computer
 
 For a first comparison run locally. With permission, transfer the reviewed bundle and private replay inputs to a separate target and use the **original** digest there. The standalone [CPU runner](../skills/robot-policy-deployment/scripts/edge_runtime.py) works with its adjacent `edge.py`, NumPy and [ONNX Runtime](https://onnxruntime.ai/docs/api/python/api_summary.html). Torch is unnecessary on this target. The optional companion offers the equivalent command below.
@@ -80,6 +128,8 @@ For a first comparison run locally. With permission, transfer the reviewed bundl
 ```sh
 birch infer-onnx ../export ../reference/inputs ../candidate --expected "$DIGEST" --threads 2
 ```
+
+The default uses ONNX Runtime's CPU provider. On a Mac with [the Core ML provider](https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html), compare a second run in a new output folder with `--provider coreml-cpu`. This requests MLProgram on CPU only. Unsupported operators may use ONNX Runtime CPU kernels. Check `setup_ms` separately from prediction latency. The registered provider list alone cannot identify the placement of individual operations. The equivalent application call is `predict(state, views, provider="coreml-cpu")`. Keep an isolated portable CPU comparison.
 
 Return the candidate trace to the authorized comparison machine. Use new paths and keep the approved settings frozen. The snippet adds the expected identity to the preselected limits.
 

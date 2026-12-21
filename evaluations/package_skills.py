@@ -41,12 +41,28 @@ def package(dest):
                 info = zipfile.ZipInfo(relative)
                 info.create_system = 3
                 info.external_attr = 0o100644 << 16
-                archive.writestr(info, files[relative], compress_type=zipfile.ZIP_DEFLATED)
+                archive.writestr(info, selection[relative], compress_type=zipfile.ZIP_DEFLATED)
         results[target.name] = hashlib.sha256(target.read_bytes()).hexdigest()
 
+    def contents(skill):
+        return {key: value for key, value in files.items() if key.startswith(skill + "/")}
+
     for skill in skills:
-        write(skill + "-skill", (path for path in files if path.startswith(skill + "/")))
+        write(skill + "-skill", contents(skill))
     write("birch-skills", files)
+
+    # New directory only. Existing workspaces retain their own project instructions.
+    starter = {}
+    main = "birch-robotics-engineer"
+    for host, guide in ((".agents", "AGENTS.md"), (".claude", "CLAUDE.md")):
+        root = host + "/skills/"
+        for key, data in contents(main).items():
+            starter["birch-project/" + root + key] = data
+        starter["birch-project/" + guide] = (
+            f"For robotics work in this project, use the `{main}` skill "
+            f"at `{root}{main}/SKILL.md` unless the user asks otherwise.\n"
+        ).encode()
+    write("birch-project", starter)
     return results
 
 

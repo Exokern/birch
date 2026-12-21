@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0
+
+- Install `birch-robotics-engineer` in an existing project or open the new project ZIP in Codex or Claude Code. Keep using `birch` for the optional command-line companion.
+- Inspect local files without starting the project, resume recorded work and test selected integrations in isolated environments. Separate hardware documentation, observed signals and unknowns.
+- Evaluate the success criterion from a Robot Skill Spec 0.3 manifest. Keep unknown evidence and conflicting observations visible.
+- Convert supported LeRobot ACT models into a standalone `predict(state, images)` application. Check it against the native policy in a separate interpreter, including invalid inputs and a repeat call. Require an additional Core ML CPU check when requested. Keep private replay frames out of the delivery.
+- Read selected episodes from partial local recordings. Use CPU builds of PyTorch for locked Linux training and replay. See [the measured results and limitations](docs/validation.md#assistant-behavior).
+
 ## 1.1.1
 
 - Fix `birch skills stage` for the four bundled skills. GitHub CLI can label releases with the full `refs/tags/` prefix. Reject a different revision, branch or duplicate source field. External skills still require the exact commit.

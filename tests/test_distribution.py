@@ -11,6 +11,37 @@ from support import ROOT
 
 
 class Distribution(unittest.TestCase):
+    def test_locked_linux_replay_uses_cpu_wheels(self):
+        import tomllib
+
+        lock = tomllib.loads((ROOT / "uv.lock").read_text())
+        for name in ("torch", "torchvision"):
+            wheels = [
+                p
+                for p in lock["package"]
+                if p["name"] == name
+                and p["source"].get("registry") == "https://download.pytorch.org/whl/cpu"
+            ]
+            self.assertEqual(len(wheels), 1, name)
+            package = wheels[0]
+            self.assertTrue(package["version"].endswith("+cpu"))
+            for arch in ("aarch64", "x86_64"):
+                self.assertTrue(
+                    any(
+                        "manylinux" in w["url"]
+                        and w["url"].endswith(arch + ".whl")
+                        and w["hash"].startswith("sha256:")
+                        for w in package["wheels"]
+                    ),
+                    (name, arch),
+                )
+            self.assertFalse(
+                any(
+                    d["name"].startswith(("cuda-", "nvidia-", "triton"))
+                    for d in package.get("dependencies", [])
+                )
+            )
+
     def test_tools_have_help_and_work_in_wheel(self):
         for name in ("setup", "robot-check", "verify-task", "edge", "infer"):
             r = subprocess.run(
@@ -57,9 +88,31 @@ class Distribution(unittest.TestCase):
             out = Path(tmp)
             first = package(out / "one")
             second = package(out / "two")
-            self.assertEqual(len(first), 5)
+            self.assertEqual(len(first), 6)
             self.assertEqual(first, second)
-            for name in first:
+            (starter,) = (p for p in first if p.startswith("birch-project-"))
+            with zipfile.ZipFile(out / "one" / starter) as z:
+                self.assertIsNone(z.testzip())
+                root = "birch-project/"
+                name = "birch-robotics-engineer"
+                expected = set()
+                for agent, folder in (("AGENTS.md", ".agents"), ("CLAUDE.md", ".claude")):
+                    entry = f"{folder}/skills/{name}/"
+                    instructions = z.read(root + agent).decode()
+                    self.assertIn(entry + "SKILL.md", instructions)
+                    self.assertIn("robotics", instructions)
+                    self.assertIn("unless", instructions)
+                    self.assertLess(len(instructions.split()), 40)
+                    expected.add(root + agent)
+                    package_root = ROOT / "skills" / name
+                    for item in package_root.rglob("*"):
+                        if item.suffix in (".json", ".md", ".py", ".txt"):
+                            target = root + entry + item.relative_to(package_root).as_posix()
+                            self.assertEqual(z.read(target), item.read_bytes())
+                            expected.add(target)
+                self.assertEqual(set(z.namelist()), expected)
+                self.assertEqual(len(z.namelist()), len(expected))
+            for name in first.keys() - {starter}:
                 with zipfile.ZipFile(out / "one" / name) as z:
                     self.assertIsNone(z.testzip())
                     for entry in z.namelist():
@@ -74,7 +127,9 @@ class Distribution(unittest.TestCase):
 
         version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
         for name in ["store", "catalog"]:
-            entries = json.loads((ROOT / "skills/birch/assets" / (name + ".json")).read_bytes())
+            entries = json.loads(
+                (ROOT / "skills/birch-robotics-engineer/assets" / (name + ".json")).read_bytes()
+            )
             for row in entries:
                 if row["repo"] == "Exokern/birch":
                     self.assertEqual(row["ref"], "v" + version)

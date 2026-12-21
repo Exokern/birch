@@ -25,4 +25,4 @@ The AI host controls its own tools and access. The host and operating system mus
 - Use trusted local datasets, reviewed model weights and constrained processes. Inspect upstream configuration, normalization files, ONNX graphs and expected resource use before loading. Keep the expected bundle digest and acceptance limits independently. Even a matching digest cannot establish model provenance on its own.
 - Treat replay inputs, traces, group maps, training state and project preferences as sensitive local data. Keep evidence outside public checkouts. Review the host, libraries, optional telemetry and file retention before allowing a transfer. The supplied examples disable Hub data access during local experiments.
 
-See [operating limitations](docs/validation.md) and the [clock checklist](skills/birch/references/timing.md).
+See [operating limitations](docs/validation.md) and the [clock checklist](skills/birch-robotics-engineer/references/timing.md).

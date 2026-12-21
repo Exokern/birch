@@ -12,6 +12,32 @@ FR5 = EX / "fr5"
 
 
 class Project(unittest.TestCase):
+    def test_status_without_arguments_discovers_only_the_working_directory(self):
+        def query(folder, *args):
+            return subprocess.run(
+                [sys.executable, "-I", str(PROJECT), "status", *args],
+                cwd=folder,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+
+        before = set(self.root.iterdir())
+        for args in ((), (".",), ("--history",)):
+            absent = query(self.root, *args)
+            self.assertEqual(absent.returncode, 0, absent.stderr)
+            self.assertEqual(json.loads(absent.stdout)["project_record"], "absent")
+        self.assertEqual(set(self.root.iterdir()), before)
+        self.assertIn("No BIRCH", query(self.root, "--markdown").stdout)
+        tracked = query(self.db)
+        self.assertEqual(tracked.returncode, 0, tracked.stderr)
+        self.assertEqual(json.loads(tracked.stdout)["revision"], self.cli("status")["revision"])
+        self.assertEqual(query(self.root, "does-not-exist").returncode, 2)
+        (self.root / "project.json").write_text("{}")
+        self.assertEqual(query(self.root).returncode, 2)
+        (self.root / "history").mkdir()
+        self.assertEqual(query(self.root).returncode, 2)
+
     def test_portable_project_script_supports_isolated_python(self):
         for name in ("project.py", "engineer.py"):
             command = [sys.executable, "-I", str(PROJECT.with_name(name)), "--help"]

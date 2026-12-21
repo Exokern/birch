@@ -166,7 +166,8 @@ def evaluate(poses, actions, weights, *, reference):
     return counts, rows
 
 
-def load_run(root):
+def snapshot(root):
+    """Check the recorded project and use its immutable weights without fitting."""
     meta, events, _ = project.read(root)
     require(meta["demo"], "a simulation project is required")
     trial = next((e["trial"] for e in events if e.get("trial", {}).get("file") == REPORT), None)
@@ -181,9 +182,19 @@ def load_run(root):
         selected["selected"] == report["takes"] and selected["context"] == report["context"],
         "training set or project changed",
     )
-    poses, actions = training_data(root, selected)
     with np.load(root / MODEL, allow_pickle=False) as model:
         weights = model["weights"]
+    require(
+        weights.shape == (len(features(CENTER)), 951 * 5) and np.isfinite(weights).all(),
+        "invalid transfer model",
+    )
+    weights.setflags(write=False)
+    return report, selected, weights
+
+
+def load_run(root):
+    report, selected, weights = snapshot(root)
+    poses, actions = training_data(root, selected)
     require(np.allclose(fit(poses, actions), weights, atol=1e-10, rtol=1e-9), "refit differs")
     return report, poses, actions, weights
 

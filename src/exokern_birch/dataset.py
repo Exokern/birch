@@ -26,7 +26,8 @@ class Numeric:
     report: dict
 
 
-def names(info, key):
+def names(info, key, *, explicit=False):
+    """Keep source order. Policy replay needs a declared, unambiguous axis sequence."""
     schema = info["features"][key]
     dims = schema["shape"]
     require(
@@ -34,11 +35,22 @@ def names(info, key):
     )
     fields = schema.get("names")
     if isinstance(fields, dict):
+        require(
+            all(
+                isinstance(group, str) and group.strip() and isinstance(axes, list) and axes
+                for group, axes in fields.items()
+            )
+            and (not explicit or len(fields) == 1),
+            "ambiguous feature names",
+        )
         fields = [n for group in fields.values() for n in group]
+    if explicit:
+        require(isinstance(fields, list) and fields, "missing explicit feature names")
     if not fields:
         fields = [key + "." + str(i) for i in range(dims[0])]
     require(
-        len(fields) == dims[0]
+        isinstance(fields, list)
+        and len(fields) == dims[0]
         and all(isinstance(n, str) and n for n in fields)
         and len(set(fields)) == len(fields),
         "ambiguous feature names",

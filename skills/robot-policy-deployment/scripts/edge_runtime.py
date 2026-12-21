@@ -6,6 +6,7 @@ import json
 import platform
 import runpy
 import tempfile
+from itertools import combinations
 from pathlib import Path
 from time import perf_counter
 from types import SimpleNamespace
@@ -89,7 +90,17 @@ def verify(bundle, expected):
     return doc
 
 
+def check_views(values):
+    """Refuse ambiguous multi-view samples without guessing which sensor is at fault."""
+    for a, b in combinations((name for name in values if name != STATE), 2):
+        require(
+            not np.array_equal(values[a], values[b]),
+            f"identical camera pixels for {a} and {b}. Check both sources before prediction",
+        )
+
+
 def inputs_for(bundle, values):
+    check_views(values)
     data = {}
     prepared = {}
     for i, (key, name, shape) in enumerate(
@@ -113,7 +124,7 @@ def inputs_for(bundle, values):
     return data, prepared
 
 
-def cpu_session(bundle, doc, threads, optimization):
+def cpu_session(bundle, doc, threads, optimization, provider="cpu"):
     require(1 <= threads <= 64 and optimization in ("default", "disabled"), "invalid CPU settings")
     import onnxruntime as ort
 
@@ -125,9 +136,31 @@ def cpu_session(bundle, doc, threads, optimization):
     ort.disable_telemetry_events()
     weights = (bundle / "model.onnx").read_bytes()
     require(hashlib.sha256(weights).hexdigest() == doc["model_sha256"], "model digest changed")
-    session = ort.InferenceSession(
-        weights, sess_options=settings, providers=["CPUExecutionProvider"]
+    providers = ["CPUExecutionProvider"]
+    require(provider in ("cpu", "coreml-cpu"), "unknown local CPU provider")
+    if provider == "coreml-cpu":
+        require(
+            "CoreMLExecutionProvider" in ort.get_available_providers(),
+            "local ONNX Runtime lacks the Core ML provider",
+        )
+        require(
+            "state" not in doc["names"], "export again to avoid the Core ML reserved input 'state'"
+        )
+        options = {
+            "MLComputeUnits": "CPUOnly",
+            "ModelFormat": "MLProgram",
+            "RequireStaticInputShapes": "1",
+        }
+        providers.insert(0, ("CoreMLExecutionProvider", options))
+    try:
+        session = ort.InferenceSession(weights, sess_options=settings, providers=providers)
+    except Exception as exc:
+        raise ValueError(f"could not initialize the local {provider} provider: {exc}") from exc
+    require(
+        session.get_providers() == [p[0] if isinstance(p, tuple) else p for p in providers],
+        "unexpected provider fallback",
     )
+    session.disable_fallback()
     require([t.name for t in session.get_inputs()] == doc["names"], "ONNX inputs differ")
     return session, ort.__version__
 
@@ -156,7 +189,51 @@ def predict(session, doc, values):
     )
 
 
-def execute(bundle, inputs, expected, threads, optimization="default"):
+def check_api(entry, values, expected, provider="cpu"):
+    """Verify the public call signature on the same raw observation as the graph runner."""
+    images = {name: image for name, image in values.items() if name != STATE}
+    rgb = next(iter(images.values())) if len(images) == 1 else images
+    result = (
+        entry(values[STATE], rgb, provider=provider)
+        if provider != "cpu"
+        else entry(values[STATE], rgb)
+    )
+    require(
+        isinstance(result, np.ndarray)
+        and result.dtype == expected.dtype
+        and np.array_equal(result, expected),
+        "standalone predict differs from CPU replay",
+    )
+
+
+def check_rejections(entry, values, provider="cpu"):
+    """Probe the delivered API on invalid copies of the first real observation."""
+    views = {k: v for k, v in values.items() if k != STATE}
+    counts = {"missing_camera": 0, "duplicate_camera": 0}
+
+    def reject(images, key, reason):
+        try:
+            entry(state=values[STATE], images=images, provider=provider)
+        except ValueError as error:
+            if reason not in str(error):
+                raise
+            counts[key] += 1
+        else:
+            raise ValueError(f"standalone predict accepted {key}")
+
+    for name in views:
+        subset = views.copy()
+        del subset[name]
+        reject(subset, "missing_camera", "provide each camera")
+    for a, b in combinations(views, 2):
+        if views[a].shape == views[b].shape:
+            reject({**views, b: views[a].copy()}, "duplicate_camera", "identical camera pixels")
+    return counts
+
+
+def execute(
+    bundle, inputs, expected, threads, optimization="default", *, entry=None, provider="cpu"
+):
     require(1 <= threads <= 64, "use 1 to 64 threads")
     doc = verify(bundle, expected)
     manifest = edge.read(inputs / "index.json")
@@ -165,7 +242,9 @@ def execute(bundle, inputs, expected, threads, optimization="default"):
         and doc["source_sha256"] == manifest["source_sha256"],
         "checkpoint or mapping differs from replay",
     )
-    session, runtime_version = cpu_session(bundle, doc, threads, optimization)
+    before = perf_counter()
+    session, runtime_version = cpu_session(bundle, doc, threads, optimization, provider)
+    setup_ms = (perf_counter() - before) * 1000
     trace = {
         "schema": "birch.replay/1",
         "run_id": uuid4().hex,
@@ -176,9 +255,12 @@ def execute(bundle, inputs, expected, threads, optimization="default"):
         "runtime": "ONNX Runtime " + runtime_version + " / NumPy " + np.__version__,
         "platform": [platform.system(), platform.machine()],
         "threads": threads,
+        "provider": provider,
+        "registered_providers": session.get_providers(),
+        "setup_ms": setup_ms,
         "optimization": optimization,
         "samples": [],
-        "scope": "Fresh predictions including the first call. File IO, sensor and controller excluded.",
+        "scope": "Fresh predictions including the first call. Session setup timed separately. Excludes input file IO, sensors and controller. Registered providers do not identify placement per operation.",
     }
     for i, row in enumerate(manifest["samples"]):
         p = inputs / f"{i:06d}.npz"
@@ -188,6 +270,10 @@ def execute(bundle, inputs, expected, threads, optimization="default"):
         digest = input_digest(values, row["task_sha256"], row["t"])
         require(row["input_sha256"] == digest, "unexpected input digest")
         actions, prepared, timings = predict(session, doc, values)
+        if entry is not None:
+            check_api(entry, values, actions, provider)
+            if not i:
+                first = (values, actions)
         trace["samples"].append(
             {
                 "id": row["id"],
@@ -198,6 +284,10 @@ def execute(bundle, inputs, expected, threads, optimization="default"):
             }
         )
     edge.validate(trace)
+    if entry is not None:
+        trace["rejections"] = check_rejections(entry, first[0], provider)
+        check_api(entry, *first, provider)
+        trace["repeat_first"] = True
     return trace
 
 
@@ -207,6 +297,12 @@ def main():
         p.add_argument(key, type=Path)
     p.add_argument("--expected", required=True, help="trusted artifact SHA-256 from export-onnx")
     p.add_argument("--threads", type=int, default=2)
+    p.add_argument(
+        "--provider",
+        choices=("cpu", "coreml-cpu"),
+        default="cpu",
+        help="CPU only. Core ML with ONNX CPU kernels for unsupported operators requires a compatible runtime.",
+    )
     p.add_argument(
         "--optimization",
         choices=["default", "disabled"],
@@ -219,7 +315,14 @@ def main():
             not args.output.exists() and not args.output.is_symlink(),
             "new output directory required",
         )
-        trace = execute(args.bundle, args.inputs, args.expected, args.threads, args.optimization)
+        trace = execute(
+            args.bundle,
+            args.inputs,
+            args.expected,
+            args.threads,
+            args.optimization,
+            provider=args.provider,
+        )
         with tempfile.TemporaryDirectory(dir=args.output.parent) as tmp:
             dest = Path(tmp) / "result"
             dest.mkdir(mode=0o700)
@@ -237,6 +340,9 @@ def main():
                 {
                     **edge.SCOPE,
                     "status": "replayed",
+                    "provider": trace["provider"],
+                    "registered_providers": trace["registered_providers"],
+                    "setup_ms": trace["setup_ms"],
                     "optimization": args.optimization,
                     "samples": len(trace["samples"]),
                     "runtime": trace["runtime"],

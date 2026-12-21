@@ -24,7 +24,7 @@ class BlindComparison(unittest.TestCase):
                     right = {f.relative_to(b): f.read_bytes() for f in b.rglob("*") if f.is_file()}
                     self.assertTrue(left)
                     self.assertEqual(left, right)
-            self.assertTrue((root / "with" / "birch" / "SKILL.md").is_file())
+            self.assertTrue((root / "with" / "birch-robotics-engineer" / "SKILL.md").is_file())
             self.assertFalse(list((root / "without").rglob("SKILL.md")))
             self.assertFalse(list(root.rglob("*rubric*")))
             self.assertFalse(list(root.rglob("*.pyc")))

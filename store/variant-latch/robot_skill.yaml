@@ -1,12 +1,12 @@
-schema_version: "0.2"
+schema_version: "0.3"
 id: "com.exokern.birch-variant-latch"
 name: "Keyed latch comparison"
 summary: "Evaluate independent latch readings for a part with two variants using a synthetic fixture."
 what_it_does: "Compare keyed geometry and seating evidence for an original and mirrored variant. Leave a missing latch observation unresolved."
-version: "1.1.1"
+version: "1.2.0"
 source:
   type: "github"
-  url: "https://github.com/Exokern/birch/tree/v1.1.1/store/variant-latch"
+  url: "https://github.com/Exokern/birch/tree/v1.2.0/store/variant-latch"
 package:
   type: "template"
   license: "Apache-2.0"
@@ -14,6 +14,22 @@ package:
 task:
   categories: ["insertion", "inspection"]
   contact_rich: true
+success_criterion:
+  task: inspect-latch
+  controller: end-reached
+  lineage:
+    latch-probe:
+    - lock-sensor
+  rules:
+  - signal: locked
+    sources:
+    - latch-probe
+    unit: binary
+    op: eq
+    threshold: 1
+    from_ms: 0
+    through_ms: 0
+    max_gap_ms: 1
 compatibility:
   robots:
     - vendor: "custom"
@@ -36,7 +52,7 @@ metadata_review:
   level: "manifest_validated"
   evidence:
     - type: "other"
-      url: "https://github.com/Exokern/birch/blob/v1.1.1/store/README.md"
+      url: "https://github.com/Exokern/birch/blob/v1.2.0/store/README.md"
   notes: "Offline evaluation template only. No robot execution or physical performance is claimed."
 safety:
   real_robot_motion: false

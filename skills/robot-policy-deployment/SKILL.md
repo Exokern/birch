@@ -29,13 +29,15 @@ Use the same source checkpoint identity. For a conversion, pin the reviewed expo
 
 ## Run a local ACT comparison
 
-With the [BIRCH companion and example](https://github.com/Exokern/birch/blob/v1.1.1/docs/edge.md) use `birch infer` on reviewed local LeRobot data. Only request `--save-inputs` with permission to retain the private frames. For a suitable fixed-shape ACT model, `birch export-onnx` builds a bundle. Treat export as unverified until replay. Check the artifact against the separately retained digest and obtain permission before transferring inputs or weights.
+With the [BIRCH companion and example](https://github.com/Exokern/birch/blob/v1.2.0/docs/edge.md) use `birch infer` on reviewed local LeRobot data. Only request `--save-inputs` with permission to retain the private frames. For a suitable fixed-shape ACT model, `birch export-onnx --standalone` includes `deploy.py` with a `predict(state, images)` interface. Check `deploy_sha256` from the trusted export report before import. Treat export as unverified until replay. Check the artifact against the separately retained digest and obtain permission before transferring inputs or weights.
 
 A separate CPU target can replay **a trusted local export** with Python 3.11+, NumPy and ONNX Runtime. Review all bundle contents. A file digest alone does not establish trust.
 
 ```sh
 python -I scripts/edge_runtime.py BUNDLE INPUTS NEW_OUTPUT --expected ARTIFACT_SHA256
 ```
+
+Default replay uses the portable CPU provider. On compatible Macs, compare a second run with `--provider coreml-cpu` and a new output directory. This uses the [Core ML provider](https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html) with CPU kernels for unsupported operations. Check session setup time separately. Identical pixels in two named views stop the prediction. Inspect the source mapping, including the possibility of two blank frames.
 
 Return the trace and compare it with the original on an authorized host. Use a representative sustained run on the actual target. Record software versions, thermals, power limits, lost inputs and a recoverable previous version. Even perfect numerical parity cannot establish physical success, operating safety or permission for live rollout.
 

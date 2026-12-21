@@ -21,7 +21,7 @@ These results describe software, supplied files and simulation. No physical robo
 - In [three nonoverlapping segments](evidence/ros.json) of the pinned [SO-100 simulation recording](https://huggingface.co/datasets/hanminhyeong/so100-rosbag2-mcap-lerobot-v3-reference/tree/c9ba5e7965e51ffc6b74da357bb16b30cd3ab659) each segment contained 134 JointState observations, 40 front images and 40 wrist images. There was no suitable timestamped action stream. Start at 1700000000000000000 ns and increase by 30 s per segment. Each window is 3 s. [Run the import](recording.md#ros-2).
 - A [Gazebo mobile recording](https://github.com/KITTIYOJIANG/ros2_nav/tree/714748530db0f84b0d49a5fca2114183f9a9d0c5/demo/real_nav2_gazebo_20260606_220310/real_nav2_bag_manual) yielded 1,906 odometry samples at 29.412 Hz. The unstamped Twist did not establish action issue times. Use `birch survey BAG` and `birch import-rosbag examples/ros/mobile.json examples/ros/mobile-topics.json BAG NEW.mcap` on a permitted copy. The source recording is outside this distribution.
 - ROS 2 Jazzy, rclpy, Cyclone DDS on loopback and ros2-snapshot 0.1.0 were used with synthetic publishers. The tests covered 15 state/target pairs, received image messages, a saved graph and an alternate binding. See [subscribers](../tests/test_ros_loopback.py) and [camera trace](../tests/test_ros_trace.py). This proves local message handling only.
-- A [Robot Skill Spec example](../examples/manifest/robot_skill.yaml) passed the [validator at this revision](https://github.com/Exokern/robot-skill-spec/tree/776f7b6c5260832467d77882a2176f3a8a76f103). The [driver index](https://github.com/Exokern/awesome-ros2-robot-drivers/tree/f2ebe9c36071b51ff456647ba2ce07645c8c1826) provided candidate records for searches including UR5e. These are metadata checks. A missing catalog result leaves alternatives open.
+- A [Robot Skill Spec example](../examples/manifest/robot_skill.yaml) passed the [validator at this revision](https://github.com/Exokern/robot-skill-spec/tree/74feef6d7dcdfa71a099cb00289a50a3f7f9bf0a). The [driver index](https://github.com/Exokern/awesome-ros2-robot-drivers/tree/d683a09917e89930dee9ac3d523c242fdf8e0a8e) provided candidate records for searches including UR5e. These are metadata checks. A missing catalog result leaves alternatives open.
 
 ## Offline learning
 
@@ -117,6 +117,38 @@ The release check reset the simulation and replayed **150 MCAP captures and 40,7
 
 ## Assistant behavior
 
+### Matched project runs
+
+The same Codex configuration received a single request in each fresh workspace. Each comparison used the same starting files, available programs, CPU access and 30-minute limit. The treatment added a project-local skill. Sessions ran sequentially in a fixed order with starts on both sides. Separate processes checked the artifacts after the session. The agent could not see the held-out inputs. We counted the installed condition even if the agent never opened the skill.
+
+**All groups completed three of three projects.** No gain in completion rate or reduction in clarification requests was demonstrated. Time varied in both directions. These are development runs across different revisions of BIRCH. Each row compares groups within one series. The [individual timings and skill revisions](evidence/agent-runs.json) retain all 75 sessions, including a 633.23 s run with a service delay. Elapsed time includes agent work, verification performed by the agent and service waits. It excludes subsequent grading.
+
+| Project series | Median without skill | Median with skill | Sessions opening the skill |
+| --- | ---: | ---: | ---: |
+| Fetch manipulation | 151.63 s | 146.09 s | 3/3 |
+| Franka Kitchen 1 | 205.59 s | 223.03 s | 3/3 |
+| Franka Kitchen 2 | 240.90 s | 234.75 s | 3/3 |
+| Franka Kitchen 3 | 207.37 s | 226.71 s | 3/3 |
+| Franka Kitchen 4 | 212.17 s | 186.38 s | 3/3 |
+| Simulation transfer | 78.11 s | 90.21 s | 1/3 |
+| PushT export 1 | 100.82 s | 161.36 s | 3/3 |
+| PushT export 2 | 106.77 s | 128.23 s | 1/3 |
+| PushT discovery, previous name | 127.47 s | 121.43 s | 1/3 |
+| PushT discovery, current name | 127.47 s | 139.84 s | 3/3 |
+| PushT export 3 | 122.01 s | 109.20 s | 3/3 |
+| SO-101 export 1 | 135.61 s | 181.54 s | 3/3 |
+| SO-101 export 2 | 140.68 s | 127.57 s | 3/3 |
+
+The two discovery rows share one control group. A more descriptive name improved discovery in this sample and took longer. Revisions included a shorter skill, checks before recording and an executable verification path for exported models. On Franka Kitchen 4 the mean time moved in the opposite direction from the median, from 201.35 s to 210.63 s. These runs do not isolate the effect of individual edits. Three attempts give little precision about future projects.
+
+- [Fetch](https://robotics.farama.org/envs/fetch/pick_and_place/) and [Franka Kitchen](https://robotics.farama.org/envs/franka_kitchen/) used closed-loop simulation with the submitted ONNX model, held-out starts and stationary controls. In the first separate Fetch demonstration a time-only baseline succeeded 0/30 times. The fitted model used observations and worked without training packages on 50 additional starts. The simulated goal concerns object position. Physical grasp, release and safety remain unverified.
+- [PushT](https://huggingface.co/datasets/lerobot/pusht) and [SO-101](https://huggingface.co/datasets/trivien/so101-pick-place_20260716_114356/tree/9b41371790b5ad21078c40df57d89601d705a756) used recorded observations and separate CPU environments. Each SO-101 port ran 24 image pairs, 100 predicted steps and six axes against the [native model](https://huggingface.co/trivien/my_so101_policy/tree/fcd2fbc34b03a366e193aad01b6ba6b3c3572ad4) with an absolute tolerance of 0.001 per axis. A fresh process repeated the first input at the end. The second series used different frames. Both groups had the same local CLI. Only the treatment received the portable skill. Numerical agreement does not measure task success.
+- A timestamp, an agent statement and a file name are insufficient evidence of a result. We inspected delivered artifacts and kept sessions with unsuccessful intermediate attempts. Tool traces, account metadata, host paths, third-party weights and private working files are excluded from the published measurements. A question mark in an agent message is only a rough proxy for a question. An absent measurement is stored as null.
+
+Claude Code registered the skill in a fresh project. No authenticated Claude Code task run was available for a matched comparison. These measurements apply to Codex only.
+
+### Earlier checks
+
 A small pre-release blind exercise compared the same underlying model, prompt, tools and inputs with and without the skill. Each run had a six-minute or 14-shell-call ceiling. A separate reviewer scored anonymized answers using a [12-point rubric](../evaluations/rubric.md). Without the skill the result was 11/12 using seven calls. With it the result was 12/12 using ten calls. The difference was explicit recognition that actual gripper feedback was missing. Neither answer specified the action forecast horizon. Subsequent guidance and dataset checks address this. One paired exercise cannot establish average benefit. Use [the fixture generator](../evaluations/prepare.py) and fresh cases for replication.
 
 The [brand swap test](../tests/test_selection.py) covers reuse, a narrow adapter and no passing option. It verifies the deterministic comparison code. Agent behavior under an unbiased supplier search needs separate review.
@@ -124,7 +156,7 @@ The [brand swap test](../tests/test_selection.py) covers reuse, a narrow adapter
 ## Engineering skill checks
 
 - **Selection.** The [setup tests](../tests/test_setup.py) cover no-lab experiments, multiple candidates, requested overrides, saved choices, cloud approval boundaries and Isaac Lab version conflicts. Local probes created a LeRobot observation with a read-only feature array and tested MuJoCo 3.17.0 and [Newton](https://github.com/newton-physics/newton) 1.9.0 with Warp 1.20.1. The free-fall test measured a drop after 100 ms under 9.81 m/s². Both engines gave about 49.540 mm at 1 ms per step and 49.295 mm at 0.5 ms. The analytical value was 49.050 mm. See [the CPU checks](evidence/transfer.json). Isaac Sim, Isaac Lab, GPU physics and physical integration remain untested.
-- **Natural language.** A recipient of the German request identified two possible objects in the same source, asked for clarification and did not invent a destination. The scripted checker takes structured roles from the agent. In a separate fixed [pick fixture](../skills/birch/references/requests.md), MuJoCo measured a 145.6 mm lift and 0.25 s hold. Leaving the jaws open failed. The episode stopped at the lift. Spoken input, live perception and physical execution were outside this test.
+- **Natural language.** A recipient of the German request identified two possible objects in the same source, asked for clarification and did not invent a destination. The scripted checker takes structured roles from the agent. In a separate fixed [pick fixture](../skills/birch-robotics-engineer/references/requests.md), MuJoCo measured a 145.6 mm lift and 0.25 s hold. Leaving the jaws open failed. The episode stopped at the lift. Spoken input, live perception and physical execution were outside this test.
 - **Camera replacement.** [Required slots](../skills/robot-check/assets/requirements.json), matching and shifted captures and [counterexamples](../tests/test_robot_check.py) distinguish a working remap, loss of one input and a camera in the wrong slot. A per-episode audit in `birch infer` checks receipt at the software boundary. It cannot validate sensor calibration.
 - **Task outcomes.** The [dock and placement fixtures](../skills/robot-task-verification/assets) each have two confirmed passes, one failure, two unknowns and a conflict. One false positive and one false negative per fixture. In the docking failure both meters fall to 0 W inside a required 7.5 W interval. [Tests](../tests/test_verify_task.py) cover missing evidence and shared sources.
 - **Hub and compute.** Public model and dataset metadata and a six-file download preview were inspected with Hugging Face CLI. A dry run of HF Jobs parsed a five-minute configuration with no submission. In the isolated access check RunPod and HF needed credentials. The Brev CLI was missing. This says nothing about an account elsewhere, GPU availability, quotas or prices. No hosted computation, uploads or billing.

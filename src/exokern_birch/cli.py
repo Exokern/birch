@@ -12,7 +12,7 @@ from pathlib import Path
 from .robot_check.scripts import robot_check
 from .robot_policy_deployment.scripts import edge
 from .robot_task_verification.scripts import verify_task
-from .skill.scripts import catalog, choose, compute, engineer, project, request
+from .skill.scripts import catalog, choose, compute, engineer, integrate, project, request
 
 PORTABLE = {
     "project": (project, "create, inspect or update a local robot project"),
@@ -20,6 +20,10 @@ PORTABLE = {
     "compute": (compute, "check local options, account access and supplied cost estimates"),
     "request": (request, "resolve a chat request against an offline snapshot"),
     "skills": (catalog, "find engineering skills and tasks or stage a skill for review"),
+    "integrate": (
+        integrate,
+        "review, install and prove a pinned external tool in a new environment",
+    ),
     "setup": (choose, "choose or recommend a project stack without installing it"),
     "robot-check": (robot_check, "check actual input delivery against a capability contract"),
     "verify-task": (verify_task, "score observed trial outcomes independently of controller flags"),
@@ -230,6 +234,43 @@ def parser():
     )
     for name in ("checkpoint", "mapping", "output"):
         export_onnx.add_argument(name, type=Path)
+    export_onnx.add_argument(
+        "--standalone",
+        action="store_true",
+        help="include deploy.py with predict(state, images), NumPy and ONNX Runtime required",
+    )
+    export_onnx.add_argument(
+        "--verify-on",
+        type=Path,
+        metavar="DATASET",
+        help="test standalone predict against native LeRobot on up to 16 spread-out frames",
+    )
+    export_onnx.add_argument(
+        "--runtime-python",
+        type=Path,
+        metavar="PYTHON",
+        help="trusted Python 3.11+ with NumPy and ONNX Runtime, without training packages",
+    )
+    export_onnx.add_argument(
+        "--max-error",
+        type=float,
+        nargs="+",
+        metavar="LIMIT",
+        help="one absolute error limit per action axis, in the mapped units",
+    )
+    export_onnx.add_argument(
+        "--also-verify",
+        choices=["coreml-cpu"],
+        help="with --verify-on, require both portable CPU and this provider to pass",
+    )
+    export_onnx.epilog = (
+        "MAP.json needs robot (dataset robot_type), fps, steps (n_action_steps), "
+        "state and action objects with names and units as ordered lists plus semantics as text, "
+        "and images from policy key to recorded source name. "
+        "Use dataset meta/info.json for names, preserving the explicit order in a single named group. "
+        "With --verify-on, use all three verification flags. This includes --standalone. "
+        "Verify deploy_sha256 before importing deploy.py. No actuation or approval."
+    )
     infer.add_argument(
         "--save-inputs",
         action="store_true",
@@ -238,6 +279,12 @@ def parser():
     window = infer.add_mutually_exclusive_group()
     window.add_argument(
         "--frames", type=int, default=10, help="contiguous frames in one episode, default 10"
+    )
+    window.add_argument(
+        "--frames-per-episode",
+        type=int,
+        metavar="N",
+        help="replay N adjacent frames at each episode center, at least 2 each and 10000 total at most",
     )
     window.add_argument(
         "--all-episodes",
@@ -571,7 +618,25 @@ def main():
         if args.command == "export-onnx":
             from .onnx_export import convert
 
-            return show(convert(args.checkpoint, args.mapping, args.output))
+            check = (args.verify_on, args.runtime_python, args.max_error)
+            if args.also_verify or any(v is not None for v in check):
+                if None in check:
+                    cli.error("verification requires --verify-on, --runtime-python and --max-error")
+                from .verify_export import verified
+
+                return show(
+                    verified(
+                        args.checkpoint,
+                        args.mapping,
+                        args.output,
+                        *check,
+                        also_verify=args.also_verify,
+                    )
+                )
+
+            return show(
+                convert(args.checkpoint, args.mapping, args.output, standalone=args.standalone)
+            )
         if args.command == "infer":
             from .inference import replay
 
@@ -587,6 +652,7 @@ def main():
                     args.device,
                     args.save_inputs,
                     args.all_episodes,
+                    args.frames_per_episode,
                 )
             )
         if args.command == "doctor":

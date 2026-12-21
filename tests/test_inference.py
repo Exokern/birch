@@ -13,6 +13,63 @@ from test_cli import invoke
 from exokern_birch.inference import reconcile
 
 
+class RecordingWindows(unittest.TestCase):
+    def setUp(self):
+        from types import SimpleNamespace
+
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.meta = SimpleNamespace(
+            total_frames=13,
+            total_episodes=3,
+            episodes={"dataset_from_index": [0, 4, 10], "dataset_to_index": [4, 10, 13]},
+            get_data_file_path=lambda ep: Path("common.parquet"),
+            get_video_file_path=lambda ep, key: Path(f"{key}-{ep}.mp4"),
+            video_keys=["front", "wrist"],
+        )
+        (self.root / "common.parquet").write_bytes(b"parquet")
+        for ep in (0, 2):
+            for key in self.meta.video_keys:
+                (self.root / self.meta.get_video_file_path(ep, key)).write_bytes(b"mp4")
+
+    def select(self, rows):
+        from exokern_birch.inference import episode_window
+
+        return episode_window(self.root, self.meta, rows)
+
+    def test_selects_only_needed_episodes_and_remaps_global_row_indices(self):
+        self.assertEqual(self.select([10, 12]), ([2], [0, 2]))
+        self.assertEqual(self.select([0, 3, 10, 11]), ([0, 2], [0, 3, 4, 5]))
+
+    def test_names_missing_input_and_never_substitutes_another_episode(self):
+        with self.assertRaisesRegex(ValueError, "episode 1.*front"):
+            self.select([4])
+        (self.root / "wrist-2.mp4").unlink()
+        with self.assertRaisesRegex(ValueError, "episode 2.*wrist"):
+            self.select([11])
+        (self.root / "common.parquet").unlink()
+        with self.assertRaisesRegex(ValueError, "episode 0.*data"):
+            self.select([0])
+
+    def test_balanced_windows_use_contiguous_centres_with_real_frame_numbers(self):
+        from exokern_birch.inference import center_frames
+
+        self.assertEqual(center_frames(self.meta, 2), [1, 2, 6, 7, 10, 11])
+        self.assertEqual(center_frames(self.meta, 3), [0, 1, 2, 5, 6, 7, 10, 11, 12])
+        for width in (0, 1, 4, 10_001):
+            with self.assertRaises(ValueError):
+                center_frames(self.meta, width)
+
+    def test_inconsistent_or_uncovered_indices_do_not_wrap(self):
+        for index in (-1, 13):
+            with self.assertRaises(ValueError):
+                self.select([index])
+        self.meta.episodes["dataset_from_index"][-1] = 11
+        with self.assertRaises(ValueError):
+            self.select([10])
+
+
 class ModelMapping(unittest.TestCase):
     def setUp(self):
         self.mapping = load(EX / "policy/pusht.json")
@@ -37,6 +94,35 @@ class ModelMapping(unittest.TestCase):
     def test_maps_only_declared_and_compatible_inputs(self):
         result = reconcile(self.mapping, self.config, self.info)
         self.assertEqual(result["observation.image"], "observation.images.overview")
+
+    def test_single_explicit_group_matches_recorded_order_for_policy_replay(self):
+        for name in ("observation.state", "action"):
+            self.info["features"][name]["names"] = {"motors": ["x", "y"]}
+        original = json.dumps(self.info)
+        binding = reconcile(self.mapping, self.config, self.info)
+        self.assertEqual(binding["observation.state"], "observation.state")
+        self.assertEqual(json.dumps(self.info), original)
+        for field in ("action", "observation.state"):
+            for invalid in (
+                {"motors": ["y", "x"]},
+                {"motors": ["x", "x"]},
+                {"first": ["x"], "second": ["y"]},
+                {"motors": "xy"},
+                {"motors": []},
+                {"motors": None},
+                {"": ["x", "y"]},
+                None,
+            ):
+                self.info = json.loads(original)
+                self.info["features"][field]["names"] = invalid
+                with self.subTest(field=field, invalid=invalid), self.assertRaises(ValueError):
+                    reconcile(self.mapping, self.config, self.info)
+
+    def test_synthetic_fallback_names_cannot_authorize_policy_inputs(self):
+        self.mapping["state"]["names"] = ["observation.state.0", "observation.state.1"]
+        del self.info["features"]["observation.state"]["names"]
+        with self.assertRaises(ValueError):
+            reconcile(self.mapping, self.config, self.info)
 
     def test_no_implicit_rename_or_resize(self):
         for action in (
@@ -122,6 +208,40 @@ class LocalReplay(unittest.TestCase):
             self.assertEqual(json.loads(audit.stdout)["capabilities"]["inference"], "matched")
             self.assertEqual(json.loads(audit.stdout)["basis"], "replay")
             self.assertLess(max(abs(v) for v in trace["samples"][0]["actions"][0]), 600)
+
+    def test_one_contiguous_pair_per_episode_from_public_recordings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            model = Path(os.environ["PUSHT_MODELS"]) / "act_pusht"
+            source = Path(os.environ["REPLAY_DATA"])
+            n = load(source / "meta/info.json")["total_episodes"]
+            args = (
+                "infer",
+                model,
+                source,
+                EX / "policy/pusht.json",
+                out,
+                "--frames-per-episode",
+                2,
+            )
+            for extra in (("--frames", 4), ("--start", 1), ("--all-episodes",)):
+                failed = invoke(*args, *extra)
+                self.assertEqual(failed.returncode, 2)
+                self.assertFalse(out.exists())
+            run = invoke(*args)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            proof = json.loads(run.stdout)
+            self.assertEqual(proof["samples"], n * 2)
+            self.assertEqual(proof["input_delivery"], "matched")
+            trace = load(out / "trace.json")
+            self.assertIn("center", trace["scope"])
+            ids = [tuple(map(int, r["id"].split("/"))) for r in trace["samples"]]
+            self.assertEqual(len(ids), n * 2)
+            for j in range(n):
+                one, two = ids[2 * j : 2 * j + 2]
+                self.assertEqual(one[0], j)
+                self.assertEqual(two, (j, one[1] + 1))
+                self.assertGreater(one[1], 0)
 
     def test_multi_episode_replay_resets_and_separates_clock_audits(self):
         with tempfile.TemporaryDirectory() as tmp:

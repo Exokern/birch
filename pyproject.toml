@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "exokern-birch"
-version = "1.1.1"
+version = "1.2.0"
 description = "BIRCH · AI Robotics Engineer. Portable agent skills, observation-only recording and offline policy evaluation."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -36,6 +36,8 @@ vision = ["pyarrow>=21,<30","av>=15,<18"]
 # The tested macOS 4.13 and 4.14 wheels load conflicting native AVFAudio
 # and SDL classes alongside PyAV and pygame-ce in the learning environment.
 learning = [
+    "torch; python_version >= '3.12' and sys_platform == 'linux'",
+    "torchvision; python_version >= '3.12' and sys_platform == 'linux'",
     "lerobot[dataset]==0.7.1; python_version >= '3.12'",
     "opencv-python-headless==4.11.0.86; sys_platform == 'darwin' and python_version >= '3.12'",
     "scikit-learn>=1.5,<2",
@@ -68,6 +70,18 @@ test = ["httpx2>=2,<3","httpx>=0.28,<1","PyYAML>=6,<7","ruff>=0.14","build>=1.3"
 # names through pygame-ce and opencv-python-headless. Use one owner each.
 exclude-dependencies = ["pygame", "opencv-python"]
 
+# Use the dedicated CPU wheels for local, locked Linux replay and training.
+# Other dependency managers and separately provisioned GPU environments select
+# their own PyTorch backend. The alternate index is scoped to these two packages.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
 [tool.setuptools]
 packages = [
     "exokern_birch",
@@ -84,14 +98,14 @@ include-package-data = false
 
 [tool.setuptools.package-dir]
 exokern_birch = "src/exokern_birch"
-"exokern_birch.skill" = "skills/birch"
+"exokern_birch.skill" = "skills/birch-robotics-engineer"
 "exokern_birch.robot_check" = "skills/robot-check"
 "exokern_birch.robot_task_verification" = "skills/robot-task-verification"
 "exokern_birch.robot_policy_deployment" = "skills/robot-policy-deployment"
 
 [tool.setuptools.package-data]
 exokern_birch = ["static/*","assets/*"]
-"exokern_birch.skill" = ["SKILL.md", "*.txt", "references/*.md", "assets/*.json"]
+"exokern_birch.skill" = ["SKILL.md", "*.txt", "references/*.md", "assets/*.json", "assets/locks/*.txt"]
 "exokern_birch.robot_check" = ["SKILL.md", "*.txt", "references/*.md", "assets/*.json"]
 "exokern_birch.robot_task_verification" = ["SKILL.md", "*.txt", "references/*.md", "assets/*.json"]
 "exokern_birch.robot_policy_deployment" = ["SKILL.md", "*.txt", "references/*.md", "assets/*.json"]
@@ -103,3 +117,4 @@ target-version = "py311"
 [tool.ruff.lint.per-file-ignores]
 # Agent Skills use hyphenated directories. Setuptools maps them to Python package names.
 "skills/robot-*/**/__init__.py" = ["N999"]
+"skills/birch-robotics-engineer/**/__init__.py" = ["N999"]

@@ -4,10 +4,10 @@ An episode is one attempt, including the approach, action and outcome. Use the s
 
 ## Decide whether a series is possible
 
-1. Recover the [project record](../skills/birch/references/evidence.md). Confirm the task, independent success signal and authorized [demonstration method](../skills/birch/references/teleoperation.md). For a connector, an independent latch reading can catch a failed insertion after an apparently correct movement.
+1. Recover the [project record](../skills/birch-robotics-engineer/references/evidence.md). Confirm the task, independent success signal and authorized [demonstration method](../skills/birch-robotics-engineer/references/teleoperation.md). For a connector, an independent latch reading can catch a failed insertion after an apparently correct movement.
 2. Trace state, action, gripper and each camera to its source. Check driver versions, frames, units, sampling rates and calibration. A hand-guided path can have positions without any issued target. A commanded jaw position cannot establish actual closure.
 3. Check clocks **before collecting training examples**. Inspect the approved drivers, logs, hardware timestamp fields and available reference pulse records. Ask for missing evidence. Use a passive diagnostic pilot when needed. A repeated label such as `shared` or a small difference between timestamps does not settle the question.
-4. Fill a [profile](../skills/birch/assets/hand-guided.json) from verified values. The example has unknown timing and no action labels. It intentionally cannot qualify for training. A [mobile profile](../skills/birch/assets/mobile.json) illustrates a different channel layout. Use `purpose` of `evaluation` to keep test episodes separate. The [profile definition](../src/exokern_birch/streams.py) governs permitted fields and limits.
+4. Fill a [profile](../skills/birch-robotics-engineer/assets/hand-guided.json) from verified values. The example has unknown timing and no action labels. It intentionally cannot qualify for training. A [mobile profile](../skills/birch-robotics-engineer/assets/mobile.json) illustrates a different channel layout. Use `purpose` of `evaluation` to keep test episodes separate. The [profile definition](../src/exokern_birch/streams.py) governs permitted fields and limits.
 
 ## Check the timestamps
 
@@ -34,7 +34,7 @@ birch plan ../window/profile.json --timing ../window/events.json --episodes 5 --
 
 One second fits after the final reference at 2.195 s. Five seconds would finish at 7.195 s, beyond expiry at 5 s. The second plan reports `timing_window_short`. Both still need a representative recording for the storage plan. A forecast excludes pauses and failed attempts. It cannot guarantee that a future recording will pass.
 
-For a real profile, `birch preflight PROFILE --template NEW.json` creates an incomplete sheet. Use the [clock checklist](../skills/birch/references/timing.md) to complete it from the actual session. Use independently identifiable events, separate from any events used to estimate a mapping. Retain raw logs. Never substitute the fixture values. A validated profile and evidence file alone cannot authenticate hardware, a clock lock or which devices captured the reference.
+For a real profile, `birch preflight PROFILE --template NEW.json` creates an incomplete sheet. Use the [clock checklist](../skills/birch-robotics-engineer/references/timing.md) to complete it from the actual session. Use independently identifiable events, separate from any events used to estimate a mapping. Retain raw logs. Never substitute the fixture values. A validated profile and evidence file alone cannot authenticate hardware, a clock lock or which devices captured the reference.
 
 - Use `birch preflight PROFILE --timing SESSION.json`. Check `session`, `issues`, `pairs`, expiry and `bound_ms`. A zero exit code means the check ran. Unknown or contradictory evidence leaves the series open.
 - In `plan`, read `timing` for the proposed session and `pilot_audit.timing` for the old recording. Passing an old file alone never establishes current alignment. Without live samples `observed_skew_ms` stays null. Compare `timing_window` with the intended duration. A `drift_budget` issue calls for renewed synchronization evidence. Recheck at actual start and during breaks.
@@ -84,7 +84,7 @@ birch inspect ../segment.mcap
 
 This segment has two cameras and robot state. It lacks a timestamped target and verified gripper feedback. Survey rates summarize recorded intervals. Conversion uses header time with an inclusive start and exclusive end. Keep the original bag for unsupported signals. A native BIRCH MCAP embeds the profile. A ROS MCAP needs conversion first.
 
-Live observation requires an approved ROS environment with matching Python, `rclpy` and message definitions. Check the ROS domain and discovery scope before connecting. Use `birch observe PROJECT PROFILE --ros2 TOPICS --timing SESSION.json`. Supply one [absolute topic and expected frame per stream](../skills/birch/assets/mobile-topics.json). Accepted types include JointState positions, Odometry, TwistStamped, Image (rgb8, bgr8, mono8) and CompressedImage. The clock meaning still depends on the publisher. An unstamped Twist has no issue time to import. The subscriber does not send control messages.
+Live observation requires an approved ROS environment with matching Python, `rclpy` and message definitions. Check the ROS domain and discovery scope before connecting. Use `birch observe PROJECT PROFILE --ros2 TOPICS --timing SESSION.json`. Supply one [absolute topic and expected frame per stream](../skills/birch-robotics-engineer/assets/mobile-topics.json). Accepted types include JointState positions, Odometry, TwistStamped, Image (rgb8, bgr8, mono8) and CompressedImage. The clock meaning still depends on the publisher. An unstamped Twist has no issue time to import. The subscriber does not send control messages.
 
 ## Save a take and check the outcome
 

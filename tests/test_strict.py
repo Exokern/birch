@@ -13,8 +13,8 @@ def strict(script, *files):
 
 class StrictCLI(unittest.TestCase):
     def test_request_stale_and_clear(self):
-        skill = "birch/scripts/request.py"
-        root = ROOT / "skills/birch/assets"
+        skill = "birch-robotics-engineer/scripts/request.py"
+        root = ROOT / "skills/birch-robotics-engineer/assets"
         scene = json.loads((root / "scene.json").read_text())
         request = root / "pick.json"
         self.assertEqual(strict(skill, request, scene).returncode, 0)

@@ -9,7 +9,7 @@ from unittest.mock import patch
 from exokern_birch.skill.scripts import compute
 from portable import invoke
 
-SCRIPT = "birch/scripts/compute.py"
+SCRIPT = "birch-robotics-engineer/scripts/compute.py"
 
 
 def quote():

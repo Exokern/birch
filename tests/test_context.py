@@ -1,0 +1,366 @@
+"""Reproduce mistakes in an unfamiliar ROS workspace and ambiguous training goals."""
+
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+from portable import invoke
+from support import SKILL
+
+
+def setup(*args):
+    return invoke("birch-robotics-engineer/scripts/choose.py", options=args)
+
+
+class Context(unittest.TestCase):
+    def test_camera_declarations_are_distinct_from_mounted_parts_and_images(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "meta").mkdir()
+            (root / "meta/info.json").write_text(
+                json.dumps(
+                    {
+                        "codebase_version": "v3.0",
+                        "features": {
+                            "action": {"dtype": "float32"},
+                            "observation.images.side": {"dtype": "video"},
+                            "observation.images.tool": {"dtype": "image"},
+                        },
+                    }
+                )
+            )
+            model = root / "arm.xml"
+            model.write_text(
+                '<mujoco><default><camera fovy="52"/></default>'
+                '<worldbody><body name="tool_camera"><geom/></body></worldbody></mujoco>'
+            )
+            result = setup("--goal", "record", "--workspace", tmp)
+            self.assertIn("inspect_camera_delivery", result["checks"])
+            self.assertNotIn("visual_without_collision", result["checks"])
+            cameras = {v["path"]: v for v in result["workspace"]["views"]}
+            self.assertEqual(cameras["arm.xml"]["names"], [])
+            self.assertEqual(cameras["arm.xml"]["mounts"], ["tool_camera"])
+            self.assertEqual(
+                cameras["meta/info.json"]["names"],
+                ["observation.images.side", "observation.images.tool"],
+            )
+            self.assertEqual(cameras["arm.xml"]["delivery"], "unverified")
+            model.write_text(
+                '<mujoco><include file="parts.xml"/><worldbody>'
+                '<camera name="side"/><body name="tool_camera"><camera name="tool"/>'
+                "</body></worldbody></mujoco>"
+            )
+            result = setup("--goal", "simulate", "--workspace", tmp)
+            cams = next(v for v in result["workspace"]["views"] if v["path"] == "arm.xml")
+            self.assertEqual(cams["names"], ["side", "tool"])
+            self.assertTrue(cams["requires_expansion"])
+            self.assertEqual(cams["delivery"], "unverified")
+            self.assertFalse(result["workspace"]["findings"])
+
+    def test_scene_include_or_unnamed_view_does_not_prove_a_missing_feed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "scene.xml").write_text(
+                '<mujoco><include file="other.xml"/><worldbody>'
+                '<body name="cam_front"/><camera/></worldbody></mujoco>'
+            )
+            r = setup("--goal", "simulate", "--workspace", tmp, "--lang", "de")
+            view = r["workspace"]["views"][0]
+            self.assertEqual(view["count"], 1)
+            self.assertEqual(view["names"], [])
+            self.assertTrue(view["requires_expansion"])
+            self.assertIn("Kamer", " ".join(r["next_steps"]))
+            self.assertFalse(r["workspace"]["findings"])
+
+    def test_nested_ros_project_beats_a_default_and_flags_only_visual_link(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            pkg = base / "src" / "assembly" / "cell_bringup"
+            (pkg / "worlds").mkdir(parents=True)
+            (pkg / "package.xml").write_text(
+                "<package><exec_depend>ros_gz_sim</exec_depend></package>"
+            )
+            scene = pkg / "worlds" / "press.sdf"
+            scene.write_text(
+                '<sdf><model name="press"><link name="plate"><visual name="mesh"/>'
+                '</link><link name="base"><visual/><collision/></link></model></sdf>'
+            )
+            r = setup("--goal", "simulate", "--workspace", td, "--lang", "de")
+            self.assertEqual(r["plan"]["simulator"], "gazebo")
+            self.assertEqual(r["origins"]["simulator"], "workspace")
+            self.assertEqual(
+                r["workspace"]["findings"],
+                [
+                    {
+                        "path": scene.relative_to(base).as_posix(),
+                        "link": "plate",
+                        "issue": "visual_without_collision",
+                    }
+                ],
+            )
+            self.assertIn("Kollision", " ".join(r["next_steps"]))
+            self.assertEqual(r["workspace"]["device_access"], "unverified")
+            self.assertTrue(
+                any(e["path"].endswith("package.xml") for e in r["workspace"]["evidence"])
+            )
+            self.assertNotIn(td, json.dumps(r))
+            scene.write_text(scene.read_text().replace("</link>", "<collision/></link>"))
+            self.assertFalse(
+                setup("--goal", "simulate", "--workspace", td)["workspace"]["findings"]
+            )
+
+    def test_scan_is_bounded_does_not_execute_import_or_leave_the_project(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            ws = base / "robot"
+            (ws / "src").mkdir(parents=True)
+            for name in ("build", ".venv", "node_modules", ".git", "install", "log"):
+                (ws / name).mkdir()
+                (ws / name / "other.sdf").write_text("<sdf/>")
+            (base / "private").mkdir()
+            (base / "private" / "unrelated.mjcf").write_text("<mujoco/>")
+            (ws / "other").symlink_to(base / "private")
+            (ws / "src" / "alias.xml").symlink_to(base / "private" / "unrelated.mjcf")
+            (ws / "src" / "pyproject.toml").write_text("bad [project")
+            (ws / "src" / "task.launch.py").write_text("raise SystemExit('do not execute')\n")
+            (ws / "src" / "sensor.xml").write_text(
+                '<!DOCTYPE r [<!ENTITY a SYSTEM "file:///no-such">]><r>&a;</r>'
+            )
+            (ws / "src" / "large.xml").write_bytes(b"<mujoco/>" + b" " * 1_000_000)
+            r = setup("--goal", "simulate", "--workspace", ws)
+            self.assertFalse(r["workspace_hints"])
+            self.assertFalse(r["workspace"]["complete"])
+            self.assertIn("incomplete_scan", r["checks"])
+            self.assertEqual(r["status"], "clarify")
+            self.assertIsNone(r["plan"]["simulator"])
+            self.assertNotIn("private", json.dumps(r["workspace"]))
+
+    def test_training_clarifies_source_and_objective_before_committing(self):
+        for focus in ("navigation", "synthetic-images"):
+            with self.subTest(focus=focus):
+                opts = ("--goal", "train", "--focus", focus, "--lang", "de")
+                r = setup(*opts)
+                self.assertEqual(r["status"], "clarify")
+                self.assertIsNone(r["plan"]["simulator"])
+                self.assertIsNone(r["plan"]["learning"])
+                self.assertTrue(1 <= len(r["questions"]) <= 2)
+                r = setup(*opts, "--source", "demonstrations", "--target", "actions")
+                self.assertEqual(r["plan"]["simulator"], "none")
+                self.assertEqual(r["plan"]["learning"], "lerobot")
+                self.assertFalse(r["questions"])
+        r = setup(
+            "--goal",
+            "train",
+            "--focus",
+            "navigation",
+            "--target",
+            "control",
+            "--source",
+            "rollouts",
+        )
+        self.assertEqual(r["plan"]["simulator"], "gazebo")
+        self.assertNotEqual(r["plan"]["learning"], "lerobot")
+        r = setup(
+            "--goal",
+            "train",
+            "--focus",
+            "synthetic-images",
+            "--target",
+            "perception",
+            "--source",
+            "generate",
+        )
+        self.assertEqual(r["plan"]["simulator"], "isaac-sim")
+        self.assertNotEqual(r["plan"]["learning"], "lerobot")
+        self.assertNotIn("action_labels", r["checks"])
+        r = setup(
+            "--goal",
+            "train",
+            "--focus",
+            "synthetic-images",
+            "--target",
+            "actions",
+            "--source",
+            "images",
+        )
+        self.assertIn("missing_actions", r["conflicts"])
+
+    def test_image_folder_and_demonstration_metadata_carry_different_evidence(self):
+        with tempfile.TemporaryDirectory() as td:
+            meta = Path(td) / "data" / "capture" / "meta"
+            meta.mkdir(parents=True)
+            filename = meta / "info.json"
+            args = (
+                "--workspace",
+                td,
+                "--goal",
+                "train",
+                "--focus",
+                "synthetic-images",
+                "--target",
+                "actions",
+            )
+            for action in (False, True):
+                features = {"observation.image": {"dtype": "video"}}
+                if action:
+                    features["action"] = {"dtype": "float32"}
+                filename.write_text(json.dumps({"codebase_version": "v3.0", "features": features}))
+                r = setup(*args)
+                if action:
+                    self.assertEqual(r["plan"]["learning"], "lerobot")
+                    self.assertEqual(r["plan"]["simulator"], "none")
+                    self.assertEqual(r["source"], "demonstrations")
+                    self.assertIn("verify_dataset", r["checks"])
+                else:
+                    self.assertIn("missing_actions", r["conflicts"])
+
+    def test_four_independent_choices_and_scoped_memory(self):
+        with tempfile.TemporaryDirectory() as td:
+            project = Path(td) / "arm"
+            invoke(
+                "birch-robotics-engineer/scripts/project.py",
+                options=("init", project, "--id", "arm", "--goal", "transfer", "--demo"),
+            )
+            opts = (
+                "--project",
+                project,
+                "--goal",
+                "train",
+                "--source",
+                "demonstrations",
+                "--target",
+                "actions",
+            )
+            r = setup(
+                *opts, "--data", "foxglove", "--sim", "mujoco", "--compute", "runpod", "--save"
+            )
+            self.assertEqual(
+                r["choices"],
+                {
+                    "simulator": "mujoco",
+                    "learning": "lerobot",
+                    "data": "foxglove",
+                    "compute": "runpod",
+                },
+            )
+            self.assertEqual(setup(*opts)["choices"]["data"], "foxglove")
+            self.assertIn("approval", r["checks"])
+            self.assertFalse(r["installed"])
+            self.assertTrue(r["alternatives"])
+            self.assertEqual(setup("--goal", "record")["choices"]["data"], "mcap")
+            self.assertEqual(
+                setup("--project", project, "--goal", "onboard")["choices"]["data"], "none"
+            )
+            r = setup(*opts, "--data", "auto", "--save")
+            self.assertNotEqual(r["choices"]["data"], "foxglove")
+
+    def test_guided_choices_can_show_alternatives_without_installing(self):
+        out = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                SKILL / "scripts/choose.py",
+                "--guided",
+                "--goal",
+                "record",
+                "--lang",
+                "de",
+            ],
+            input="3\n1\n",
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=10,
+        )
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("Alternativen", out.stdout)
+        self.assertIn("Foxglove", out.stdout)
+        self.assertIn("MCAP", out.stdout)
+        self.assertIn("Keine Installation", out.stdout)
+
+    def test_dialog_asks_for_missing_source_and_target_then_recommends_a_tool(self):
+        p = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                SKILL / "scripts/choose.py",
+                "--guided",
+                "--lang",
+                "de",
+                "--goal",
+                "train",
+                "--focus",
+                "navigation",
+            ],
+            text=True,
+            input="demonstrations\nactions\n1\n",
+            capture_output=True,
+            check=False,
+            timeout=10,
+        )
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("Demonstrationen", p.stdout)
+        self.assertIn("Lernen · LeRobot", p.stdout)
+        self.assertNotIn("Vor der Auswahl klären", p.stdout)
+
+    def test_visual_alternatives_and_generic_data_sources_never_infer_an_install(self):
+        p = setup("--goal", "train", "--focus", "synthetic-images")
+        self.assertIn("isaac-sim", [a["choice"] for a in p["alternatives"]])
+        q = setup(
+            "--goal", "train", "--source", "rollouts", "--focus", "parallel", "--target", "actions"
+        )
+        self.assertEqual(q["choices"]["learning"], "isaac-lab")
+        self.assertIn("reward_and_reset", q["checks"])
+        self.assertNotIn("action_labels", q["checks"])
+        x = setup(
+            "--goal", "train", "--target", "actions", "--source", "images", "--learning", "existing"
+        )
+        self.assertIn("missing_actions", x["conflicts"])
+
+    def test_navigation_yaml_separates_dock_names_from_usable_goals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "map.yaml").write_text(
+                "image: floor.pgm\nresolution: 0.05\norigin: [-2, -3, 0]\n"
+            )
+            params = root / "robot.yml"
+            params.write_text("# docking_server:\nnotes: 'ros__parameters: docks:'\n")
+            x = setup("--goal", "diagnose", "--workspace", tmp)
+            self.assertNotIn("verify_dock_pose", x["checks"])
+            self.assertIn("map-declaration", {v["kind"] for v in x["workspace"]["evidence"]})
+            params.write_text(
+                "docking_server:\n  ros__parameters:\n    docks: [charger]\n"
+                "    charger:\n      frame: map\n      pose: [0.,0.,0.]\n"
+            )
+            x = setup("--goal", "diagnose", "--workspace", tmp)
+            self.assertIn("verify_dock_pose", x["checks"])
+            self.assertIn("dock-declaration", {v["kind"] for v in x["workspace"]["evidence"]})
+            self.assertIn("unknown", " ".join(x["next_steps"]).lower())
+            self.assertEqual(x["workspace"]["device_access"], "unverified")
+            self.assertEqual(x["choices"]["simulator"], "none")
+            self.assertFalse((root / "floor.pgm").exists())
+            unrelated = setup("--goal", "train", "--workspace", tmp)
+            self.assertNotIn("verify_dock_pose", unrelated["checks"])
+
+    def test_navigation_target_controls_method_and_workspace_is_not_a_connection(self):
+        x = setup(
+            "--goal",
+            "train",
+            "--focus",
+            "navigation",
+            "--source",
+            "demonstrations",
+            "--target",
+            "localization",
+        )
+        self.assertEqual(x["choices"]["learning"], "existing")
+        self.assertIn("target_metric", x["checks"])
+        self.assertNotIn("action_labels", x["checks"])
+        y = setup("--goal", "simulate", "--sim", "gazebo", "--data", "hugging-face")
+        self.assertIn("remote_data_access", y["checks"])
+        self.assertEqual(y["workspace"]["device_access"], "unverified")

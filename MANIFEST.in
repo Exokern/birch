@@ -4,7 +4,8 @@ recursive-include store *.md *.yaml
 recursive-include docs *.md *.json *.png
 recursive-include examples *.json *.yaml *.urdf *.py
 recursive-include simulation *.py
-recursive-include evaluations *.py *.md *.json
+include evaluations/*.py evaluations/*.md evaluations/*.json
+recursive-include evaluations/integrations *.in
 recursive-include tests *.py
 include tests/browser/package.json tests/browser/package-lock.json tests/browser/recorder.test.mjs
 prune tests/browser/node_modules

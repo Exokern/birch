@@ -9,7 +9,7 @@ from unittest.mock import patch
 from portable import invoke
 from support import SKILL
 
-SCRIPT = "birch/scripts/catalog.py"
+SCRIPT = "birch-robotics-engineer/scripts/catalog.py"
 
 
 class Catalog(unittest.TestCase):

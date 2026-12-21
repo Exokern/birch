@@ -8,7 +8,7 @@ import unittest
 from portable import invoke
 from test_cli import invoke as cli
 
-SCRIPT = "birch/scripts/request.py"
+SCRIPT = "birch-robotics-engineer/scripts/request.py"
 
 
 class Requests(unittest.TestCase):
@@ -51,6 +51,76 @@ class Requests(unittest.TestCase):
         self.assertEqual(r["candidates"]["object"], ["part-17", "part-76"])
         self.request["roles"]["object"] = "part-17"
         self.assertEqual(self.preview()["status"], "preview")
+
+    def test_unique_source_relation_can_resolve_otherwise_identical_names(self):
+        current = self.scene["entities"][0]
+        other = dict(current, id="part-76", at="bin-2")
+        second = dict(self.scene["entities"][1], id="bin-2", names=["Z"])
+        self.scene["entities"].extend([second, other])
+        for role_order in (False, True):
+            if role_order:
+                self.scene["entities"].reverse()
+                self.scene["capabilities"]["pick"] = {"source": "place", "object": "object"}
+            for place, expected in (("Y", "part-17"), ("Z", "part-76")):
+                self.request["roles"]["source"] = place
+                result = self.preview()
+                self.assertEqual(result["candidates"]["object"], ["part-17", "part-76"])
+                self.assertEqual(result["status"], "preview")
+                self.assertEqual(result["resolved"]["object"], expected)
+                self.assertEqual(result["authority"], "none")
+                self.assertFalse(result["sent"])
+
+    def test_a_source_cannot_override_an_explicit_id_shadowed_by_an_alias(self):
+        obj, source = self.scene["entities"]
+        self.scene["entities"].extend(
+            [
+                dict(source, id="other-bin", names=["Z"]),
+                dict(obj, id="other-part", names=["PART-17"], at="other-bin"),
+            ]
+        )
+        self.request["roles"] = {"object": "part-17", "source": "Z"}
+        self.assertIn("ambiguous_object", self.preview()["issues"])
+
+    def test_source_does_not_resolve_uncertain_incomplete_or_stale_observations(self):
+        baseline = copy.deepcopy(self.scene)
+        for changed in (
+            "object",
+            "second",
+            "place",
+            "other-place",
+            "relation",
+            "missing",
+            "aliased",
+            "clock",
+            "outside",
+            "both-here",
+        ):
+            with self.subTest(changed):
+                self.scene = copy.deepcopy(baseline)
+                obj, origin = self.scene["entities"]
+                other = dict(obj, id="other", at="z")
+                second = dict(origin, id="z", names=["Z"])
+                self.scene["entities"].extend([other, second])
+                if changed in ("object", "second", "place", "other-place"):
+                    {"object": obj, "second": other, "place": origin, "other-place": second}[
+                        changed
+                    ]["ns"] = 0
+                elif changed == "relation":
+                    other.pop("at")
+                elif changed == "missing":
+                    self.scene["entities"].remove(second)
+                elif changed == "aliased":
+                    second["names"] = ["Y"]
+                elif changed == "clock":
+                    self.scene["clock_error_ms"] = None
+                elif changed == "outside":
+                    obj["at"] = "z"
+                elif changed == "both-here":
+                    other["at"] = origin["id"]
+                result = self.preview()
+                self.assertIn("ambiguous_object", result["issues"])
+                self.assertNotIn("object", result["resolved"])
+                self.assertEqual(result["status"], "clarify")
 
     def test_no_source_or_unknown_input_or_unsupported_capability(self):
         del self.request["roles"]["source"]

@@ -11,7 +11,18 @@ class Skill(unittest.TestCase):
     def test_portable_entry_point_and_guides(self):
         raw = (SKILL / "SKILL.md").read_text()
         meta = raw.split("---", 2)[1]
-        self.assertIn("name: birch", meta)
+        self.assertEqual(SKILL.name, "birch-robotics-engineer")
+        self.assertIn(f"name: {SKILL.name}", meta.splitlines())
+        for host in ("codex", "claude-code"):
+            prefix = f"gh skill install Exokern/birch {SKILL.name}@"
+            for guide in ("README.md", "docs/de.md"):
+                doc = (SKILL.parents[1] / guide).read_text()
+                self.assertTrue(
+                    any(
+                        line.startswith(prefix) and f"--agent {host} " in line
+                        for line in doc.splitlines()
+                    )
+                )
         self.assertIn("license: Apache-2.0", meta)
         self.assertIn("unboxing", meta.lower())
         self.assertIn("record", meta.lower())

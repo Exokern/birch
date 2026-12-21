@@ -67,7 +67,7 @@ birch train-act NEW_DATASET NEW_VISUAL --steps 100 --seconds 180 --checkpoint-ev
 birch evaluate-act NEW_DATASET NEW_VISUAL
 ```
 
-This CPU experiment uses a small LeRobot ACT policy, state, RGB and future action chunks. Inspect the actual checkpoint and `run.json`. The time limit covers optimization checks between steps. Input decoding, saving, final scoring and an in-progress update can add time. [Resume instructions](../skills/birch/references/training.md) and [evaluation guide](../skills/birch/references/evaluation.md). Keep private data local and define the cost, stop conditions, storage and retrieval plan before any remote work.
+This CPU experiment uses a small LeRobot ACT policy, state, RGB and future action chunks. Inspect the actual checkpoint and `run.json`. The time limit covers optimization checks between steps. Input decoding, saving, final scoring and an in-progress update can add time. [Resume instructions](../skills/birch-robotics-engineer/references/training.md) and [evaluation guide](../skills/birch-robotics-engineer/references/evaluation.md). Keep private data local and define the cost, stop conditions, storage and retrieval plan before any remote work.
 
 ## Reproduce the public data experiments
 
@@ -139,4 +139,4 @@ birch simulate-pusht ../lessons ../student --seeds 71203 71204 71205
 
 The curation step verifies stored actions and images by replay. In the recorded run, nine of 20 VQ-BeT demonstrations passed, yielding 1,611 frames at 10 Hz. Eleven failures stayed outside training. Both learned models reloaded and reproduced their offline errors. The new ACT student achieved **0/3** in fresh simulations. This run establishes a working data path and a rejected candidate. Investigate coverage and task-level errors before spending more compute. The [matched comparison of existing policies](validation.md#matched-pusht-comparison) gives a stronger starting point.
 
-[Deployment review](../skills/birch/references/deployment.md) · [Home](../README.md)
+[Deployment review](../skills/birch-robotics-engineer/references/deployment.md) · [Home](../README.md)

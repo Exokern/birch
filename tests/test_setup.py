@@ -9,7 +9,7 @@ from pathlib import Path
 from portable import invoke
 from support import SKILL
 
-SCRIPT = "birch/scripts/choose.py"
+SCRIPT = "birch-robotics-engineer/scripts/choose.py"
 
 
 def choose(*opts, check=True):
@@ -17,6 +17,29 @@ def choose(*opts, check=True):
 
 
 class SetupTest(unittest.TestCase):
+    def test_step_files_are_design_clues_without_loading_the_assemblies(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for name in ("assembly.STEP", "arm.StP"):
+                (root / name).write_bytes(b"\xff" * 16)
+            (root / "not-a-model.step.md").touch()
+            (root / "linked.step").symlink_to(root / "arm.StP")
+            result = choose("--goal", "onboard", "--workspace", root, "--lang", "de")
+            info = result["workspace"]
+            self.assertEqual(info["bytes"], 0)
+            self.assertEqual(info["device_access"], "unverified")
+            self.assertEqual(
+                [r["path"] for r in info["evidence"] if r["kind"] == "step-file"],
+                ["arm.StP", "assembly.STEP"],
+            )
+            self.assertIn("compare_design_to_delivery", result["checks"])
+            self.assertIn("Stückliste", " ".join(result["next_steps"]))
+            self.assertEqual(result["authority"], "none")
+            self.assertNotIn(
+                "compare_design_to_delivery",
+                choose("--goal", "train", "--workspace", root)["checks"],
+            )
+
     def test_fresh_no_lab_exercise_stays_local(self):
         out = choose("--goal", "simulate", "--focus", "manipulation")
         self.assertEqual(
@@ -74,7 +97,7 @@ class SetupTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             dest = Path(td) / "work"
             invoke(
-                "birch/scripts/project.py",
+                "birch-robotics-engineer/scripts/project.py",
                 options=("init", dest, "--id", "test", "--goal", "Navigation", "--demo"),
             )
             ctx = ("--project", dest, "--goal", "simulate")
@@ -88,7 +111,10 @@ class SetupTest(unittest.TestCase):
             choose(*ctx, "--sim", "auto", "--save")
             self.assertEqual(choose(*ctx)["plan"]["simulator"], "mujoco")
             self.assertEqual(
-                invoke("birch/scripts/project.py", options=("status", dest))["revision"], 0
+                invoke("birch-robotics-engineer/scripts/project.py", options=("status", dest))[
+                    "revision"
+                ],
+                0,
             )
             self.assertEqual(choose("--project", td, "--save", check=False).returncode, 2)
 
@@ -121,7 +147,7 @@ class SetupTest(unittest.TestCase):
             b = Path(tmp) / "two"
             for d in (a, b):
                 invoke(
-                    "birch/scripts/project.py",
+                    "birch-robotics-engineer/scripts/project.py",
                     options=("init", d, "--id", d.name, "--goal", "Example"),
                 )
             choose("--project", a, "--sim", "existing", "--save")
@@ -147,7 +173,10 @@ class SetupTest(unittest.TestCase):
     def test_preferences_do_not_force_an_unrelated_installation(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp) / "project"
-            invoke("birch/scripts/project.py", options=("init", d, "--id", "lab", "--goal", "Arm"))
+            invoke(
+                "birch-robotics-engineer/scripts/project.py",
+                options=("init", d, "--id", "lab", "--goal", "Arm"),
+            )
             choose(
                 "--project",
                 d,

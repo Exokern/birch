@@ -4,6 +4,7 @@ import os
 import sys
 from contextlib import redirect_stdout
 from importlib.metadata import version
+from pathlib import Path
 
 import numpy as np
 
@@ -74,7 +75,96 @@ def check_features(c, cfg):
         )
 
 
-def convert(checkpoint, mapping, output):
+def write_cpu_entry(stage):
+    """Bundle the same checked CPU runner used by infer-onnx. Only digests enter source."""
+    scripts = Path(edge.__file__).parent
+    for name in ("LICENSE.txt", "NOTICE.txt"):
+        (stage / name).write_bytes((scripts.parent / name).read_bytes())
+    for name in ("edge.py", "edge_runtime.py"):
+        (stage / name).write_bytes((scripts / name).read_bytes())
+    digests = {
+        key: edge.digest(stage / key) for key in ("bundle.json", "edge.py", "edge_runtime.py")
+    }
+    template = (scripts / "deploy.py").read_text(encoding="utf-8")
+    require(template.count("APPROVED = {}") == 1, "missing CPU entry template")
+    entry = stage / "deploy.py"
+    entry.write_text(template.replace("APPROVED = {}", f"APPROVED = {digests!r}"), encoding="utf-8")
+    return edge.digest(entry)
+
+
+def compact_tokens(program):
+    """Avoid exporting a Slice, Squeeze and Unsqueeze for every ACT image token.
+
+    A full ordered unbind on axis zero followed by a stack on that axis restores
+    the tensor. Keep the other tokens in order. Leave all partial runs alone.
+    """
+    import operator
+    from itertools import groupby
+
+    import torch
+
+    aten = torch.ops.aten
+    graph = program.graph_module.graph
+
+    def source(item):
+        if item.target is operator.getitem:
+            parent = item.args[0]
+            if (
+                isinstance(parent, torch.fx.Node)
+                and parent.target is aten.unbind.int
+                and len(parent.args) == 1
+                and not parent.kwargs
+            ):
+                return parent
+        return None
+
+    def segments(items):
+        groups = []
+        for unpack, run in groupby(items, source):
+            rows = list(run)
+            if unpack is None:
+                groups.append(rows)
+                continue
+            tensor = unpack.args[0]
+            shape = tensor.meta["val"].shape
+            if (
+                len(shape) != 3
+                or type(shape[0]) is not int
+                or shape[0] != len(rows)
+                or any(row.args[1] != i for i, row in enumerate(rows))
+            ):
+                return []
+            groups.append(tensor)
+        return groups
+
+    changes = 0
+    for node in list(graph.nodes):
+        if node.target is not aten.stack.default or len(node.args) != 1 or node.kwargs:
+            continue
+        groups = segments(node.args[0])
+        if not any(isinstance(g, torch.fx.Node) for g in groups):
+            continue
+        with graph.inserting_before(node):
+            inputs = []
+            for group in groups:
+                if isinstance(group, list):
+                    prefix = graph.call_function(aten.stack.default, (group,))
+                    prefix.meta["val"] = node.meta["val"][: len(group)]
+                    inputs.append(prefix)
+                else:
+                    inputs.append(group)
+        node.target = aten.cat.default
+        node.args = (inputs,)
+        changes += 1
+    if changes:
+        graph.eliminate_dead_code()
+        graph.lint()
+        program.graph_module.recompile()
+        program.validate()
+    return changes
+
+
+def convert(checkpoint, mapping, output, *, standalone=False):
     report = edge.inspect(checkpoint)
     require(report["status"] == "layout_present", "check the ACT folder first")
     c = edge.read(mapping)
@@ -120,7 +210,8 @@ def convert(checkpoint, mapping, output):
         torch.set_num_threads(2)
         runner = runner_for(checkpoint.absolute(), c, "cpu")
         keys = [STATE, *runner.policy.config.image_features]
-        names = ["state", *(f"rgb_{i}" for i in range(len(keys) - 1))]
+        # The bare input name "state" is reserved by the Core ML program parser.
+        names = ["robot_state", *(f"rgb_{i}" for i in range(len(keys) - 1))]
 
         class Forward(torch.nn.Module):
             def __init__(self):
@@ -133,12 +224,15 @@ def convert(checkpoint, mapping, output):
 
         inputs = tuple(torch.zeros(1, *cfg["input_features"][key]["shape"]) for key in keys)
         model_path = stage / "model.onnx"
+        program = torch.export.export(Forward().eval(), inputs, strict=False)
+        compact_tokens(program)
         torch.onnx.export(
-            Forward().eval(),
+            program,
             inputs,
             model_path,
             opset_version=18,
             dynamo=True,
+            optimize=True,
             external_data=False,
             input_names=names,
             output_names=["prediction"],
@@ -167,7 +261,9 @@ def convert(checkpoint, mapping, output):
         )
         append(stage / "bundle.json", doc)
         digest = edge.digest(stage / "bundle.json")
+        entry = {"deploy_sha256": write_cpu_entry(stage)} if standalone else {}
     return {
+        **entry,
         "artifact_sha256": digest,
         "source_sha256": doc["source_sha256"],
         "authority": "none",
