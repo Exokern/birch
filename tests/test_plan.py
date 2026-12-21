@@ -15,6 +15,44 @@ ASSETS = ROOT / "src" / "exokern_birch" / "assets"
 
 
 class Planner(unittest.TestCase):
+    def test_old_pilot_cannot_certify_a_new_session(self):
+        from test_timing import proof
+
+        from exokern_birch.planning import plan
+
+        profile = Profile.model_validate(profile_dict())
+        with tempfile.TemporaryDirectory() as name:
+            pilot = Path(name) / "approved.mcap"
+            with Capture(
+                pilot, profile, provenance={"origin": "live", "timing": proof(profile)}
+            ) as dst:
+                for sample in recording():
+                    dst.append(sample)
+            report = plan(profile, episodes=2, seconds=1, pilot=pilot)
+        self.assertEqual(report["pilot_audit"]["timing"]["status"], "event_checked")
+        self.assertEqual(report["timing"]["status"], "unverified")
+        self.assertIsNone(report["timing"]["observed_skew_ms"])
+        self.assertIn("clock_evidence_missing", report["review"])
+
+    def test_minimum_series_time_and_projected_drift_are_checked_before_a_run(self):
+        from test_timing import proof
+
+        from exokern_birch.planning import plan
+
+        p = Profile.model_validate(profile_dict())
+        evidence = proof(p)
+        report = plan(p, episodes=5, seconds=1, timing=evidence)
+        self.assertIn("timing_window_short", report["review"])
+        self.assertEqual(report["timing_window"]["earliest_end_ns"], 5_552_000_000)
+        self.assertEqual(report["timing_window"]["recording_s"], 5)
+        self.assertIsNone(report["timing"]["observed_skew_ms"])
+        report = plan(p, episodes=2, seconds=1, timing=evidence)
+        self.assertEqual(report["timing_window"]["issues"], [])
+        evidence["events"][-1]["t_ns"]["camera.outside"] += 2_000_000
+        report = plan(p, episodes=2, seconds=1, timing=evidence)
+        self.assertIn("drift_budget", report["review"])
+        self.assertEqual(report["timing"]["status"], "event_checked")
+
     def test_without_a_pilot_there_is_no_fabricated_disk_or_sync_estimate(self):
         profile = SKILL / "assets" / "hand-guided.json"
         proc = invoke("plan", profile, "--episodes", 100, "--seconds", 30)

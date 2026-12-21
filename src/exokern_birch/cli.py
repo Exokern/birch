@@ -180,7 +180,12 @@ def serve(args):
             print(link, flush=True)
             if not args.no_browser:
                 webbrowser.open(link)
-            uvicorn.Server(config).run(sockets=[sock])
+            try:
+                uvicorn.Server(config).run(sockets=[sock])
+            except KeyboardInterrupt:
+                # Uvicorn can re-raise the terminal interrupt after its lifespan cleanup.
+                # Station.close below also handles an interrupt during startup.
+                return
     finally:
         station.close()
 

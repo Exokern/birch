@@ -163,6 +163,14 @@ const copy = {
     "Reference times are ahead of live samples. Check the session and time base.",
     "Referenzzeiten liegen nach den aktuellen Messwerten. Prüfe Sitzung und Zeitbasis.",
   ],
+  timing_window_short: [
+    "Timing evidence expires before the shortest take ends. Repeat the check.",
+    "Der Zeitnachweis läuft vor Ende der kürzesten Aufnahme ab. Wiederhole die Prüfung.",
+  ],
+  drift_budget: [
+    "Projected clock drift exceeds the timing budget. Check synchronization again.",
+    "Die erwartete Uhrenabweichung überschreitet die Toleranz. Prüfe die Synchronisierung erneut.",
+  ],
   timing_profile_changed: ["Recheck the changed profile.", "Geändertes Profil erneut prüfen."],
   timing_origin: [
     "Check whether this evidence comes from a simulation.",

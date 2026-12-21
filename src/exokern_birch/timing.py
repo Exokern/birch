@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from hashlib import sha256
 from itertools import combinations, pairwise
+from math import ceil
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -77,7 +78,9 @@ def template(profile, path):
     )
 
 
-def preflight(profile, evidence=None, *, start_ns=None, end_ns=None, skew_ms=0.0, simulation=False):
+def preflight(
+    profile, evidence=None, *, start_ns=None, end_ns=None, skew_ms=None, simulation=False
+):
     report = {
         "profile_sha256": fingerprint(profile),
         "hardware": "unverified",
@@ -197,6 +200,34 @@ def preflight(profile, evidence=None, *, start_ns=None, end_ns=None, skew_ms=0.0
     )
 
 
+def window(profile, evidence, check, seconds, *, start_ns=None):
+    """Reject a duration that cannot fit even with an immediate start and no pauses."""
+    if not evidence or check["issues"]:
+        return None
+    if start_ns is None:
+        start_ns = max(evidence["events"][-1]["t_ns"].values())
+    finish = start_ns + ceil(seconds * 1_000_000_000)
+    projected = preflight(
+        profile,
+        evidence,
+        start_ns=start_ns,
+        end_ns=finish,
+        skew_ms=check["observed_skew_ms"],
+        simulation=check["status"] == "simulation_clock",
+    )
+    codes = {"timing_expired": "timing_window_short", "timing_budget": "drift_budget"}
+    return {
+        "assumed_start_ns": start_ns,
+        "earliest_end_ns": finish,
+        "recording_s": seconds,
+        "valid_until_ns": check["valid_until_ns"],
+        "projected_bound_ms": projected["bound_ms"],
+        "issues": sorted(codes.get(code, code) for code in projected["issues"]),
+        "scope": "Optimistic continuous capture from the last reference or latest sample. "
+        "Exclude pauses and retries. Recheck timing, drift and measured skew during capture.",
+    }
+
+
 def measured(profile, events, origin):
     result = analyze(profile, events)
     evidence = origin.get("timing")
@@ -271,5 +302,18 @@ def live(station):
             reference = last_reference.get(stream, last_reference.get("state"))
             if times and reference is not None and reference > times[-1]:
                 issues.append("reference_ahead")
+    forecast = None
+    if station.state == "idle" and end is not None and not issues:
+        forecast = window(
+            station.profile, station.timing, check, station.profile.min_duration_s, start_ns=end
+        )
+        if forecast:
+            issues.extend(forecast["issues"])
     issues = sorted(set(issues + check["issues"]))
-    return dict(check, issues=issues, pilot_only=bool(issues), observed_pairs_ms=pairs)
+    return dict(
+        check,
+        issues=issues,
+        pilot_only=bool(issues),
+        observed_pairs_ms=pairs,
+        timing_window=forecast,
+    )

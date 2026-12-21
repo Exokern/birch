@@ -4,17 +4,17 @@
 
 Describe what you want a robot to do. BIRCH helps your AI agent identify the equipment, write software, record demonstrations and diagnose failures. Start with an idea, photos, a repository or a recording.
 
-[Deutsch](docs/de.md) · [22-second recorder demo](https://github.com/Exokern/birch/releases/download/v1.0.0/birch-recorder.mp4) · [Evidence and limitations](docs/validation.md) · [Release files](https://github.com/Exokern/birch/releases/tag/v1.0.0)
+[Deutsch](docs/de.md) · [22-second recorder demo](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-recorder.mp4) · [Evidence and limitations](docs/validation.md) · [Release files](https://github.com/Exokern/birch/releases/tag/v1.0.1)
 
 ## Install the skill
 
 Use a host that supports [Agent Skills](https://agentskills.io/). In your project, with a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_install), run
 
 ```sh
-gh skill install Exokern/birch birch@v1.0.0 --agent github-copilot --scope project
+gh skill install Exokern/birch birch@v1.0.1 --agent github-copilot --scope project
 ```
 
-Choose your host with `--agent` or use the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.0.0/birch-skill-1.0.0.zip). Extract the `birch` folder into the host's skill directory and review [SKILL.md](skills/birch/SKILL.md). Restart the host if needed. The host provides the model, file access and permissions. The skill includes two standalone Python 3.11+ scripts and guides it reads as needed.
+Choose your host with `--agent` or use the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-skill-1.0.1.zip). Extract the `birch` folder into the host's skill directory and review [SKILL.md](skills/birch/SKILL.md). Restart the host if needed. The host provides the model, file access and permissions. The skill includes two standalone Python 3.11+ scripts and guides it reads as needed.
 
 Try one of these requests in your language.
 
@@ -29,7 +29,7 @@ Try one of these requests in your language.
 The optional companion runs on the computer that holds the data. This command uses [uv](https://docs.astral.sh/uv/guides/tools/) and Git to open a local simulation. The first run downloads the package and its dependencies.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.0.0 birch demo
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.0.1 birch demo
 ```
 
 Select **Start recording** and wait 9.5 seconds. Save the transfer, scrub the cameras and joints in **Episodes**, then inspect **Coverage**. A repeated replay counts once. Edit the project name and optional local logo in the upper left. Stop the local server with Ctrl+C.
@@ -41,7 +41,7 @@ Select **Start recording** and wait 9.5 seconds. Save the transfer, scrub the ca
 Use a fresh workspace with Git and uv. The commands below use POSIX paths. The [setup guide](skills/birch/references/setup.md) lists optional dependencies.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.0.1 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"

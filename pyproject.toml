@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "exokern-birch"
-version = "1.0.0"
+version = "1.0.1"
 description = "BIRCH · AI Robotics Engineer. A vendor-neutral skill and a local, observation-only demonstration recorder."
 readme = "README.md"
 requires-python = ">=3.11"

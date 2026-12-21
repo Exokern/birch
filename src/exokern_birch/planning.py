@@ -17,7 +17,7 @@ def plan(
     extra_percent=20,
     timing=None,
 ):
-    from .timing import file_audit, preflight
+    from .timing import file_audit, preflight, window
 
     require(
         type(episodes) is int and 1 <= episodes <= 1000000,
@@ -44,7 +44,10 @@ def plan(
         for key, spec in profile.channels().items()
     }
     prospective = preflight(profile, timing, simulation=profile.method.casefold() == "simulation")
-    review = prospective["issues"].copy() if pilot is None or timing else []
+    review = prospective["issues"].copy()
+    forecast = window(profile, timing, prospective, episodes * seconds)
+    if forecast:
+        review.extend(forecast["issues"])
     size = None
     reserve = profile.reserve_mb * 1000000
     origin = None
@@ -62,8 +65,6 @@ def plan(
         digest = file_hash(pilot)
         origin = capture_info(pilot, profile).get("origin", "unverified")
         audit = file_audit(pilot, profile)
-        if timing is None:
-            prospective = audit["timing"]
         require(file_hash(pilot) == digest, "pilot changed while reading")
         review.extend(audit["blockers"] + audit["warnings"])
         for k, observed in audit["streams"].items():
@@ -92,6 +93,7 @@ def plan(
         "seconds_each": seconds,
         "signals": signals,
         "timing": prospective,
+        "timing_window": forecast,
         "review": list(dict.fromkeys(review)),
         "pilot_origin": origin,
         "pilot_sha256": digest,

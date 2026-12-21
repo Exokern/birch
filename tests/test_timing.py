@@ -66,6 +66,8 @@ class Timing(unittest.TestCase):
         return self.api.preflight(self.profile, self.proof, **kw)
 
     def test_a_shared_clock_is_a_claim_and_file_time_is_not_exposure(self):
+        self.assertIsNone(self.check()["observed_skew_ms"])
+        self.assertEqual(self.check(skew_ms=0)["observed_skew_ms"], 0)
         self.assertEqual(self.api.preflight(self.profile)["status"], "unverified")
         self.assertEqual(self.check()["status"], "event_checked")
         self.assertAlmostEqual(self.check()["bound_ms"], 2.5)
@@ -157,7 +159,9 @@ class Live(unittest.TestCase):
         self.assertEqual(audit(self.root)["selected"], [])
 
     def test_verified_live_preview_then_expiration_and_reset(self):
-        s = self.station(proof(self.profile))
+        evidence = proof(self.profile)
+        evidence["valid_until_ns"] = 5_300_000_000
+        s = self.station(evidence)
         s.ingest(next(recording()))
         with self.assertRaisesRegex(ValueError, "pilot"):
             s.start()
@@ -182,6 +186,18 @@ class Live(unittest.TestCase):
         self.assertFalse(r["exportable"])
         self.feed(s)
         self.assertIn("clock_reset", s.preflight()["issues"])
+
+    def test_evidence_must_last_at_least_the_minimum_take(self):
+        evidence = proof(self.profile)
+        evidence["valid_until_ns"] = 2_500_000_000
+        s = self.station(evidence)
+        self.feed(s)
+        check = s.preflight()
+        self.assertIn("timing_window_short", check["issues"])
+        self.assertEqual(check["timing_window"]["earliest_end_ns"], 2_804_000_000)
+        with self.assertRaisesRegex(ValueError, "pilot"):
+            s.start()
+        s.start(diagnostic=True)
 
     def test_a_live_series_cannot_start_on_reference_events_still_in_the_future(self):
         evidence = proof(self.profile)

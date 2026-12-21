@@ -23,9 +23,21 @@ birch preflight ../pilot/profile.json --timing ../pilot/events.json
 
 The example uses 100 Hz state and 50 Hz images. It matches three nonperiodic rising edges in a state channel and an image region. The largest observed difference is 3 ms. Including half the two sampling intervals and the stated uncertainties gives 18.5 ms. The 8 ms tolerance fails. Repeat in a new directory with `--drop-pulse` on the generator and the detector rejects the incomplete evidence. Changing the **synthetic** budget with `--budget-ms 25` illustrates a different task. Keep the real tolerance tied to the process.
 
+The next example tests how long the evidence covers. It uses a second simulated profile with a 25 ms tolerance.
+
+```sh
+python examples/timing/pilot.py ../window --budget-ms 25
+birch sync-events ../window/pilot.mcap examples/timing/detector.json ../window/events.json
+birch plan ../window/profile.json --timing ../window/events.json --episodes 1 --seconds 1
+birch plan ../window/profile.json --timing ../window/events.json --episodes 5 --seconds 1
+```
+
+One second fits after the final reference at 2.195 s. Five seconds would finish at 7.195 s, beyond expiry at 5 s. The second plan reports `timing_window_short`. Both still need a representative recording for the storage plan. A forecast excludes pauses and failed attempts. It cannot guarantee that a future recording will pass.
+
 For a real profile, `birch preflight PROFILE --template NEW.json` creates an incomplete sheet. Use the [clock checklist](../skills/birch/references/timing.md) to complete it from the actual session. Use independently identifiable events, separate from any events used to estimate a mapping. Retain raw logs. Never substitute the fixture values. A validated profile and evidence file alone cannot authenticate hardware, a clock lock or which devices captured the reference.
 
 - Use `birch preflight PROFILE --timing SESSION.json`. Check `session`, `issues`, `pairs`, expiry and `bound_ms`. A zero exit code means the check ran. Unknown or contradictory evidence leaves the series open.
+- In `plan`, read `timing` for the proposed session and `pilot_audit.timing` for the old recording. Passing an old file alone never establishes current alignment. Without live samples `observed_skew_ms` stays null. Compare `timing_window` with the intended duration. A `drift_budget` issue calls for renewed synchronization evidence. Recheck at actual start and during breaks.
 - The budget combines the worst pairwise reference offset, declared uncertainties, extrapolation using endpoint drift and the observed sampling skew. Clock resets, frequency changes, intermittent lock loss and nonlinear drift require fresh checks. This estimate gives no hard real-time guarantee.
 - Use the same evidence with `plan`, `observe` or the corresponding import. Live start also checks recent samples, rates, gaps and overlap. Reference times later than the current samples block a series. Until the checks pass, only **Record diagnostic** is available with a fresh state signal. A diagnostic take stays ineligible. Watch for changes throughout the run. Inspect the full saved take.
 - Evidence captured today cannot establish the clock history of an older recording. For archived data without timing evidence, report **unverified** even if every frame decodes and all presentation times look consistent.
@@ -77,6 +89,8 @@ Live observation requires an approved ROS environment with matching Python, `rcl
 ## Save a take and check the outcome
 
 Use the private loopback link. Select **Start recording**, **Stop**, then review the capture. Keep a useful failure as failed. A discarded record remains in local history and out of export. **Episodes** shows recorded images, traces and measurements. **Coverage** shows variation based on recorded labels. Treat the reduced-rate preview separately from the stored samples.
+
+Ctrl+C in the terminal stops the local service. If a take was in progress, reopen the same project with its original mode and profile to review it. The interrupted take remains outside training. Stopping the recorder has no effect on an operating robot.
 
 Use `birch replay PROJECT CAPTURE.mcap` for interactive review or register a file offline after inspecting the exact digest.
 

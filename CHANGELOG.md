@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+- Separate the timing evidence for a new series from a past pilot. An unmeasured sample skew now appears as unknown. Measured zero stays zero.
+- Check whether evidence expires or projected drift exceeds tolerance even with continuous recording. The planner checks the requested series and the live recorder checks the minimum take before starting.
+- Stop the local recorder with Ctrl+C without a traceback. An interrupted recording reopens for review and stays outside training.
+
 ## 1.0.0
 
 First public release of BIRCH, AI Robotics Engineer.

@@ -1,4 +1,6 @@
 import json
+import os
+import signal
 import subprocess
 import sys
 import tempfile
@@ -19,6 +21,54 @@ def invoke(*args):
 
 
 class CLI(unittest.TestCase):
+    @unittest.skipUnless(os.name == "posix", "POSIX interrupt semantics")
+    def test_ctrl_c_preserves_an_interrupted_take_without_a_traceback(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "cell"
+            command = [
+                sys.executable,
+                "-m",
+                "exokern_birch",
+                "demo",
+                "--project",
+                str(root),
+                "--no-browser",
+            ]
+            client = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            for attempt in ("capture", "recover"):
+                with subprocess.Popen(
+                    command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+                ) as p:
+                    try:
+                        url, key = p.stdout.readline().strip().split("/#key=")
+                        headers = {
+                            "Origin": url,
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + key,
+                        }
+                        path, data = ("start", b"{}") if attempt == "capture" else ("state", None)
+                        request = urllib.request.Request(
+                            f"{url}/api/{path}", data=data, headers=headers
+                        )
+                        with client.open(request, timeout=8) as response:
+                            result = json.load(response)
+                        if attempt == "capture":
+                            episode = result["id"]
+                        else:
+                            self.assertEqual(result["state"], "review")
+                        p.send_signal(signal.SIGINT)
+                        _, err = p.communicate(timeout=12)
+                        self.assertNotIn("Traceback", err)
+                        self.assertEqual(p.returncode, 0, err)
+                    finally:
+                        if p.poll() is None:
+                            p.kill()
+                directory = root / "evidence" / "episodes" / episode
+                review = json.loads((directory / "review.json").read_bytes())
+                self.assertIn("interrupted", review["audit"]["blockers"])
+                self.assertFalse(review["audit"]["eligible"])
+                self.assertFalse((directory / "decision.json").exists())
+
     def test_doctor_warns_on_overlapping_opencv_packages(self):
         import io
         from contextlib import redirect_stdout

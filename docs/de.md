@@ -4,17 +4,17 @@
 
 Dein KI-Ingenieur, der Roboter einrichtet, Software entwickelt, Episoden aufzeichnet und Probleme löst.
 
-[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.0.0/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
+[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
 
 ## Den Skill aus GitHub installieren
 
 Öffne einen Projektordner. Mit der [GitHub CLI](https://cli.github.com/manual/gh_skill_install) kannst du BIRCH für einen Agenten installieren, der Agent Skills unterstützt.
 
 ```sh
-gh skill install Exokern/birch birch@v1.0.0 --agent github-copilot --scope project
+gh skill install Exokern/birch birch@v1.0.1 --agent github-copilot --scope project
 ```
 
-Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.0.0/birch-skill-1.0.0.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die beiden Skripte im Skill laufen mit Python ab 3.11.
+Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-skill-1.0.1.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die beiden Skripte im Skill laufen mit Python ab 3.11.
 
 ## Einfach anfangen
 
@@ -26,12 +26,14 @@ BIRCH liest zuerst die freigegebenen Unterlagen und fragt gezielt nach fehlenden
 
 BIRCH prüft den Zeitbezug vor der Serie. Es kann auch verschiedene Uhren mit nachgewiesener Zuordnung vergleichen. Fehlt der Nachweis, kannst du mit der lokalen Software eine Diagnose aufnehmen. Sie bleibt vom Training ausgeschlossen. Bei bereits gespeicherten Daten kann eine neue Messung die Uhrensynchronisation der früheren Sitzung nicht belegen.
 
+Auch die Gegenrichtung ist wichtig. Ein alter Test belegt die aktuelle Sitzung nicht. BIRCH prüft, ob der Zeitnachweis für die geplante Serie reicht und wie stark die Uhren bis dahin auseinanderlaufen könnten. Für einen Praxistest ohne Hardware gibt es ein [Beispiel mit drei Referenzimpulsen](recording.md#check-the-timestamps).
+
 ## Den Recorder ohne Labor ausprobieren
 
 Mit Git und [uv](https://docs.astral.sh/uv/) startet dieser Befehl die lokale Anwendung auf Deutsch. Beim ersten Start lädt uv das Paket und seine Abhängigkeiten.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.0.0 birch demo --lang de
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.0.1 birch demo --lang de
 ```
 
 1. Wähle **Aufnahme starten**. Nach 9,5 Sekunden endet der simulierte Transfer.
@@ -46,7 +48,7 @@ Oben links kannst du deinen Projektnamen und dein Logo setzen. Die Daten der Dem
 Unter macOS oder Linux in einem frischen Arbeitsordner ausführen. Die Simulation läuft lokal auf der CPU.
 
 ```sh
-git clone --branch v1.0.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.0.1 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"
