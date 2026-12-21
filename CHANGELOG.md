@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Keep guided recording setup usable when a camera mount has no local camera definition. Show recorded and policy view names separately. Inspect action declarations and ONNX file names without loading weights or assuming the active configuration.
+- Check a full recording with `export-onnx --verify-all` and retain the tested runtime optimization. Expose the first mismatching frame and accept `rgb=` for single-view calls. See [CPU replay](docs/edge.md#check-the-application-in-a-second-interpreter).
+
 ## 1.2.0
 
 - Install `birch-robotics-engineer` in an existing project or open the new project ZIP in Codex or Claude Code. Keep using `birch` for the optional command-line companion.

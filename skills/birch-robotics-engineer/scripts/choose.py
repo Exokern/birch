@@ -482,7 +482,31 @@ def show_plan(result, de):
     for field, value in result["choices"].items():
         print(f"  {fields[field] if de else field.title()} · {display(value, de)}")
     for finding in result["workspace"]["findings"][:3]:
-        print(f"  {finding['path']} · {finding['link']}")
+        detail = finding.get("link")
+        if finding["issue"] == "camera_body_without_local_camera":
+            detail = (
+                "Kamerahalterung ohne lokale Kameradefinition"
+                if de
+                else "Camera mount without a local camera definition"
+            )
+        print(f"  {finding['path']!r} · {detail!r}")
+    models = []
+    for item in result["workspace"]["evidence"]:
+        if item["kind"] == "action-config" and "inspect_policy" in result["checks"]:
+            models.append((item["path"], item["architecture"] or "Policy"))
+        if item["kind"] == "onnx-file" and "inspect_export" in result["checks"]:
+            models.append((item["path"], "ONNX"))
+    for path, label in models[:4]:
+        print(f"  {path!r} · {label}")
+    if len(models) > 4:
+        print("  …")
+    if "verify_camera_mapping" in result["checks"]:
+        for kind in ("policy", "dataset"):
+            candidates = [v for v in result["workspace"]["views"] if v["kind"] == kind]
+            for group in candidates[:2]:
+                names = ", ".join(repr(s) for s in group["names"][:4])
+                more = group["truncated"] or group["count"] > 4 or len(candidates) > 2
+                print(f"  {group['path']!r} · {names}" + (" …" if more else ""))
     for text in result["explanation"]:
         print(text)
 

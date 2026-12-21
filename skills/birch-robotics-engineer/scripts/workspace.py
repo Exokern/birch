@@ -30,6 +30,8 @@ DEPTH_LIMIT = 10
 BYTE_LIMIT = 8_000_000
 MAX_FILE = 1_000_000
 EVIDENCE_LIMIT = 80
+WEIGHTS = ("model.safetensors", "model.safetensors.index.json")
+POLICY_FILES = frozenset((*WEIGHTS, "policy_preprocessor.json", "policy_postprocessor.json"))
 
 
 def inspect(folder, modules):
@@ -59,11 +61,11 @@ def inspect(folder, modules):
                 {"path": path.relative_to(folder).as_posix(), "reason": reason}
             )
 
-    def hint(path, name, kind):
+    def hint(path, name, kind, **details):
         clues.setdefault(name, set()).add(kind)
         if len(report["evidence"]) < EVIDENCE_LIMIT:
             report["evidence"].append(
-                {"tool": name, "path": path.relative_to(folder).as_posix(), "kind": kind}
+                {"tool": name, "path": path.relative_to(folder).as_posix(), "kind": kind, **details}
             )
         else:
             report["evidence_truncated"] = True
@@ -97,7 +99,7 @@ def inspect(folder, modules):
                 if label == "isaac-lab" and match:
                     hint(path, label, "major-" + match.group(1))
 
-    def scan_file(path):
+    def scan_file(path, siblings):
         name = path.name
         ext = path.suffix.lower()
         if ext in (".step", ".stp"):
@@ -109,10 +111,15 @@ def inspect(folder, modules):
         if ext == ".rrd":
             hint(path, "rerun", "recording-name")
             return
+        if ext == ".onnx":
+            hint(path, "onnx", "onnx-file")
+            return
+        config = name == "config.json" and bool(siblings)
         meta = name == "info.json" and path.parent.name == "meta"
         launch = name.endswith(".launch.py")
         if not (
             meta
+            or config
             or launch
             or ext in (".yaml", ".yml")
             or ext in (".xml", ".sdf", ".world", ".mjcf", ".urdf", ".xacro")
@@ -146,6 +153,49 @@ def inspect(folder, modules):
                 hint(path, "ros2", "map-declaration")
             if {"docking_server", "ros__parameters", "docks"} <= keys:
                 hint(path, "nav2", "dock-declaration")
+            return
+        if config:
+            # The native loader owns validation. Do not open referenced files or weights.
+            cfg = json.loads(text)
+            if not isinstance(cfg, dict):
+                return
+            inputs, outputs = cfg.get("input_features"), cfg.get("output_features")
+            action = outputs.get("action") if isinstance(outputs, dict) else None
+            if not (
+                isinstance(inputs, dict)
+                and inputs
+                and isinstance(action, dict)
+                and action.get("type") == "ACTION"
+            ):
+                return
+            architecture = cfg.get("type")
+            if not isinstance(architecture, str) or not re.fullmatch(
+                r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}", architecture
+            ):
+                architecture = None
+            hint(
+                path,
+                "policy",
+                "action-config",
+                architecture=architecture,
+                declared_steps={
+                    k: cfg[k]
+                    for k in (
+                        "n_obs_steps",
+                        "chunk_size",
+                        "action_chunk_size",
+                        "horizon",
+                        "n_action_steps",
+                    )
+                    if type(cfg.get(k)) is int and cfg[k] > 0
+                },
+                weights=next((n for n in WEIGHTS if n in siblings), None),
+            )
+            visual = [
+                k for k, v in inputs.items() if isinstance(v, dict) and v.get("type") == "VISUAL"
+            ]
+            if visual:
+                views(path, "policy", visual)
             return
         if meta:
             obj = json.loads(text)
@@ -260,6 +310,11 @@ def inspect(folder, modules):
                     if entry.name.startswith(".") or entry.name in IGNORE or entry.is_symlink():
                         continue
                     paths.append(Path(entry.path))
+            siblings = {
+                p.name
+                for p in paths
+                if p.name in POLICY_FILES and not p.is_symlink() and p.is_file()
+            }
             for path in sorted(paths):
                 try:
                     if path.is_symlink() or not path.resolve().is_relative_to(folder):
@@ -270,7 +325,7 @@ def inspect(folder, modules):
                         else:
                             queue.append((path, depth + 1))
                     elif path.is_file():
-                        scan_file(path)
+                        scan_file(path, siblings)
                 except (
                     OSError,
                     ValueError,

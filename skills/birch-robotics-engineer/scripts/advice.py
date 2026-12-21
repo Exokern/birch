@@ -47,6 +47,17 @@ def adapt(goal, focus, source, target, scan, plan, reasons, checks, conflicts, d
     if any(v["mounts"] or v["count"] for v in views) and any(v["kind"] == "mjcf" for v in views):
         checks.append("inspect_camera_delivery")
 
+    if goal in ("start", "train", "record", "deploy", "verify", "diagnose"):
+        kinds = {row["kind"] for row in scan["evidence"]}
+        if "action-config" in kinds:
+            checks.append("inspect_policy")
+            if goal == "start" and focus == "general" and reasons["simulator"] == "local_physics":
+                suggest("simulator", "none", "inspect_existing_inputs")
+        if "onnx-file" in kinds and goal in ("deploy", "verify", "diagnose", "start"):
+            checks.append("inspect_export")
+        if {"policy", "dataset"} <= {row["kind"] for row in views}:
+            checks.append("verify_camera_mapping")
+
     if goal != "train":
         return source, questions
     if source == "auto" and len(scan["data_hints"]) == 1:
@@ -149,6 +160,18 @@ def context_steps(checks, plan, de):
                 "Prüfe das aktive, kompilierte Modell. Ein Kameragehäuse allein liefert keine Bilder. "
                 "Ordne jeder benötigten Ansicht Bilder zu und prüfe die Perspektive bei Bewegung."
             ),
+        ),
+        "inspect_policy": (
+            "Identify the active checkpoint. Check weights, processors, axis order and action horizon with its native tools.",
+            "Bestimme die aktive Policy. Prüfe Gewichte, Vorverarbeitung, Achsfolge und Aktionshorizont mit den zugehörigen Werkzeugen.",
+        ),
+        "verify_camera_mapping": (
+            "Trace recorded views through the actual camera mapping. Check a frame per input even when names match.",
+            "Verfolge die Kamerazuordnung von der Aufnahme bis zur Policy. Prüfe auch bei gleichen Namen je ein Bild pro Eingang.",
+        ),
+        "inspect_export": (
+            "Confirm which ONNX file is used. Compare its outputs with the original model on identical recorded inputs.",
+            "Kläre, welche ONNX-Datei verwendet wird. Vergleiche ihre Ausgaben bei identischen Aufnahmen mit dem Original.",
         ),
         "verify_dataset": (
             "Read an actual episode and check the declared inputs and labels.",

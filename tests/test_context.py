@@ -16,6 +16,169 @@ def setup(*args):
 
 
 class Context(unittest.TestCase):
+    def test_guided_recording_handles_camera_mounts_without_link_names(self):
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "camera.xml").write_text(
+                '<mujoco><worldbody><body name="tool_camera"/></worldbody></mujoco>'
+            )
+            for lang, message in (("de", "Kamerahalterung"), ("en", "Camera mount")):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-IS",
+                        SKILL / "scripts/choose.py",
+                        "--workspace",
+                        d,
+                        "--guided",
+                        "--goal",
+                        "record",
+                        "--lang",
+                        lang,
+                    ],
+                    check=False,
+                    cwd=d,
+                    text=True,
+                    capture_output=True,
+                    input="1\n",
+                    timeout=10,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("camera.xml", result.stdout)
+                self.assertIn(message, result.stdout)
+                self.assertNotIn("camera_body_without_local_camera", result.stdout)
+
+    def test_deployment_finds_policy_and_recorded_views_without_reading_weights(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            model, meta = p / "model", p / "data/meta"
+            model.mkdir()
+            meta.mkdir(parents=True)
+            ckpt = model / "config.json"
+            ckpt.write_text(
+                json.dumps(
+                    {
+                        "type": "act",
+                        "repo_id": "private-text",
+                        "n_obs_steps": True,
+                        "chunk_size": 100,
+                        "n_action_steps": 8,
+                        "output_features": {"action": {"type": "ACTION", "shape": [2]}},
+                        "input_features": {
+                            "observation.state": {"type": "STATE", "shape": [2]},
+                            "observation.image": {"type": "VISUAL", "shape": [3, 96, 96]},
+                        },
+                    }
+                )
+            )
+            (model / "model.safetensors").write_bytes(b"not actually weights")
+            desc = meta / "info.json"
+            desc.write_text(
+                json.dumps(
+                    {
+                        "codebase_version": "v3.0",
+                        "features": {
+                            "action": {"dtype": "float32"},
+                            "observation.images.overview": {"dtype": "image"},
+                        },
+                    }
+                )
+            )
+            for goal in ("diagnose", "deploy", "verify", "record"):
+                r = setup("--goal", goal, "--workspace", d, "--lang", "de")
+                w = r["workspace"]
+                self.assertEqual(w["bytes"], ckpt.stat().st_size + desc.stat().st_size)
+                self.assertTrue(w["complete"])
+                self.assertIn("inspect_policy", r["checks"])
+                self.assertIn("verify_camera_mapping", r["checks"])
+                self.assertNotIn("inspect_export", r["checks"])
+                self.assertNotIn("private-text", json.dumps(r))
+                self.assertEqual(r["authority"], "none")
+                self.assertEqual(r["conflicts"], [])
+                self.assertEqual(w["findings"], [])
+                self.assertEqual(
+                    {v["kind"]: v["names"] for v in w["views"]},
+                    {"policy": ["observation.image"], "dataset": ["observation.images.overview"]},
+                )
+                self.assertTrue(all(v["delivery"] == "unverified" for v in w["views"]))
+                policy = next(e for e in w["evidence"] if e["kind"] == "action-config")
+                self.assertEqual(policy["architecture"], "act")
+                self.assertEqual(policy["path"], "model/config.json")
+                self.assertEqual(policy["weights"], "model.safetensors")
+                self.assertEqual(policy["declared_steps"], {"chunk_size": 100, "n_action_steps": 8})
+            self.assertEqual(setup("--workspace", d)["plan"]["simulator"], "none")
+            explicit = setup("--workspace", d, "--sim", "mujoco")
+            self.assertEqual(explicit["plan"]["simulator"], "mujoco")
+            self.assertIn("inspect_policy", explicit["checks"])
+            cli = subprocess.run(
+                [
+                    sys.executable,
+                    "-IS",
+                    SKILL / "scripts/choose.py",
+                    "--workspace",
+                    d,
+                    "--guided",
+                    "--goal",
+                    "diagnose",
+                    "--lang",
+                    "de",
+                ],
+                cwd=d,
+                check=True,
+                capture_output=True,
+                text=True,
+                input="1\n",
+                timeout=10,
+            )
+            for key in ("model/config.json", "observation.image", "observation.images.overview"):
+                self.assertIn(key, cli.stdout)
+            (model / "model.safetensors").unlink()
+            (model / "policy_preprocessor.json").touch()
+            r = setup("--goal", "diagnose", "--workspace", d)
+            policy = next(e for e in r["workspace"]["evidence"] if e["kind"] == "action-config")
+            self.assertIsNone(policy["weights"])
+            self.assertEqual(r["plan"]["learning"], "none")
+
+    def test_lone_onnx_name_is_a_hint_and_other_model_families_stay_open(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "detector.onnx").write_bytes(b"opaque")
+            (p / "deploy.py").write_text("raise RuntimeError()")
+            r = setup("--goal", "deploy", "--workspace", d)
+            self.assertIn("inspect_export", r["checks"])
+            self.assertEqual(r["workspace"]["bytes"], 0)
+            self.assertEqual(r["workspace"]["evidence"][0]["kind"], "onnx-file")
+            self.assertNotIn("inspect_policy", r["checks"])
+            self.assertEqual(r["plan"]["learning"], "none")
+            self.assertEqual(r["authority"], "none")
+            self.assertNotIn(
+                "inspect_export", setup("--goal", "onboard", "--workspace", d)["checks"]
+            )
+
+    def test_ignore_unrelated_or_linked_configs_and_keep_read_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            q = p / "assets"
+            q.mkdir()
+            cfg = q / "config.json"
+            cfg.write_text("unrelated")
+            (p / "model.safetensors").touch()
+            (q / "model.safetensors").symlink_to(p / "model.safetensors")
+            r = setup("--goal", "diagnose", "--workspace", d)
+            self.assertTrue(r["workspace"]["complete"])
+            self.assertEqual(r["workspace"]["bytes"], 0)
+            (q / "model.safetensors").unlink()
+            (q / "model.safetensors").touch()
+            cfg.write_text(json.dumps({"type": "act", "architectures": ["image_processor"]}))
+            r = setup("--goal", "deploy", "--workspace", d)
+            self.assertNotIn("inspect_policy", r["checks"])
+            cfg.write_bytes(b"0" * 1_000_001)
+            r = setup("--goal", "diagnose", "--workspace", d)
+            self.assertIn("incomplete_scan", r["checks"])
+            self.assertEqual(r["workspace"]["bytes"], 0)
+            cfg.unlink()
+            cfg.symlink_to(p / "model.safetensors")
+            self.assertEqual(setup("--goal", "diagnose", "--workspace", d)["workspace"]["bytes"], 0)
+
     def test_camera_declarations_are_distinct_from_mounted_parts_and_images(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
