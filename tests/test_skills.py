@@ -100,3 +100,73 @@ class Catalog(unittest.TestCase):
                 self.assertTrue(
                     invoke(SCRIPT, options=("search", term, "--kind", "all"))["matches"]
                 )
+
+    def check_staged_revision(self, key, revision, *, expected, extra=""):
+        from exokern_birch.skill.scripts import catalog
+
+        spec = catalog.show(key, "universal")
+        path = spec["path"].removesuffix("/SKILL.md")
+
+        def install(args):
+            self.assertEqual(args[2], path + "@" + spec["ref"])
+            folder = Path(args[args.index("--dir") + 1]) / key.split("/")[1]
+            folder.mkdir()
+            (folder / "SKILL.md").write_text(
+                "---\nmetadata:\n"
+                f"    github-path: {path}\n"
+                f"    github-ref: {revision}\n"
+                f"    github-repo: https://github.com/{spec['repo']}\n"
+                f"{extra}---\n# Example\n",
+                encoding="utf-8",
+            )
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(catalog, "github", install):
+            dest = Path(tmp) / "review"
+            if expected:
+                result = catalog.stage(key, dest)
+                self.assertEqual(result["status"], "review_required")
+                self.assertEqual(result["source"], spec["url"])
+                self.assertEqual(result["files"], 1)
+                self.assertTrue((dest / "REVIEW.json").is_file())
+            else:
+                with self.assertRaisesRegex(ValueError, "source metadata"):
+                    catalog.stage(key, dest)
+                self.assertFalse(list(Path(tmp).iterdir()))
+
+    def test_github_cli_qualified_release_tag_works_for_each_bundled_skill(self):
+        from exokern_birch.skill.scripts import catalog
+
+        keys = [
+            k
+            for k, s in catalog.records().items()
+            if s["repo"] == "Exokern/birch" and s["status"] == "review_required"
+        ]
+        self.assertEqual(len(keys), 4)
+        for key in keys:
+            tag = catalog.show(key, "universal")["ref"]
+            for revision in (tag, "refs/tags/" + tag):
+                with self.subTest(key=key, revision=revision):
+                    self.check_staged_revision(key, revision, expected=True)
+
+    def test_staging_rejects_branches_wrong_tags_and_conflicting_metadata(self):
+        from exokern_birch.skill.scripts import catalog
+
+        key = "Exokern/robot-check"
+        tag = catalog.show(key, "universal")["ref"]
+        for revision in ("refs/heads/" + tag, "refs/tags/v0.0.0", tag + "-extra"):
+            with self.subTest(revision=revision):
+                self.check_staged_revision(key, revision, expected=False)
+        self.check_staged_revision(key, tag, expected=False, extra="    github-ref: other\n")
+        self.check_staged_revision(
+            key, tag, expected=False, extra="    github-path: skills/other\n"
+        )
+
+    def test_external_skill_still_requires_an_exact_commit(self):
+        from exokern_birch.skill.scripts import catalog
+
+        key = "robium-ai/simulation"
+        sha = catalog.show(key, "universal")["ref"]
+        self.check_staged_revision(key, sha, expected=True)
+        for revision in ("refs/tags/" + sha, sha[:8], "main"):
+            with self.subTest(revision=revision):
+                self.check_staged_revision(key, revision, expected=False)

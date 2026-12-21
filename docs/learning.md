@@ -81,6 +81,8 @@ python evaluations/yam_audit.py ../samples
 birch check split examples/learning/groups.json
 ```
 
+Keep the samples locally readable throughout an experiment. On a synced volume, a file can still show its expected size after its contents have been offloaded. If a read is short or a Parquet shard cannot open, preserve the original and check sizes and digests against the source. For these public fixtures, use a new local directory and rerun `--verify` before retrying the experiment.
+
 The [YAM audit](../examples/learning/audit.json) pairs 200 joint episodes with 200 end-effector representations. It checks 76,307 owner-selected joint rows at 25 Hz and 30,462 pose rows near 10 Hz. Every gripper trace fits its paired view better than a cyclically shifted pairing. Mean absolute errors were 0.0077 paired, 0.1711 shifted and 0.8930 inverted. The two views cannot provide independent train and test sets. Keep 160 original demonstrations for training and 40 for holdout across both views.
 
 **Investigate the files before training.** Episode 168 also appears as 302 extra rows outside its declared owning file. All 302 states and 284 actions differ. The default strict read rejects the conflict. The explicit `--declared-only` experiment below uses the declared owner for this pinned revision and reports the ignored rows. Preserve both versions. This hypothesis does not resolve which data is authoritative. Two source IDs never exceed a half-scale closing command. Inspect the actual motion and feedback before interpreting success.

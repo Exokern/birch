@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Fix `birch skills stage` for the four bundled skills. GitHub CLI can label releases with the full `refs/tags/` prefix. Reject a different revision, branch or duplicate source field. External skills still require the exact commit.
+- Stop on a short read or a file change during hashing. For unreadable LeRobot Parquet data, identify the affected shard and ask for a verified local copy.
+
 ## 1.1.0
 
 - Choose simulation, learning and compute independently, inspect existing projects and keep preferences scoped to one project. Try `birch setup --guided` or work directly in chat. Test MuJoCo or Newton against an analytic free-fall reference.

@@ -23,10 +23,22 @@ EPISODES = "evidence/episodes"
 
 def file_hash(path: Path):
     require(path.is_file() and not path.is_symlink(), "missing recording or unsafe link")
+    before = path.stat()
     h = sha256()
+    count = 0
     with path.open("rb") as fp:
         for block in iter(lambda: fp.read(1024 * 1024), b""):
             h.update(block)
+            count += len(block)
+    after = path.stat()
+    require(
+        count == before.st_size == after.st_size
+        and before.st_dev == after.st_dev
+        and before.st_ino == after.st_ino
+        and before.st_mtime_ns == after.st_mtime_ns
+        and not path.is_symlink(),
+        f"{path.name} was incomplete or changed during reading. Verify a complete local copy.",
+    )
     return h.hexdigest()
 
 

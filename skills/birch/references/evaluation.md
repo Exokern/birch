@@ -10,7 +10,7 @@ Specify the unit of evaluation, success event, independent sensor or oracle, tim
 
 ## Reproducible simulation check
 
-With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.1.0/docs/validation.md) for versions and scope.
+With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.1.1/docs/validation.md) for versions and scope.
 
 ```sh
 birch compare-pusht MODELS RESULTS --steps 300 --seeds 17860 17861 17862

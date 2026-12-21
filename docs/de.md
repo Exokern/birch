@@ -4,17 +4,17 @@
 
 Dein KI-Ingenieur, der Roboter einrichtet, Software entwickelt, Episoden aufzeichnet und Probleme löst.
 
-[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
+[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
 
 ## Den Skill aus GitHub installieren
 
 Öffne einen Projektordner. Mit der [GitHub CLI](https://cli.github.com/manual/gh_skill_install) kannst du BIRCH für einen Agenten installieren, der Agent Skills unterstützt.
 
 ```sh
-gh skill install Exokern/birch birch@v1.1.0 --agent github-copilot --scope project
+gh skill install Exokern/birch birch@v1.1.1 --agent github-copilot --scope project
 ```
 
-Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-skill-1.1.0.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die mitgelieferten Skripte laufen mit Python ab 3.11. Für Claude Code, Codex oder Antigravity wähle im selben Befehl `--agent claude-code`, `--agent codex` oder `--agent antigravity`. Für Aufnahme, Simulation und Inferenz gibt es ein separates lokales Programm.
+Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-skill-1.1.1.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die mitgelieferten Skripte laufen mit Python ab 3.11. Für Claude Code, Codex oder Antigravity wähle im selben Befehl `--agent claude-code`, `--agent codex` oder `--agent antigravity`. Für Aufnahme, Simulation und Inferenz gibt es ein separates lokales Programm.
 
 ## Einfach anfangen
 
@@ -49,7 +49,7 @@ Im Chat reicht die Aufgabenbeschreibung. Wer ein Terminal bevorzugt, kann nach d
 
 ### Drei einzeln installierbare Spezialisten
 
-Ersetze im Installationsbefehl `birch@v1.1.0` durch `robot-check@v1.1.0`, `robot-task-verification@v1.1.0` oder `robot-policy-deployment@v1.1.0`. Du kannst dieselben Prüfungen über BIRCH mit lokalem Programm verwenden.
+Ersetze im Installationsbefehl `birch@v1.1.1` durch `robot-check@v1.1.1`, `robot-task-verification@v1.1.1` oder `robot-policy-deployment@v1.1.1`. Du kannst dieselben Prüfungen über BIRCH mit lokalem Programm verwenden.
 
 - [Robot Check](../skills/robot-check) prüft, welche Funktion nach einem Umbau ihre Eingaben noch erhält.
 - [Robot Task Verification](../skills/robot-task-verification) vergleicht Erfolgsmeldungen mit unabhängigen Messungen.
@@ -62,7 +62,7 @@ Das [Aufgabenverzeichnis](../store/) enthält konkrete Beispiele wie Einstecken,
 Mit Git und [uv](https://docs.astral.sh/uv/) startet dieser Befehl die lokale Anwendung auf Deutsch. Beim ersten Start lädt uv das Paket und seine Abhängigkeiten.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.0 birch demo --lang de
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.1 birch demo --lang de
 ```
 
 1. Wähle **Aufnahme starten**. Nach 9,5 Sekunden endet der simulierte Transfer.
@@ -77,7 +77,7 @@ Oben links kannst du deinen Projektnamen und dein Logo setzen. Die Daten der Dem
 Unter macOS oder Linux in einem frischen Arbeitsordner ausführen. Die Simulation läuft lokal auf der CPU.
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.1.1 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"

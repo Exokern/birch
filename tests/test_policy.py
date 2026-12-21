@@ -78,6 +78,16 @@ class DataTests(unittest.TestCase):
         self.addCleanup(d.cleanup)
         self.root = Path(d.name) / "dataset"
 
+    def test_unreadable_parquet_points_to_the_shard_before_training(self):
+        write_fixture(self.root)
+        part = next((self.root / "data").rglob("*.parquet"))
+        for payload in (b"", b"PAR1partial"):
+            with self.subTest(payload=payload):
+                part.write_bytes(payload)
+                with self.assertRaisesRegex(ValueError, "complete local copy") as err:
+                    self.api.read_numeric(self.root)
+                self.assertIn(part.name, str(err.exception))
+
     def test_conflicting_extra_shards_are_never_quietly_concatenated(self):
         write_fixture(self.root, conflict=True)
         with self.assertRaisesRegex(ValueError, "shard"):

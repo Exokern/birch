@@ -1,7 +1,9 @@
 import argparse
+import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from exokern_birch.skill.scripts import project
 from lab_support import profile_dict, recording
@@ -26,6 +28,35 @@ class StationTests(unittest.TestCase):
             ),
         )
         self.profile = Profile.model_validate(profile_dict())
+
+    def test_short_reads_cannot_be_recorded_as_complete_files(self):
+        source = self.root / "frame.bin"
+        source.write_bytes(b"full observation")
+        for partial in (b"", b"full"):
+            with (
+                self.subTest(partial=partial),
+                patch.object(Path, "open", return_value=io.BytesIO(partial)),
+                self.assertRaisesRegex(ValueError, "complete local copy"),
+            ):
+                self.api.file_hash(source)
+
+    def test_an_input_replaced_during_a_read_is_rejected(self):
+        source = self.root / "frame.bin"
+        source.write_bytes(b"first")
+        other = self.root / "other.bin"
+        other.write_bytes(b"later")
+
+        class SwappingReader(io.BytesIO):
+            def read(self, size):
+                if self.tell() == 0:
+                    other.replace(source)
+                return super().read(size)
+
+        with (
+            patch.object(Path, "open", return_value=SwappingReader(b"first")),
+            self.assertRaisesRegex(ValueError, "changed"),
+        ):
+            self.api.file_hash(source)
 
     def open(self):
         s = self.api.Station(self.root, self.profile, origin="simulation", source_id="example-take")

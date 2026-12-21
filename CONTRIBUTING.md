@@ -24,6 +24,8 @@ For a test of the actual archive, run `uv build`. Install the wheel into a fresh
 
 For portable release files, start from a clean export of the reviewed commit and run `python evaluations/package_skills.py NEW_DIRECTORY`. It creates one ZIP per skill plus a combined archive. Check the contents and license notices against the tagged checkout and verify the downloaded distribution files against `SHA256SUMS`.
 
+After tagging, test the public install command in an empty temporary Git project. Compare the installed `github-tree-sha` with `git rev-parse TAG:skills/birch` using the release tag. With the corresponding companion, run `birch skills stage Exokern/robot-check NEW_REVIEW_DIRECTORY` outside any active skill path. Check the source URL, revision, path and review status. A direct installation and an isolated review exercise different code paths.
+
 ## Browser
 
 With the installed `birch` command on PATH, Node.js 22 and Chrome available locally, run

@@ -4,6 +4,8 @@ Begin with [the clock checklist](timing.md). First search the original sensor ti
 
 Find the raw origin of each episode before creating a split. Preserve raw measurements independently of model formats and capability manifests. Take a small sample across sessions, devices, failures and time ranges. Do not load pickle files, repository scripts or unreviewed checkpoints to inspect an unfamiliar dataset.
 
+For files in a synced folder, verify local availability, size and any published checksums before reading the dataset. A file listing can include cloud placeholders. If a shard is incomplete, identify it and verify a stable local copy before retrying. Preserve the original. Never silently drop the affected episodes or send private recordings to a service.
+
 ## Trace a single episode
 
 Record names, shapes, units, frame definitions, clocks, action origin and order, calibration and gripper convention. Inspect one aligned visual event near the beginning, middle and end. Distinguish commands from observed positions, execution from intervention and completion from a user's save decision. Check frame loss, repeated frames, clock resets, skew, sampling gaps and saturation. Within each episode, future observations must never enter prediction inputs. Reconstruct target actions only from a documented method and validate them independently.
@@ -20,7 +22,7 @@ Use the recorder's **Episodes** view or an existing visualizer. Review frames an
 
 ## Example of a failed independence assumption
 
-The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.1.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
+The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.1.1/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
 
 ## Export
 
@@ -30,4 +32,4 @@ Use `birch export PROJECT NEW_DATASET` with the learning extra. Set `--fps` only
 
 ## Materialize the training split
 
-For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.1.0/docs/edge.md).
+For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.1.1/docs/edge.md).

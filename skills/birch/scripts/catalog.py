@@ -207,18 +207,20 @@ def stage(key, destination):
                     f, "sha256"
                 ).hexdigest()
         entry_text = (folder / "SKILL.md").read_text(encoding="utf-8")
-        header = entry_text.split("---", 2)[1]
+        header = re.match(r"\A---\n(.*?)\n---(?:\n|\Z)", entry_text, re.DOTALL)
+        error = "GitHub CLI source metadata differs from the requested revision"
+        require(header, error)
         for field, expected in (
             ("repo", "https://github.com/" + entry["repo"]),
             ("ref", entry["ref"]),
             ("path", entry["path"].removesuffix("/SKILL.md")),
         ):
-            require(
-                re.search(
-                    r"(?m)^\s*github-" + field + r":\s*" + re.escape(expected) + r"\s*$", header
-                ),
-                "GitHub CLI source metadata differs from the requested revision",
-            )
+            values = re.findall(r"(?m)^[ \t]*github-" + field + r":[ \t]*(.*)$", header[1])
+            accepted = {expected}
+            # gh skill install writes qualified refs for tags but literal SHAs for commits.
+            if field == "ref" and entry["repo"] == "Exokern/birch":
+                accepted.add("refs/tags/" + expected)
+            require(len(values) == 1 and values[0].strip() in accepted, error)
         manifest = {
             "source": entry["url"],
             "sha256": files,

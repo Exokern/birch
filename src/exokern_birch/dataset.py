@@ -154,6 +154,7 @@ def timing(path, ex, episodes):
 
 def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000_000):
     try:
+        from pyarrow import ArrowInvalid
         from pyarrow.parquet import ParquetFile
     except ImportError as exc:
         raise ValueError("install the baseline extra for Parquet support") from exc
@@ -169,6 +170,16 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
         key = path.relative_to(root).as_posix()
         manifest[key] = file_hash(path)
         return path
+
+    def open_shard(path):
+        trusted_file(path)
+        try:
+            return ParquetFile(path)
+        except (ArrowInvalid, OSError) as exc:
+            raise ValueError(
+                f"Cannot open {path.relative_to(root)} as Parquet. "
+                "Check the format and verify a complete local copy against the original."
+            ) from exc
 
     info = read_json(trusted_file(root / "meta" / "info.json").read_bytes())
     require(info["codebase_version"] in {"v3.0", "v3.1"}, "expected local LeRobot v3 metadata")
@@ -225,7 +236,7 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
     ]
     episodes = {}
     for part in sorted((root / "meta" / "episodes").rglob("*.parquet")):
-        pf = ParquetFile(trusted_file(part))
+        pf = open_shard(part)
         require(pf.metadata.num_rows <= n, "too many episode records")
         for row in pf.read(columns=required).to_pylist():
             require(
@@ -261,7 +272,7 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
         match = re.fullmatch(r"chunk-(\d+)/file-(\d+)\.parquet", path)
         require(match, "unknown data shard naming")
         location = tuple(map(int, match.groups()))
-        pf = ParquetFile(trusted_file(part))
+        pf = open_shard(part)
         physical_count += pf.metadata.num_rows
         require(physical_count <= max_rows, "physical rows exceed local row budget")
         table = pf.read(

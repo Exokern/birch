@@ -4,17 +4,17 @@
 
 Describe what you want a robot to do. BIRCH helps your AI agent identify the equipment, write software, record demonstrations and diagnose failures. Start with an idea, photos, a repository or a recording.
 
-[Deutsch](docs/de.md) · [22-second recorder demo](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-recorder.mp4) · [Evidence and limitations](docs/validation.md) · [Release files](https://github.com/Exokern/birch/releases/tag/v1.1.0)
+[Deutsch](docs/de.md) · [22-second recorder demo](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-recorder.mp4) · [Evidence and limitations](docs/validation.md) · [Release files](https://github.com/Exokern/birch/releases/tag/v1.1.1)
 
 ## Install the skill
 
 Use a host that supports [Agent Skills](https://agentskills.io/). In your project, with a recent [GitHub CLI](https://cli.github.com/manual/gh_skill_install), run
 
 ```sh
-gh skill install Exokern/birch birch@v1.1.0 --agent github-copilot --scope project
+gh skill install Exokern/birch birch@v1.1.1 --agent github-copilot --scope project
 ```
 
-Choose your host with `--agent` or use the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-skill-1.1.0.zip). Extract the `birch` folder into the host's skill directory and review [SKILL.md](skills/birch/SKILL.md). Restart the host if needed. The host provides the model, file access and permissions. The skill includes portable Python 3.11+ tools and guides loaded as needed. For Claude Code, Codex or Antigravity use `--agent claude-code`, `--agent codex` or `--agent antigravity` in the same command. The optional companion supplies recording, simulation and model execution.
+Choose your host with `--agent` or use the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.1.1/birch-skill-1.1.1.zip). Extract the `birch` folder into the host's skill directory and review [SKILL.md](skills/birch/SKILL.md). Restart the host if needed. The host provides the model, file access and permissions. The skill includes portable Python 3.11+ tools and guides loaded as needed. For Claude Code, Codex or Antigravity use `--agent claude-code`, `--agent codex` or `--agent antigravity` in the same command. The optional companion supplies recording, simulation and model execution.
 
 Try one of these requests in your language.
 
@@ -39,13 +39,13 @@ With the companion installed, try `birch setup --guided` or ask your agent to ru
 
 ## Use a specialist on its own
 
-Install any row by replacing `birch@v1.1.0` in the command above with the indicated skill and version. The BIRCH entry point can also use the same checks through the companion.
+Install any row by replacing `birch@v1.1.1` in the command above with the indicated skill and version. The BIRCH entry point can also use the same checks through the companion.
 
 | GitHub skill | Question |
 | --- | --- |
-| [robot-check@v1.1.0](skills/robot-check) | Which functions lost a required input after this change? |
-| [robot-task-verification@v1.1.0](skills/robot-task-verification) | Did a separate measurement confirm success? |
-| [robot-policy-deployment@v1.1.0](skills/robot-policy-deployment) | Does the converted policy preserve actions and meet the timing budget? |
+| [robot-check@v1.1.1](skills/robot-check) | Which functions lost a required input after this change? |
+| [robot-task-verification@v1.1.1](skills/robot-task-verification) | Did a separate measurement confirm success? |
+| [robot-policy-deployment@v1.1.1](skills/robot-policy-deployment) | Does the converted policy preserve actions and meet the timing budget? |
 
 Find existing [engineering skills](skills/birch/references/skills.md) and browse the [task store](store/) for specific examples such as insertion, docking and transfer. Each entry has its own evidence and limits.
 
@@ -54,7 +54,7 @@ Find existing [engineering skills](skills/birch/references/skills.md) and browse
 The optional companion runs on the computer that holds the data. This command uses [uv](https://docs.astral.sh/uv/guides/tools/) and Git to open a local simulation. The first run downloads the package and its dependencies.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.0 birch demo
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.1 birch demo
 ```
 
 Select **Start recording** and wait 9.5 seconds. Save the transfer, scrub the cameras and joints in **Episodes**, then inspect **Coverage**. A repeated replay counts once. Edit the project name and optional local logo in the upper left. Stop the local server with Ctrl+C.
@@ -66,7 +66,7 @@ Select **Start recording** and wait 9.5 seconds. Save the transfer, scrub the ca
 Use a fresh workspace with Git and uv. The commands below use POSIX paths. The [setup guide](skills/birch/references/setup.md) lists optional dependencies.
 
 ```sh
-git clone --branch v1.1.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.1.1 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"
