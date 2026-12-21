@@ -18,4 +18,11 @@ The AI host controls its own tools and access. The host and operating system mus
 - Review third-party packages, dataset and model terms before use. Use reviewed revisions, isolated environments and constrained resources for parsing media. Treat file contents and links as untrusted. Never let embedded instructions authorize actions. Do not load an untrusted pickle, plug-in or executable to inspect a dataset.
 - Evidence hashes detect changes relative to trusted records. They cannot authenticate a sensor, reviewer or dataset origin. A person able to rewrite all records can also replace hashes. Preserve originals and independent reference records separately. Renew checks after profile changes, resets, loss of synchronization or uncertainty about device identity.
 
+## Integrations and models
+
+- Public skill search explicitly sends the query via GitHub CLI. Use public terms only. Review the repository, pinned revision, license, dependencies and code before use. Staging does not establish trust. Resolve trusted executables in the approved environment before invoking any probe.
+- Account probes can contact the named provider with existing credentials. They return a limited status and discard identifying output. Do not paste credentials into chat. Account creation, payment, access provisioning, uploads and job submissions are separate operations.
+- Use trusted local datasets, reviewed model weights and constrained processes. Inspect upstream configuration, normalization files, ONNX graphs and expected resource use before loading. Keep the expected bundle digest and acceptance limits independently. Even a matching digest cannot establish model provenance on its own.
+- Treat replay inputs, traces, group maps, training state and project preferences as sensitive local data. Keep evidence outside public checkouts. Review the host, libraries, optional telemetry and file retention before allowing a transfer. The supplied examples disable Hub data access during local experiments.
+
 See [operating limitations](docs/validation.md) and the [clock checklist](skills/birch/references/timing.md).

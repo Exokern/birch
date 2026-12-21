@@ -1,0 +1,58 @@
+schema_version: "0.2"
+id: "com.exokern.birch-variant-latch"
+name: "Keyed latch comparison"
+summary: "Evaluate independent latch readings for a part with two variants using a synthetic fixture."
+what_it_does: "Compare keyed geometry and seating evidence for an original and mirrored variant. Leave a missing latch observation unresolved."
+version: "1.1.0"
+source:
+  type: "github"
+  url: "https://github.com/Exokern/birch/tree/v1.1.0/store/variant-latch"
+package:
+  type: "template"
+  license: "Apache-2.0"
+  languages: ["python"]
+task:
+  categories: ["insertion", "inspection"]
+  contact_rich: true
+compatibility:
+  robots:
+    - vendor: "custom"
+      models: ["latch_recording_fixture"]
+      notes: "Synthetic data for software tests. No physical device is represented."
+  grippers: []
+  sensors: []
+  runtimes: ["python_sdk"]
+required_hardware:
+  - "Computer running Python 3.11 or later. No robot is connected."
+simulation_support:
+  supported: false
+  status: "not_tested"
+  notes: "Static recorded fixture. No dynamics engine is used."
+hardware_tested:
+  status: "not_tested"
+  notes: "The observations are synthetic."
+  evidence: []
+metadata_review:
+  level: "manifest_validated"
+  evidence:
+    - type: "other"
+      url: "https://github.com/Exokern/birch/blob/v1.1.0/store/README.md"
+  notes: "Offline evaluation template only. No robot execution or physical performance is claimed."
+safety:
+  real_robot_motion: false
+  risk_grade: "contact_rich"
+  requires_operator_confirmation: true
+  dry_run_required: true
+  notes: "Only the recorded observations are scored."
+  assumptions:
+    - "The example uses separate synthetic measurement channels."
+    - "A qualified operator would need to establish appropriate thresholds for any real case."
+known_limitations:
+  - "The example cannot verify sensor independence or timing in a physical system."
+out_of_scope_use:
+  - "Robot commands, commissioning, and operational acceptance"
+quickstart:
+  mode: "documentation_only"
+  path: "store/README.md"
+  commands: []
+  notes: "Run this offline evaluator from the repository root with the companion installed. birch check latch examples/variant/geometry.json examples/variant/traces.json"

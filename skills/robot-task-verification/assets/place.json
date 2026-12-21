@@ -1,0 +1,24 @@
+{
+  "task": "place-and-release",
+  "controller": "controller",
+  "lineage": {
+    "controller": [
+      "endpoint-flag"
+    ]
+  },
+  "rules": [
+    {
+      "signal": "within_target",
+      "sources": [
+        "object-tracker",
+        "tray-sensor"
+      ],
+      "unit": "binary",
+      "op": "ge",
+      "threshold": 1,
+      "from_ms": 100,
+      "through_ms": 300,
+      "max_gap_ms": 100
+    }
+  ]
+}

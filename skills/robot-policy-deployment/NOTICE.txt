@@ -1,0 +1,11 @@
+BIRCH · AI Robotics Engineer
+Copyright 2026 Exokern Lab
+
+This product includes software developed by Exokern Lab and contributors.
+
+The local recorder bundles Inter, copyright 2016-2018 The Inter Project Authors,
+under the SIL Open Font License 1.1. See src/exokern_birch/static/Inter-LICENSE.txt.
+The standalone skill contains no fonts.
+
+Names and marks identify their respective owners. References to equipment,
+software or data do not imply endorsement or certification.

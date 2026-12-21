@@ -1,0 +1,312 @@
+{
+  "task": "dock-and-charge",
+  "basis": "fixture",
+  "trials": [
+    {
+      "id": "dock-1",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "dock-2",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "dock-3",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "dock-4",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "dock-5",
+      "reported": true,
+      "aligned": false,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "dock-6",
+      "reported": false,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "pack-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 100,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 200,
+          "value": 8,
+          "independent": true
+        },
+        {
+          "signal": "power",
+          "source": "dock-meter",
+          "unit": "W",
+          "offset_ms": 300,
+          "value": 8,
+          "independent": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "session": "offline-2",
+  "basis": "fixture",
+  "inventory_complete": true,
+  "clock_error_ms": 1,
+  "remaps": {},
+  "streams": {
+    "/replacement": {
+      "properties": {
+        "frame": "wrist_optical",
+        "shape": [
+          480,
+          640,
+          3
+        ],
+        "calibration": "wrist-rev-a",
+        "encoding": "rgb8"
+      },
+      "samples": [
+        {
+          "ns": 0,
+          "sha256": "04f39110b614b3188502a9de820ac39ce223d6736343150dc8d3e8b057b6a2a2"
+        },
+        {
+          "ns": 40000000,
+          "sha256": "cbc93483c3f1b4466e4d1f308c655b8afb35fe2647d632455931040cc8df8d61"
+        },
+        {
+          "ns": 80000000,
+          "sha256": "356d326388850141a584a8c276b31333758377202cfd2db2881a059e70a82424"
+        }
+      ]
+    },
+    "/overhead": {
+      "properties": {
+        "frame": "overhead_optical",
+        "shape": [
+          480,
+          640,
+          3
+        ],
+        "calibration": "overhead-rev-a",
+        "encoding": "rgb8"
+      },
+      "samples": [
+        {
+          "ns": 0,
+          "sha256": "8052e81ac36b6aebc64a3ce68a3b7547e034b3c0bdba63530207159c765a97a2"
+        },
+        {
+          "ns": 40000000,
+          "sha256": "6b8493a1351da44b1e5c17121cec103d5d99a07bed408eac49fb3e1d5b5f6938"
+        },
+        {
+          "ns": 80000000,
+          "sha256": "e8e9312f261fcc13b6f51cf195dc3163aa8c3a7f14751f46d22d07bab4f04e06"
+        }
+      ]
+    }
+  },
+  "consumers": {
+    "policy": [
+      {
+        "ns": 2000000,
+        "slots": [
+          {
+            "ns": 0,
+            "sha256": "04f39110b614b3188502a9de820ac39ce223d6736343150dc8d3e8b057b6a2a2",
+            "stream": "/replacement",
+            "slot": 0
+          },
+          {
+            "ns": 0,
+            "sha256": "8052e81ac36b6aebc64a3ce68a3b7547e034b3c0bdba63530207159c765a97a2",
+            "stream": "/overhead",
+            "slot": 1
+          }
+        ]
+      },
+      {
+        "ns": 42000000,
+        "slots": [
+          {
+            "ns": 40000000,
+            "sha256": "cbc93483c3f1b4466e4d1f308c655b8afb35fe2647d632455931040cc8df8d61",
+            "stream": "/replacement",
+            "slot": 0
+          },
+          {
+            "ns": 40000000,
+            "sha256": "6b8493a1351da44b1e5c17121cec103d5d99a07bed408eac49fb3e1d5b5f6938",
+            "stream": "/overhead",
+            "slot": 1
+          }
+        ]
+      },
+      {
+        "ns": 82000000,
+        "slots": [
+          {
+            "ns": 80000000,
+            "sha256": "356d326388850141a584a8c276b31333758377202cfd2db2881a059e70a82424",
+            "stream": "/replacement",
+            "slot": 0
+          },
+          {
+            "ns": 80000000,
+            "sha256": "e8e9312f261fcc13b6f51cf195dc3163aa8c3a7f14751f46d22d07bab4f04e06",
+            "stream": "/overhead",
+            "slot": 1
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "task": "dock-and-charge",
+  "controller": "controller",
+  "lineage": {
+    "controller": [
+      "endpoint-flag"
+    ]
+  },
+  "rules": [
+    {
+      "signal": "power",
+      "sources": [
+        "pack-meter",
+        "dock-meter"
+      ],
+      "unit": "W",
+      "op": "ge",
+      "threshold": 7.5,
+      "from_ms": 100,
+      "through_ms": 300,
+      "max_gap_ms": 100
+    }
+  ]
+}

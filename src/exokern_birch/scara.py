@@ -4,7 +4,10 @@ import argparse
 import itertools
 import json
 import math
+import os
+import tempfile
 import xml.etree.ElementTree as ET
+from contextlib import contextmanager
 from io import BytesIO
 from pathlib import Path
 
@@ -108,6 +111,7 @@ def experiment(
     *,
     pose=None,
     trajectory=None,
+    pick_only=False,
 ):
     pick = STATIONS[position]
     yaw = ANGLES[orientation]
@@ -136,6 +140,7 @@ def experiment(
     pinched = False
     error = math.inf
     stable = 0
+    held = 0
     for i in range(4751):
         t = i / 500
         if i:
@@ -148,6 +153,19 @@ def experiment(
         pinched |= pads <= contacts
         xyz = part.qpos[:3]
         height = max(height, float(xyz[2]))
+        if pick_only:
+            # Finish at the end of the lift, before any lateral transfer.
+            in_grasp = pads <= contacts and xyz[2] - pick[2] > 0.12
+            held = held + 1 if in_grasp else 0
+            if i == 2025:
+                return {
+                    "held": held >= 11,
+                    "observed_hold_s": max(held - 1, 0) / 100,
+                    "final_lift_m": float(xyz[2] - pick[2]),
+                    "opposing_contact": pads <= contacts,
+                    "stopped_at_s": t,
+                    "intervention": intervention,
+                }
         if 6.85 <= t <= 7.18:
             error = min(error, float(np.linalg.norm(data.body("tip").xpos - PLACE)))
         aligned = np.linalg.norm(xyz - PLACE) < 0.004 and abs(part.qpos[3]) > math.cos(
@@ -182,6 +200,19 @@ def check(position="center", orientation="straight", intervention="none"):
     return experiment(position, orientation, intervention)
 
 
+@contextmanager
+def rendered_capture(path, profile, provenance):
+    """Expose the finished MCAP only after graphics teardown and successful finalization."""
+    if path.exists() or path.is_symlink():
+        raise FileExistsError(path)
+    with tempfile.TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / "capture.mcap"
+        with Capture(staged, profile, provenance=provenance) as sink:
+            yield sink
+        # A hard link is atomic, stays on the same volume and cannot replace a previous run.
+        os.link(staged, path)
+
+
 def render(
     out,
     position="center",
@@ -210,7 +241,7 @@ def render(
         "transfer": outcome,
     }
     renderer = None
-    with Capture(out, profile, provenance=provenance) as sink:
+    with rendered_capture(out, profile, provenance) as sink:
 
         def capture(model, data, indices, i):
             nonlocal renderer

@@ -1,0 +1,30 @@
+{
+  "robot": "PushT \u00b7 Gymnasium",
+  "fps": 10,
+  "steps": 4,
+  "state": {
+    "names": [
+      "x",
+      "y"
+    ],
+    "units": [
+      "px",
+      "px"
+    ],
+    "semantics": "Pusher centre in world pixels, origin at upper left, y down"
+  },
+  "action": {
+    "names": [
+      "x",
+      "y"
+    ],
+    "units": [
+      "px",
+      "px"
+    ],
+    "semantics": "Absolute pusher target in world pixels, origin at upper left, y down"
+  },
+  "images": {
+    "observation.images.overview": "observation.images.overview"
+  }
+}

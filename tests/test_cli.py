@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import urllib.request
 from pathlib import Path
+from types import SimpleNamespace
 
 from support import EX
 
@@ -92,7 +93,10 @@ class CLI(unittest.TestCase):
         from exokern_birch.cli import doctor
 
         output = io.StringIO()
-        with patch("exokern_birch.cli.sys.version_info", (3, 11)), redirect_stdout(output):
+        # Limit the version override to our CLI. Altering sys.version_info process-wide
+        # makes lazily imported dependencies select an incompatible typing implementation.
+        simulated = SimpleNamespace(version_info=(3, 11), version=sys.version)
+        with patch("exokern_birch.cli.sys", simulated), redirect_stdout(output):
             doctor()
         self.assertTrue(any("3.12" in m for m in json.loads(output.getvalue())["warnings"]))
 
@@ -148,6 +152,20 @@ class CLI(unittest.TestCase):
         self.assertEqual(c.returncode, 0, c.stderr)
         self.assertEqual(json.loads(c.stdout)["hardware"], "unverified")
         self.assertTrue(json.loads(c.stdout)["demo"]["eligible"])
+        versions = json.loads(c.stdout)["packages"]
+        self.assertLessEqual(
+            {
+                "accelerate",
+                "onnx",
+                "onnxscript",
+                "onnxruntime",
+                "torch",
+                "isaaclab",
+                "isaacsim",
+                "huggingface-hub",
+            },
+            set(versions),
+        )
 
     def test_loopback_demo_with_temporary_state(self):
         with tempfile.TemporaryDirectory() as td:

@@ -1,0 +1,12 @@
+{
+  "id": "birch-scara-center",
+  "basis": "simulation",
+  "now_ns": 100000000,
+  "clock_error_ms": 0,
+  "max_age_ms": 200,
+  "capabilities": {"pick": {"object":"object", "source":"place"}},
+  "entities": [
+    {"id":"sample","kind":"object","names":["Teil X","Part X","X"],"ns":0,"at":"center"},
+    {"id":"center","kind":"place","names":["Y","Quelle Y","Source Y"],"ns":0}
+  ]
+}

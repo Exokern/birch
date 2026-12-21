@@ -9,7 +9,22 @@ import webbrowser
 from importlib import metadata, util
 from pathlib import Path
 
-from .skill.scripts import engineer, project
+from .robot_check.scripts import robot_check
+from .robot_policy_deployment.scripts import edge
+from .robot_task_verification.scripts import verify_task
+from .skill.scripts import catalog, choose, compute, engineer, project, request
+
+PORTABLE = {
+    "project": (project, "create, inspect or update a local robot project"),
+    "check": (engineer, "offline engineering calculations"),
+    "compute": (compute, "check local options, account access and supplied cost estimates"),
+    "request": (request, "resolve a chat request against an offline snapshot"),
+    "skills": (catalog, "find engineering skills and tasks or stage a skill for review"),
+    "setup": (choose, "choose or recommend a project stack without installing it"),
+    "robot-check": (robot_check, "check actual input delivery against a capability contract"),
+    "verify-task": (verify_task, "score observed trial outcomes independently of controller flags"),
+    "edge": (edge, "inspect a local model or compare two inference replays"),
+}
 
 ASSETS = Path(__file__).resolve().parent / "assets"
 
@@ -40,6 +55,16 @@ def doctor():
         "pyarrow",
         "av",
         "lerobot",
+        "huggingface-hub",
+        "accelerate",
+        "torch",
+        "onnx",
+        "onnxscript",
+        "onnxruntime",
+        "isaaclab",
+        "isaacsim",
+        "newton",
+        "warp-lang",
         "mujoco",
         "scikit-learn",
         "pin",
@@ -194,8 +219,36 @@ def parser():
     cli = argparse.ArgumentParser(prog="birch", description=__doc__)
     cli.add_argument("--version", action="version", version=metadata.version("exokern-birch"))
     subs = cli.add_subparsers(dest="command", required=True)
-    subs.add_parser("project", help="create, inspect or update a local robot project")
-    subs.add_parser("check", help="offline engineering calculations")
+    for name, (_, description) in PORTABLE.items():
+        subs.add_parser(name, help=description)
+    infer = subs.add_parser("infer", help="run a local LeRobot ACT checkpoint on recorded inputs")
+    for name in ("checkpoint", "dataset", "mapping", "output"):
+        infer.add_argument(name, type=Path)
+    subs.add_parser("infer-onnx", help="run converted ACT on replay data without Torch")
+    export_onnx = subs.add_parser(
+        "export-onnx", help="export a reviewed ACT checkpoint for CPU replay"
+    )
+    for name in ("checkpoint", "mapping", "output"):
+        export_onnx.add_argument(name, type=Path)
+    infer.add_argument(
+        "--save-inputs",
+        action="store_true",
+        help="retain private replay inputs for offline comparison",
+    )
+    window = infer.add_mutually_exclusive_group()
+    window.add_argument(
+        "--frames", type=int, default=10, help="contiguous frames in one episode, default 10"
+    )
+    window.add_argument(
+        "--all-episodes",
+        action="store_true",
+        help="replay every episode with separate clock audits and policy resets, up to 10,000 samples",
+    )
+    infer.add_argument(
+        "--start", type=int, default=0, help="first frame index within the local dataset"
+    )
+    infer.add_argument("--threads", type=int, default=2)
+    infer.add_argument("--device", choices=("cpu", "cuda", "mps"), default="cpu")
     subs.add_parser(
         "doctor", help="check the installed package and replay data without probing devices"
     )
@@ -387,6 +440,18 @@ def parser():
         action="store_true",
         help="also decode the RGB cameras and check video intervals",
     )
+    split = subs.add_parser(
+        "split-lerobot",
+        help="reserve whole sources in separate LeRobot train and holdout directories",
+    )
+    split.add_argument("dataset", type=Path)
+    split.add_argument("output", type=Path)
+    split.add_argument("--groups", type=Path, help="original demonstration IDs by episode")
+    split.add_argument("--view", help="representation in a multi-view group file")
+    split.add_argument("--seed", default="exokern-v1")
+    split.add_argument(
+        "--holdout", type=int, help="number of original groups reserved for evaluation"
+    )
     for cmd in (train, evaluate, dataset):
         cmd.add_argument("dataset", type=Path)
     for cmd in (train, evaluate):
@@ -489,15 +554,41 @@ def arguments(argv):
 
 
 def main():
-    if len(sys.argv) > 1 and sys.argv[1] in {"project", "check"}:
+    if len(sys.argv) > 1 and sys.argv[1] == "infer-onnx":
+        from .robot_policy_deployment.scripts import edge_runtime
+
+        sys.argv[0] += " " + sys.argv.pop(1)
+        return edge_runtime.main()
+    if len(sys.argv) > 1 and sys.argv[1] in PORTABLE:
         mode = sys.argv.pop(1)
         sys.argv[0] += " " + mode
-        return project.main() if mode == "project" else engineer.main()
+        return PORTABLE[mode][0].main()
     cli = parser()
     from mcap.exceptions import McapError
 
     args = cli.parse_args()
     try:
+        if args.command == "export-onnx":
+            from .onnx_export import convert
+
+            return show(convert(args.checkpoint, args.mapping, args.output))
+        if args.command == "infer":
+            from .inference import replay
+
+            return show(
+                replay(
+                    args.checkpoint,
+                    args.dataset,
+                    args.mapping,
+                    args.output,
+                    args.frames,
+                    args.start,
+                    args.threads,
+                    args.device,
+                    args.save_inputs,
+                    args.all_episodes,
+                )
+            )
         if args.command == "doctor":
             return doctor()
         if args.command == "reach":
@@ -668,7 +759,7 @@ def main():
                     allow_derived=args.allow_derived,
                 )
             )
-        if args.command in ("dataset", "train", "evaluate"):
+        if args.command in ("dataset", "train", "evaluate", "split-lerobot"):
             from . import dataset, policy
 
             if args.command == "evaluate":
@@ -676,6 +767,18 @@ def main():
             if args.view and not args.groups:
                 raise ValueError("--view needs a group map")
             groups = dataset.groups_from(args.groups, args.view) if args.groups else None
+            if args.command == "split-lerobot":
+                from .native import split
+
+                return show(
+                    split(
+                        args.dataset,
+                        args.output,
+                        groups=groups,
+                        seed=args.seed,
+                        holdout=args.holdout,
+                    )
+                )
             if args.command == "dataset":
                 numeric = dataset.read_numeric(
                     args.dataset, groups=groups, declared_only=args.declared_only

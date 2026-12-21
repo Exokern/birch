@@ -18,9 +18,11 @@ python -m unittest discover -s tests -v
 python evaluations/recorder_trial.py
 ```
 
-The package is installed as a copy. Reinstall after code changes. The portable skill is under `skills/birch`. Changes to it belong in this directory. The wheel packages the same guides, scripts and templates. Use `gh skill publish skills --dry-run` with a recent GitHub CLI to check discovery.
+The package is installed as a copy. Reinstall after code changes. Each portable skill lives under `skills/NAME`. Keep each folder usable on its own with the shipped fixtures and notices. The wheel packages the same guides, scripts and templates. Use `gh skill publish skills --dry-run` with a recent GitHub CLI to check discovery.
 
 For a test of the actual archive, run `uv build`. Install the wheel into a fresh environment and run the suite from the checkout. Inspect the skipped cases. Optional tests require the appropriate extras, local sample files or dedicated environments. See [setup](skills/birch/references/setup.md) and [observed version combinations](docs/validation.md#installation-and-environments).
+
+For portable release files, start from a clean export of the reviewed commit and run `python evaluations/package_skills.py NEW_DIRECTORY`. It creates one ZIP per skill plus a combined archive. Check the contents and license notices against the tagged checkout and verify the downloaded distribution files against `SHA256SUMS`.
 
 ## Browser
 
@@ -35,8 +37,10 @@ The two flows create temporary local projects. They exercise both interface lang
 
 ## Integration checks
 
-- Use `".[test,rosbag,simulation,camera,kinematics,baseline,vision]"` to exercise more local adapters. A generated video tests camera input without opening hardware. The optional simulation renderer needs a working graphics context.
+- Use `".[test,rosbag,simulation,newton,camera,kinematics,baseline,vision]"` to exercise more local adapters. A generated video tests camera input without opening hardware. The optional simulation renderer needs a working graphics context.
 - Use `".[test,learning]"` in an isolated environment with `TEST_ACT=1` for CPU training, reloading and continuation. See [the learning experiments](docs/learning.md) for the optional PushT simulator and model checks. Use the absolute model root for `PUSHT_MODELS` and `PUSHT_DIFFUSION` after downloading and verifying the relevant checkpoints. `PUSHT_ROOT` expects `samples/lerobot` and an associated `policy/push-act` run.
+- For standard checkpoint replay and conversion, combine `learning`, `native`, `pusht`, `conversion` and `edge` via the [locked environment](docs/edge.md). Set `REPLAY_DATA` to the local nine-episode PushT export, `TEST_ONNX=1` and `PUSHT_MODELS` to the approved model root. Install `diffusion` separately in the simulation environment when required. Use an isolated `HF_HOME` and set `HF_HUB_OFFLINE=1` after approved downloads.
+- Run each standalone checker from its skill folder and from the installed wheel. Include a clearly failing counterexample. For a new task, verify the example manifest, the referenced files and the user-facing search. No task fixture may be used to claim live access or physical acceptance.
 - Set `YAM_DIR` to a verified directory containing the `yam`, `pusht`, `so100` and `so101` samples for the public-data tests. Use `python evaluations/fetch_samples.py yam pusht so100 so101` to review sources and sizes. Add `--fetch LOCAL_DIR` only for authorized downloads.
 - Run the DDS tests only on a development machine isolated from robot networks. Use a matching ROS 2 installation with Cyclone DDS, rclpy, message packages, the `rosbag` extra and an unused local ROS domain. The tests create synthetic publishers. On a host with loopback interface `lo`, use the following configuration. On macOS substitute `lo0` for `lo`. Verify the interface and local discovery before running.
 

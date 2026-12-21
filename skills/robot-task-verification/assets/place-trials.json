@@ -1,0 +1,312 @@
+{
+  "task": "place-and-release",
+  "basis": "fixture",
+  "trials": [
+    {
+      "id": "place-1",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "place-2",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "place-3",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "place-4",
+      "reported": true,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 0,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "place-5",
+      "reported": true,
+      "aligned": false,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    },
+    {
+      "id": "place-6",
+      "reported": false,
+      "aligned": true,
+      "observations": [
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "object-tracker",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 100,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 200,
+          "value": 1,
+          "independent": true
+        },
+        {
+          "signal": "within_target",
+          "source": "tray-sensor",
+          "unit": "binary",
+          "offset_ms": 300,
+          "value": 1,
+          "independent": true
+        }
+      ]
+    }
+  ]
+}

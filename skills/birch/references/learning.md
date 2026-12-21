@@ -20,10 +20,14 @@ Use the recorder's **Episodes** view or an existing visualizer. Review frames an
 
 ## Example of a failed independence assumption
 
-The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.0.1/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
+The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.1.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
 
 ## Export
 
 Choose `purpose: evaluation` in the signal profile to reserve a collection before training. The recorder excludes these takes from training export. The numerical audit of companion exports checks the lead from the latest observation stamp to the next command. A missing `min_next_action_lead_ms` means no lead has been established. A positive value leaves inference latency and clock calibration to be measured.
 
 Use `birch export PROJECT NEW_DATASET` with the learning extra. Set `--fps` only after checking the intended rate. It cannot exceed the slowest required stream. No silent interpolation or reuse of an input sample is allowed. Compare the stored source stamps in `meta/alignment.jsonl` with the forecast horizon and verify causality for the chosen training task. Review derived labels before explicitly allowing them. Use `birch dataset NEW_DATASET` to recheck the numerical projection. Reopen a sample with LeRobot and inspect image content and action units. Then use [policy selection](policies.md).
+
+## Materialize the training split
+
+For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.1.0/docs/edge.md).

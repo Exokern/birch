@@ -1,7 +1,8 @@
 include LICENSE NOTICE CONTRIBUTING.md SECURITY.md CHANGELOG.md uv.lock
-recursive-include skills/birch *.py *.md *.json *.txt
+recursive-include skills *.py *.md *.json *.txt
+recursive-include store *.md *.yaml
 recursive-include docs *.md *.json *.png
-recursive-include examples *.json *.yaml *.urdf *.py *.md
+recursive-include examples *.json *.yaml *.urdf *.py
 recursive-include simulation *.py
 recursive-include evaluations *.py *.md *.json
 recursive-include tests *.py

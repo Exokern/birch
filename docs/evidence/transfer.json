@@ -1,0 +1,1332 @@
+{
+  "basis": "simulation",
+  "hardware": "unverified",
+  "authority": "none",
+  "scope": "Offline ACT replay and Gymnasium PushT. No sensors, target PC, actuators or GPU involved.",
+  "platform": "Darwin arm64, Python 3.13.12, two CPU threads",
+  "limits": {
+    "min_samples": 20,
+    "max_error": [
+      0.001,
+      0.001
+    ],
+    "deadline_ms": 100,
+    "max_misses": 0
+  },
+  "upstream": {
+    "artifact_sha256": "d3ef6bbb4b994a276501e712b15ed0704dd49846cd9665d23ac22579fc74ad94",
+    "source_sha256": "04f0ed218839de2981b8cfaa0101c14c487bb8aed64f70b2301d3e40346d6de9",
+    "policy": {
+      "id": "aadarshram/act_pusht",
+      "revision": "6d403b142934aaef61fc07f5eec1515c4325751f"
+    },
+    "episodes": 9,
+    "default": {
+      "authority": "none",
+      "hardware": "unverified",
+      "status": "mismatch",
+      "issues": [
+        "action_error"
+      ],
+      "first_error": {
+        "id": "5/53",
+        "step": 56,
+        "axis": "x"
+      },
+      "worst_error": [
+        0.0012969970703125,
+        0.000732421875
+      ],
+      "comparisons": 161100,
+      "reference": {
+        "count": 1611,
+        "threads": 2,
+        "optimization": null,
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "0f21ebe526ab4673aab63d3c21a126fc",
+        "runtime": "LeRobot 0.7.1 PolicyRunner / torch 2.15.0",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.08416699711233377,
+            "p95": 0.10179099626839161,
+            "p99": 0.11612504022195935,
+            "max": 0.6781250122003257
+          },
+          "policy": {
+            "p50": 11.109167011454701,
+            "p95": 12.185750005301088,
+            "p99": 12.767957989126444,
+            "max": 31.41616698121652
+          },
+          "post": {
+            "p50": 0.10041700443252921,
+            "p95": 0.1282920129597187,
+            "p99": 0.14233298134058714,
+            "max": 1.6954999882727861
+          },
+          "total": {
+            "p50": 11.315334006212652,
+            "p95": 12.399833998642862,
+            "p99": 12.996374978683889,
+            "max": 31.668582989368588
+          }
+        },
+        "misses": 0
+      },
+      "candidate": {
+        "count": 1611,
+        "threads": 2,
+        "optimization": "default",
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "f1a01ee3e1264517b7eab629919edd27",
+        "runtime": "ONNX Runtime 1.32.0 / NumPy 2.5.5",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.06525003118440509,
+            "p95": 0.08291698759421706,
+            "p99": 0.11516700033098459,
+            "max": 0.2347910194657743
+          },
+          "policy": {
+            "p50": 13.031042006332427,
+            "p95": 13.76404199982062,
+            "p99": 15.053083014208823,
+            "max": 62.02754098922014
+          },
+          "post": {
+            "p50": 0.045083987060934305,
+            "p95": 0.06350001785904169,
+            "p99": 0.08787499973550439,
+            "max": 0.36495900712907314
+          },
+          "total": {
+            "p50": 13.140957977157086,
+            "p95": 13.880625017918646,
+            "p99": 15.186917036771774,
+            "max": 62.47137498576194
+          }
+        },
+        "misses": 0
+      },
+      "axis_violations": [
+        7,
+        0
+      ],
+      "peak_at": [
+        {
+          "id": "5/53",
+          "step": 60
+        },
+        {
+          "id": "2/68",
+          "step": 60
+        }
+      ],
+      "sha256": {
+        "reference": "84c5bdb947a0a5c69018222b732f90c411ba2423ae9237a515687843a91e6831",
+        "candidate": "0867b7dc623afb5253f5025582e0a27ae9a6d0ee42cc59828eaf33912cf85496",
+        "limits": "8af02a6ac990c5c3b61149df13e043250c4387e22ba436349e069503daca95ea"
+      }
+    },
+    "disabled": {
+      "authority": "none",
+      "hardware": "unverified",
+      "status": "matches_replay",
+      "issues": [],
+      "first_error": null,
+      "worst_error": [
+        0.0009307861328125,
+        0.000579833984375
+      ],
+      "comparisons": 161100,
+      "reference": {
+        "count": 1611,
+        "threads": 2,
+        "optimization": null,
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "0f21ebe526ab4673aab63d3c21a126fc",
+        "runtime": "LeRobot 0.7.1 PolicyRunner / torch 2.15.0",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.08416699711233377,
+            "p95": 0.10179099626839161,
+            "p99": 0.11612504022195935,
+            "max": 0.6781250122003257
+          },
+          "policy": {
+            "p50": 11.109167011454701,
+            "p95": 12.185750005301088,
+            "p99": 12.767957989126444,
+            "max": 31.41616698121652
+          },
+          "post": {
+            "p50": 0.10041700443252921,
+            "p95": 0.1282920129597187,
+            "p99": 0.14233298134058714,
+            "max": 1.6954999882727861
+          },
+          "total": {
+            "p50": 11.315334006212652,
+            "p95": 12.399833998642862,
+            "p99": 12.996374978683889,
+            "max": 31.668582989368588
+          }
+        },
+        "misses": 0
+      },
+      "candidate": {
+        "count": 1611,
+        "threads": 2,
+        "optimization": "disabled",
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "b1752d3379ff42458a426ef7fde03448",
+        "runtime": "ONNX Runtime 1.32.0 / NumPy 2.5.5",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.06487499922513962,
+            "p95": 0.08204102050513029,
+            "p99": 0.09899999713525176,
+            "max": 0.20212499657645822
+          },
+          "policy": {
+            "p50": 16.371292003896087,
+            "p95": 17.53216702491045,
+            "p99": 18.949582998175174,
+            "max": 72.25420902250335
+          },
+          "post": {
+            "p50": 0.046666013076901436,
+            "p95": 0.06579200271517038,
+            "p99": 0.08287496166303754,
+            "max": 0.24274998577311635
+          },
+          "total": {
+            "p50": 16.482958977576345,
+            "p95": 17.69800001056865,
+            "p99": 19.081540987826884,
+            "max": 72.5223749759607
+          }
+        },
+        "misses": 0
+      },
+      "axis_violations": [
+        0,
+        0
+      ],
+      "peak_at": [
+        {
+          "id": "5/53",
+          "step": 60
+        },
+        {
+          "id": "2/68",
+          "step": 60
+        }
+      ],
+      "sha256": {
+        "reference": "84c5bdb947a0a5c69018222b732f90c411ba2423ae9237a515687843a91e6831",
+        "candidate": "41c00ca7c210dee2760c45120eadec3dec5cd8829cf2356e310ad78ed5ac74e2",
+        "limits": "8af02a6ac990c5c3b61149df13e043250c4387e22ba436349e069503daca95ea"
+      }
+    }
+  },
+  "native_training": {
+    "artifact_sha256": "6286366fa8ebc2ea3d6cff14ff4c986a21a2a2135c800bae6e0ede09f6f8b8fe",
+    "source_sha256": "74e7c455e087bae530d9d3ac83630685c988e612cdd39f6bbd4816265ff90124",
+    "steps": 1000,
+    "seed": 42,
+    "batch_size": 4,
+    "same_bundle_two_builds": true,
+    "split": {
+      "schema": "birch.split/1",
+      "lerobot": "0.7.1",
+      "source": {
+        "source_sha256": "6722eae018fcb38e9f26445edb51ec2763cc7c7cb0a0b17774c4e4e63f3bbf40",
+        "input_files": 5,
+        "grouping": "recorder",
+        "groups": 9,
+        "robot": "PushT · Gymnasium",
+        "frames": 1611,
+        "episodes": 9,
+        "ignored_rows": 0,
+        "fps": 10,
+        "state_names": [
+          "x",
+          "y"
+        ],
+        "action_names": [
+          "x",
+          "y"
+        ],
+        "min_next_action_lead_ms": 100.0,
+        "clock_alignment": "simulation_clock",
+        "scope": "State and action vectors only. Session, task, units and environment independence require separate checks.",
+        "media": {
+          "cameras": {
+            "observation.images.overview": {
+              "files": 1,
+              "decoded": 1611,
+              "format": "embedded",
+              "width": 96,
+              "height": 96
+            }
+          },
+          "clock_alignment": "unverified",
+          "recording_clock": "simulation_clock",
+          "video_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+          "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+        },
+        "stats_sha256": "72167109d55a952152b981a71b6ac2f351c2dcb5b18afe2dc62f776b25ac69e7",
+        "tasks_sha256": "f9143737d9319de8f866c6ae11059534c81e2c96b80bd254582e49ba63da6b1d"
+      },
+      "seed": "exokern-v1",
+      "partitions": {
+        "train": {
+          "source_sha256": "74826c9715e31a3c74015191932859dbda49f8573f7816b2fecb6e10ec881b13",
+          "input_files": 3,
+          "grouping": "provided",
+          "groups": 7,
+          "robot": "PushT · Gymnasium",
+          "frames": 1138,
+          "episodes": 7,
+          "ignored_rows": 0,
+          "fps": 10,
+          "state_names": [
+            "x",
+            "y"
+          ],
+          "action_names": [
+            "x",
+            "y"
+          ],
+          "min_next_action_lead_ms": null,
+          "clock_alignment": "unverified",
+          "scope": "State and action vectors only. Session, task, units and environment independence require separate checks.",
+          "media": {
+            "cameras": {
+              "observation.images.overview": {
+                "files": 1,
+                "decoded": 1138,
+                "format": "embedded",
+                "width": 96,
+                "height": 96
+              }
+            },
+            "clock_alignment": "unverified",
+            "recording_clock": "unverified",
+            "video_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+          },
+          "stats_sha256": "f1c878832458aa83a9c0d461284e37eb8d837f92123769ee6072f785d7734452",
+          "tasks_sha256": "f9143737d9319de8f866c6ae11059534c81e2c96b80bd254582e49ba63da6b1d",
+          "original_episodes": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            8
+          ],
+          "groups_sha256": "0e0e23e40f8b5a85485e2c86377e6f53c93fa4c3898fa8a1b466240a5fa84b7a"
+        },
+        "holdout": {
+          "source_sha256": "d9bfcd1a06dff26348ebd16de312d273fe5792c24e0e58611f7a667bf2c5eed7",
+          "input_files": 3,
+          "grouping": "provided",
+          "groups": 2,
+          "robot": "PushT · Gymnasium",
+          "frames": 473,
+          "episodes": 2,
+          "ignored_rows": 0,
+          "fps": 10,
+          "state_names": [
+            "x",
+            "y"
+          ],
+          "action_names": [
+            "x",
+            "y"
+          ],
+          "min_next_action_lead_ms": null,
+          "clock_alignment": "unverified",
+          "scope": "State and action vectors only. Session, task, units and environment independence require separate checks.",
+          "media": {
+            "cameras": {
+              "observation.images.overview": {
+                "files": 1,
+                "decoded": 473,
+                "format": "embedded",
+                "width": 96,
+                "height": 96
+              }
+            },
+            "clock_alignment": "unverified",
+            "recording_clock": "unverified",
+            "video_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+          },
+          "stats_sha256": "f5e8b8d819a54f74a72e72db0be3d7a182f14ff0d5a298a53fbc9b5e9ff75152",
+          "tasks_sha256": "f9143737d9319de8f866c6ae11059534c81e2c96b80bd254582e49ba63da6b1d",
+          "original_episodes": [
+            4,
+            7
+          ],
+          "groups_sha256": "570ed66ca64285f744c7abd64968af87f3b8640d25c91684073a048dad587495"
+        }
+      },
+      "scope": "Source IDs disjoint as supplied. State and action rows and vector statistics checked. Preserve original timing evidence. Verify scene independence, camera alignment and task labels separately. Use train only for fitting and normalization."
+    },
+    "holdout_replay": {
+      "authority": "none",
+      "hardware": "unverified",
+      "status": "matches_replay",
+      "issues": [],
+      "first_error": null,
+      "worst_error": [
+        0.000213623046875,
+        0.000213623046875
+      ],
+      "comparisons": 1892,
+      "reference": {
+        "count": 473,
+        "threads": 2,
+        "optimization": null,
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "d17ccd0c010e46ada54035253ec9aa4d",
+        "runtime": "LeRobot 0.7.1 PolicyRunner / torch 2.15.0",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.24579197634011507,
+            "p95": 0.3435409744270146,
+            "p99": 0.4241249989718199,
+            "max": 1.19162502232939
+          },
+          "policy": {
+            "p50": 14.798125019297004,
+            "p95": 17.31566700618714,
+            "p99": 21.989083965308964,
+            "max": 58.67954099085182
+          },
+          "post": {
+            "p50": 0.190042017493397,
+            "p95": 0.24845899315550923,
+            "p99": 0.4017080063931644,
+            "max": 1.4524169964715838
+          },
+          "total": {
+            "p50": 15.271749987732619,
+            "p95": 17.9645829484798,
+            "p99": 22.547291999217123,
+            "max": 59.041041997261345
+          }
+        },
+        "misses": 0
+      },
+      "candidate": {
+        "count": 473,
+        "threads": 2,
+        "optimization": "default",
+        "platform": [
+          "Darwin",
+          "arm64"
+        ],
+        "run_id": "79a9a1945f28451688b7f721b27027c5",
+        "runtime": "ONNX Runtime 1.32.0 / NumPy 2.5.5",
+        "device": "cpu",
+        "ms": {
+          "pre": {
+            "p50": 0.06087502697482705,
+            "p95": 0.07379200542345643,
+            "p99": 0.10537501657381654,
+            "max": 1.245457970071584
+          },
+          "policy": {
+            "p50": 5.926790996454656,
+            "p95": 6.217333022505045,
+            "p99": 6.713833019603044,
+            "max": 9.54095902852714
+          },
+          "post": {
+            "p50": 0.03758398815989494,
+            "p95": 0.05316699389368296,
+            "p99": 0.06654200842604041,
+            "max": 0.07929198909550905
+          },
+          "total": {
+            "p50": 6.024250003974885,
+            "p95": 6.331749958917499,
+            "p99": 6.822041003033519,
+            "max": 10.8478749752976
+          }
+        },
+        "misses": 0
+      },
+      "axis_violations": [
+        0,
+        0
+      ],
+      "peak_at": [
+        {
+          "id": "1/113",
+          "step": 0
+        },
+        {
+          "id": "0/179",
+          "step": 0
+        }
+      ],
+      "sha256": {
+        "reference": "00819bf2fd6096f430da52ec58be0adb59e31e169a5fd76dca35404ee99fa5b1",
+        "candidate": "07f6ccbd822eca931f97abe6b6f730ba16e125edd2b126f728a94d78cfc0ddfd",
+        "limits": "6713221df6137bdd825a97417654317b0f2368d1046a1df2caf64f3c080c4a21"
+      }
+    }
+  },
+  "closed_loop": {
+    "budget": 300,
+    "rule": "Peak block overlap strictly over 0.95",
+    "versions": {
+      "gym-pusht": "0.1.8",
+      "lerobot": "0.7.1",
+      "torch": "2.15.0",
+      "onnxruntime": "1.32.0"
+    },
+    "existing_policy_replay": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "purpose": "evaluation",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "pymunk": "6.11.1",
+        "numpy": "2.5.5"
+      },
+      "steps_per_trial": 300,
+      "seeds": [
+        69101,
+        69102,
+        69103,
+        69104,
+        69105,
+        69106,
+        69107,
+        69108
+      ],
+      "successes": {
+        "act_pusht": 0,
+        "hold": 0,
+        "vqbet_pusht": 4
+      },
+      "by_step_150": {
+        "act_pusht": 0,
+        "hold": 0,
+        "vqbet_pusht": 2
+      },
+      "successful_seeds": {
+        "act_pusht": [],
+        "hold": [],
+        "vqbet_pusht": [
+          69102,
+          69103,
+          69105,
+          69108
+        ]
+      },
+      "verified_captures": 24,
+      "verified_steps": 6590,
+      "scope": "Replayed recorded actions against every stored state, image and task decision. Repeated hold controls count once per starting seed. Model identity and inference latency are outside this check."
+    },
+    "successes": {
+      "act_pusht": 0,
+      "hold": 0,
+      "vqbet_pusht": 4,
+      "native": 0,
+      "converted": 0
+    },
+    "trials": [
+      {
+        "seed": 69101,
+        "initial": [
+          233.0,
+          228.0,
+          270.5590732807964,
+          243.95886824646809,
+          -1.9096639174647172
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.010275003714384057,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 300,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 300,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 291,
+          "clipped": 0,
+          "best_coverage": 0.010275003714384057,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 300,
+          "steps_with_contact": 17,
+          "clipped": 0,
+          "best_coverage": 0.010275003714384057,
+          "success": false
+        }
+      },
+      {
+        "seed": 69102,
+        "initial": [
+          54.0,
+          64.0,
+          325.62872760826485,
+          350.97574822113404,
+          1.3232937840336343
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.018874819528737995,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.018874819528737995,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.018874819528737995,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 75,
+          "clipped": 0,
+          "best_coverage": 0.29338385767160097,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 105,
+          "steps_with_contact": 40,
+          "clipped": 0,
+          "best_coverage": 0.9628198587471899,
+          "success": true
+        }
+      },
+      {
+        "seed": 69103,
+        "initial": [
+          73.0,
+          228.0,
+          327.215015395285,
+          270.6913158224081,
+          2.7004197679108084
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.057921287566288504,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 2,
+          "clipped": 0,
+          "best_coverage": 0.06946050089337485,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 2,
+          "clipped": 0,
+          "best_coverage": 0.06946049178185841,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 200,
+          "clipped": 0,
+          "best_coverage": 0.13571110562922753,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 180,
+          "steps_with_contact": 67,
+          "clipped": 0,
+          "best_coverage": 0.9567492667049735,
+          "success": true
+        }
+      },
+      {
+        "seed": 69104,
+        "initial": [
+          67.0,
+          77.0,
+          252.58112715245434,
+          386.823767616486,
+          -1.8366679768487444
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 22,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 22,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 114,
+          "clipped": 13,
+          "best_coverage": 0.18981579232754325,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 300,
+          "steps_with_contact": 142,
+          "clipped": 0,
+          "best_coverage": 0.5430449793640592,
+          "success": false
+        }
+      },
+      {
+        "seed": 69105,
+        "initial": [
+          344.0,
+          228.0,
+          115.39345486521445,
+          304.3506254058177,
+          -0.12491449179108091
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.01726472510878712,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 296,
+          "clipped": 0,
+          "best_coverage": 0.01726472510878712,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 296,
+          "clipped": 0,
+          "best_coverage": 0.01726472510878712,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 181,
+          "clipped": 0,
+          "best_coverage": 0.01726472510878712,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 162,
+          "steps_with_contact": 58,
+          "clipped": 0,
+          "best_coverage": 0.9558111520780362,
+          "success": true
+        }
+      },
+      {
+        "seed": 69106,
+        "initial": [
+          57.0,
+          442.0,
+          378.17470849505446,
+          362.3839327706981,
+          2.406643982125984
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 13,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 13,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 163,
+          "clipped": 0,
+          "best_coverage": 0.09966186840960024,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 300,
+          "steps_with_contact": 115,
+          "clipped": 0,
+          "best_coverage": 0.9454267236626853,
+          "success": false
+        }
+      },
+      {
+        "seed": 69107,
+        "initial": [
+          413.0,
+          101.0,
+          250.30319999589062,
+          255.37418602963152,
+          -2.737415635567255
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.13224273576191914,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.13224273576191914,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.13224273576191914,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 31,
+          "clipped": 0,
+          "best_coverage": 0.2902741504864697,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 300,
+          "steps_with_contact": 92,
+          "clipped": 0,
+          "best_coverage": 0.7201222134758484,
+          "success": false
+        }
+      },
+      {
+        "seed": 69108,
+        "initial": [
+          329.0,
+          291.0,
+          358.9287265853592,
+          161.88942346272987,
+          0.5606649700064027
+        ],
+        "hold": {
+          "steps": 300,
+          "steps_with_contact": 0,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "native": {
+          "steps": 300,
+          "steps_with_contact": 11,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "converted": {
+          "steps": 300,
+          "steps_with_contact": 11,
+          "clipped": 0,
+          "best_coverage": 0.0,
+          "success": false
+        },
+        "act_pusht": {
+          "steps": 300,
+          "steps_with_contact": 110,
+          "clipped": 0,
+          "best_coverage": 0.32958888652885376,
+          "success": false
+        },
+        "vqbet_pusht": {
+          "steps": 143,
+          "steps_with_contact": 50,
+          "clipped": 0,
+          "best_coverage": 0.9577782584975748,
+          "success": true
+        }
+      }
+    ]
+  },
+  "new_observations": {
+    "collection": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "purpose": "demonstrations",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "pymunk": "6.11.1",
+        "numpy": "2.5.5"
+      },
+      "steps_per_trial": 300,
+      "seeds": [
+        71231,
+        71232,
+        71233,
+        71234,
+        71235,
+        71236,
+        71237,
+        71238
+      ],
+      "successes": {
+        "act_pusht": 0,
+        "diffusion_pusht": 4,
+        "hold": 0,
+        "vqbet_pusht": 4
+      },
+      "by_step_150": {
+        "act_pusht": 0,
+        "diffusion_pusht": 0,
+        "hold": 0,
+        "vqbet_pusht": 1
+      },
+      "successful_seeds": {
+        "act_pusht": [],
+        "diffusion_pusht": [
+          71231,
+          71234,
+          71235,
+          71236
+        ],
+        "hold": [],
+        "vqbet_pusht": [
+          71235,
+          71236,
+          71237,
+          71238
+        ]
+      },
+      "verified_captures": 32,
+      "verified_steps": 8993,
+      "scope": "Replayed recorded actions against every stored state, image and task decision. Repeated hold controls count once per starting seed. Model identity and inference latency are outside this check."
+    },
+    "source_versions": {
+      "act_pusht": {
+        "id": "aadarshram/act_pusht",
+        "revision": "6d403b142934aaef61fc07f5eec1515c4325751f"
+      },
+      "vqbet_pusht": {
+        "id": "lerobot/vqbet_pusht",
+        "revision": "7ce0176df21f24097fec4f1d3ffbb95573eaffc3"
+      },
+      "diffusion_pusht": {
+        "id": "lerobot/diffusion_pusht",
+        "revision": "046fc281b07dcb97b191aaf3d48b457347f3dabe"
+      }
+    },
+    "policy_calls_including_buffered_actions": {
+      "act_pusht": {
+        "calls": 2400,
+        "clipped_actions": 6,
+        "over_100ms": 0,
+        "max_ms": 47.199833
+      },
+      "vqbet_pusht": {
+        "calls": 2042,
+        "clipped_actions": 0,
+        "over_100ms": 0,
+        "max_ms": 63.88625
+      },
+      "diffusion_pusht": {
+        "calls": 2151,
+        "clipped_actions": 0,
+        "over_100ms": 272,
+        "max_ms": 13991.0715
+      }
+    },
+    "purpose": "Fresh observations after the numerical diagnosis. Only successful VQ-BeT demonstrations supplied the replay inputs. No retraining.",
+    "selected_seeds": [
+      71235,
+      71236,
+      71237,
+      71238
+    ],
+    "dataset": {
+      "source_sha256": "f39308ec187b855f26b997c0807ee86e7cb1ac4d40a4590372757e1878dca2b6",
+      "input_files": 5,
+      "grouping": "recorder",
+      "groups": 4,
+      "robot": "PushT · Gymnasium",
+      "frames": 842,
+      "episodes": 4,
+      "ignored_rows": 0,
+      "fps": 10,
+      "state_names": [
+        "x",
+        "y"
+      ],
+      "action_names": [
+        "x",
+        "y"
+      ],
+      "min_next_action_lead_ms": 100.0,
+      "clock_alignment": "simulation_clock",
+      "scope": "State and action vectors only. Session, task, units and environment independence require separate checks.",
+      "media": {
+        "cameras": {
+          "observation.images.overview": {
+            "files": 1,
+            "decoded": 842,
+            "format": "embedded",
+            "width": 96,
+            "height": 96
+          }
+        },
+        "clock_alignment": "unverified",
+        "recording_clock": "simulation_clock",
+        "video_manifest_sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+        "scope": "Image decodability, dimensions and file coverage only. Media time cannot establish camera exposure or the robot clock."
+      }
+    },
+    "replay_on_same_public_act": {
+      "default": {
+        "authority": "none",
+        "hardware": "unverified",
+        "status": "matches_replay",
+        "issues": [],
+        "first_error": null,
+        "worst_error": [
+          0.00091552734375,
+          0.0009765625
+        ],
+        "comparisons": 84200,
+        "reference": {
+          "count": 842,
+          "threads": 2,
+          "optimization": null,
+          "platform": [
+            "Darwin",
+            "arm64"
+          ],
+          "run_id": "14fb503d019b43c48dd96912d5ac6497",
+          "runtime": "LeRobot 0.7.1 PolicyRunner / torch 2.15.0",
+          "device": "cpu",
+          "ms": {
+            "pre": {
+              "p50": 0.0819999841041863,
+              "p95": 0.09966600919142365,
+              "p99": 0.11208403157070279,
+              "max": 0.19387499196454883
+            },
+            "policy": {
+              "p50": 10.90535448747687,
+              "p95": 11.669415980577469,
+              "p99": 12.298875022679567,
+              "max": 77.42791599594057
+            },
+            "post": {
+              "p50": 0.10004150681197643,
+              "p95": 0.12770795729011297,
+              "p99": 0.13745902106165886,
+              "max": 1.5995840076357126
+            },
+            "total": {
+              "p50": 11.103437514975667,
+              "p95": 11.877209006343037,
+              "p99": 12.589208025019616,
+              "max": 77.63929100474343
+            }
+          },
+          "misses": 0
+        },
+        "candidate": {
+          "count": 842,
+          "threads": 2,
+          "optimization": "default",
+          "platform": [
+            "Darwin",
+            "arm64"
+          ],
+          "run_id": "03ef3ca04a6a4240a8c199ac09edda7c",
+          "runtime": "ONNX Runtime 1.32.0 / NumPy 2.5.5",
+          "device": "cpu",
+          "ms": {
+            "pre": {
+              "p50": 0.050666509196162224,
+              "p95": 0.06279203807935119,
+              "p99": 0.07520895451307297,
+              "max": 0.25062495842576027
+            },
+            "policy": {
+              "p50": 12.145521497586742,
+              "p95": 12.628415948711336,
+              "p99": 12.907667027320713,
+              "max": 13.972541957627982
+            },
+            "post": {
+              "p50": 0.03947949153371155,
+              "p95": 0.05591596709564328,
+              "p99": 0.06687501445412636,
+              "max": 0.09916705312207341
+            },
+            "total": {
+              "p50": 12.239499512361363,
+              "p95": 12.732834031339735,
+              "p99": 12.99954199930653,
+              "max": 14.091291988734156
+            }
+          },
+          "misses": 0
+        },
+        "scope": "Recorded inputs and inference only. Excludes sensor transport, controller timing and task success.",
+        "axis_violations": [
+          0,
+          0
+        ],
+        "peak_at": [
+          {
+            "id": "3/57",
+            "step": 59
+          },
+          {
+            "id": "2/176",
+            "step": 13
+          }
+        ],
+        "sha256": {
+          "reference": "0c972092a912c8abc16a48480761118c58fdeac05505aac04477567548336fce",
+          "candidate": "d38135bfa700c9295c5f4de605a43d711e1885c96ee912522100c31bfb39c562",
+          "limits": "8af02a6ac990c5c3b61149df13e043250c4387e22ba436349e069503daca95ea"
+        }
+      },
+      "disabled": {
+        "authority": "none",
+        "hardware": "unverified",
+        "status": "matches_replay",
+        "issues": [],
+        "first_error": null,
+        "worst_error": [
+          0.000823974609375,
+          0.000946044921875
+        ],
+        "comparisons": 84200,
+        "reference": {
+          "count": 842,
+          "threads": 2,
+          "optimization": null,
+          "platform": [
+            "Darwin",
+            "arm64"
+          ],
+          "run_id": "14fb503d019b43c48dd96912d5ac6497",
+          "runtime": "LeRobot 0.7.1 PolicyRunner / torch 2.15.0",
+          "device": "cpu",
+          "ms": {
+            "pre": {
+              "p50": 0.0819999841041863,
+              "p95": 0.09966600919142365,
+              "p99": 0.11208403157070279,
+              "max": 0.19387499196454883
+            },
+            "policy": {
+              "p50": 10.90535448747687,
+              "p95": 11.669415980577469,
+              "p99": 12.298875022679567,
+              "max": 77.42791599594057
+            },
+            "post": {
+              "p50": 0.10004150681197643,
+              "p95": 0.12770795729011297,
+              "p99": 0.13745902106165886,
+              "max": 1.5995840076357126
+            },
+            "total": {
+              "p50": 11.103437514975667,
+              "p95": 11.877209006343037,
+              "p99": 12.589208025019616,
+              "max": 77.63929100474343
+            }
+          },
+          "misses": 0
+        },
+        "candidate": {
+          "count": 842,
+          "threads": 2,
+          "optimization": "disabled",
+          "platform": [
+            "Darwin",
+            "arm64"
+          ],
+          "run_id": "2b49aee11cf04079a7c94a4353b688aa",
+          "runtime": "ONNX Runtime 1.32.0 / NumPy 2.5.5",
+          "device": "cpu",
+          "ms": {
+            "pre": {
+              "p50": 0.049708469305187464,
+              "p95": 0.06145797669887543,
+              "p99": 0.07224996807053685,
+              "max": 0.14012499013915658
+            },
+            "policy": {
+              "p50": 15.158686990616843,
+              "p95": 15.744792006444186,
+              "p99": 16.503000049851835,
+              "max": 34.339083009399474
+            },
+            "post": {
+              "p50": 0.039896025555208325,
+              "p95": 0.057541008573025465,
+              "p99": 0.06799999391660094,
+              "max": 0.1835830044001341
+            },
+            "total": {
+              "p50": 15.24904152029194,
+              "p95": 15.853333985432982,
+              "p99": 16.609499987680465,
+              "max": 34.47983297519386
+            }
+          },
+          "misses": 0
+        },
+        "scope": "Recorded inputs and inference only. Excludes sensor transport, controller timing and task success.",
+        "axis_violations": [
+          0,
+          0
+        ],
+        "peak_at": [
+          {
+            "id": "3/199",
+            "step": 9
+          },
+          {
+            "id": "3/123",
+            "step": 27
+          }
+        ],
+        "sha256": {
+          "reference": "0c972092a912c8abc16a48480761118c58fdeac05505aac04477567548336fce",
+          "candidate": "b0fca61a31f3d8144d1ac0f4134e1013ac7bd515c6c4d425853b85844ddbc0a6",
+          "limits": "8af02a6ac990c5c3b61149df13e043250c4387e22ba436349e069503daca95ea"
+        }
+      }
+    }
+  },
+  "physics_cpu": {
+    "mujoco": {
+      "status": "stepped",
+      "engine": "mujoco",
+      "test": "free_fall",
+      "device": "cpu",
+      "duration_s": 0.1,
+      "steps": [
+        100,
+        200
+      ],
+      "drop_m": [
+        0.04954049999999999,
+        0.049295250000000124
+      ],
+      "analytic_m": 0.04905000000000001,
+      "error_m": [
+        0.0004904999999999771,
+        0.00024525000000011343
+      ],
+      "scope": "Single rigid body without contact. Does not test a robot, GPU or learning framework."
+    },
+    "newton": {
+      "status": "stepped",
+      "engine": "newton",
+      "test": "free_fall",
+      "device": "cpu",
+      "duration_s": 0.1,
+      "steps": [
+        100,
+        200
+      ],
+      "drop_m": [
+        0.04954046010971069,
+        0.049295127391815186
+      ],
+      "analytic_m": 0.04905000000000001,
+      "error_m": [
+        0.0004904601097106831,
+        0.0002451273918151753
+      ],
+      "scope": "Single rigid body without contact. Does not test a robot, GPU or learning framework."
+    }
+  },
+  "physics_versions": {
+    "mujoco": "3.17.0",
+    "newton": "1.9.0",
+    "warp-lang": "1.20.1"
+  }
+}

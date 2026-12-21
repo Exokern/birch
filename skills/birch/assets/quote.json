@@ -1,0 +1,16 @@
+{
+  "provider": "runpod",
+  "gpu": "fictional-test-gpu",
+  "region": "fixture-region",
+  "currency": "USD",
+  "gpu_count": 2,
+  "hourly_per_gpu": "1.25",
+  "host_per_hour": "0.10",
+  "max_minutes": 61,
+  "increment_minutes": 15,
+  "storage_max": "2.03",
+  "transfer_max": "0.30",
+  "other_max": "0.50",
+  "budget": "6.08",
+  "valid_until": "2000-01-01T00:00:00Z"
+}

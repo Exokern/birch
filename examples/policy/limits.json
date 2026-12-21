@@ -1,0 +1,6 @@
+{
+  "min_samples": 20,
+  "max_error": [0.001, 0.001],
+  "deadline_ms": 100,
+  "max_misses": 0
+}

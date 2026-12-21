@@ -41,6 +41,51 @@ Train and holdout membership were identical across the two fitted methods for ea
 
 The visual experiments evaluated 32, 128 and 16 sampled windows respectively, with possible repeated starting indices. Both short PushT training runs failed closed-loop evaluation. The public-data student completed 0/10 trials at seeds 17860–17869. The teaching student completed 0/3 at 71203–71205. A next-step forecast was queued one tick before use. A hold control also scored zero. These local experiments do not establish the limits of an architecture. Repeated use of a holdout makes it development data.
 
+## Training and edge replay
+
+[Reproduce the workflow](edge.md) · [Trial details, limits, digests and timings](evidence/transfer.json) · [Model revisions](../src/exokern_birch/assets/pusht.json)
+
+A native LeRobot 0.7.1 ACT trained for 1,000 optimizer steps on seven of the nine simulated demonstrations. Two original sources were reserved (episodes 4 and 7, zero-based). The resulting partitions contained 1,138 and 473 frames. The adapter compared the state and action rows and verified partition-specific vector statistics. Two local installations with the same seed produced the same source checkpoint digest. After removing exporter debug paths, both produced byte-identical bundle descriptions and ONNX graphs on this machine.
+
+For each recorded observation the reference requested a fresh action chunk. A second CPU environment using NumPy and ONNX Runtime without Torch replayed the saved inputs. The limits were fixed at 0.001 world pixels per coordinate, at least 20 observations and zero measured calls over 100 ms. We checked every predicted step, original and prepared input hashes, names, units, sample order and artifact identity. These limits are specific to this exercise.
+
+| ACT replay | Observations × steps | Worst X / Y error (px) | Candidate p99 / max (ms) | Result |
+| --- | --- | --- | --- | --- |
+| New local ACT on its holdout | 473 × 4 | 0.000214 / 0.000214 | 6.82 / 10.85 | Matched |
+| Public ACT with default runtime optimization | 1,611 × 100 | 0.001297 / 0.000732 | 15.19 / 62.47 | Seven X violations |
+| Same public ACT with graph optimization disabled | 1,611 × 100 | 0.000931 / 0.000580 | 19.08 / 72.52 | Matched on the diagnostic replay |
+
+A first 32-frame check of the [existing ACT](https://huggingface.co/aadarshram/act_pusht/tree/6d403b142934aaef61fc07f5eec1515c4325751f) passed. An independent trial covering all nine episodes found the seven errors at episode 5, frame 53, steps 56 through 62. The largest occurred at step 60. Repeating with the same inputs confirmed this failure. A wrong bundle digest prevented inference and a reversed axis in a counterexample failed comparison. Disabling optimization changed both accuracy and latency. The same observations were used to investigate this setting. Membership in the public policy's training data is unknown. CPU timing excludes sensor transport, file I/O, startup and the controller.
+
+**Closed-loop result.** Each policy consumed its action queue and received observations from its own simulation. The initial poses matched across all methods for seeds 69101 through 69108. Success required peak T-block overlap strictly above 95% within 300 steps.
+
+| Method | Successful starts |
+| --- | --- |
+| Stationary control | 0/8 |
+| New ACT, native and converted | 0/8 each |
+| Existing ACT | 0/8 |
+| Existing VQ-BeT | 4/8 |
+
+We verified the existing candidates and stationary control by replaying 24 captures and 6,590 simulation steps. Keep VQ-BeT as a comparison on this sample. The new model did not earn deployment. Matching a reference model and completing a task are separate requirements. These are small simulated trials, with no evidence for real-world success rates or any particular target computer.
+
+### New observations after the runtime comparison
+
+We then collected eight new simulated starts with ACT, VQ-BeT, Diffusion and a hold control. Stored actions reproduced the outcome on 8,993 steps in 32 recordings. VQ-BeT and Diffusion each solved four starts. Only seeds 71235 and 71236 were shared successes. VQ-BeT missed no 100 ms calls on this machine. Diffusion exceeded that budget on 272 calls, including the cost of generating fresh chunks. The shared CPU load was uncontrolled. Use the exact target for a performance decision.
+
+Without retraining, the same public ACT and the same pinned export were evaluated on the four successful VQ-BeT demonstrations (842 observations). Both optimization settings stayed within the original limits on all 84,200 XY predictions. Peak absolute errors were 0.000977 px with default optimization and 0.000946 px with optimization disabled. These samples cover successful demonstrations only. The earlier seven failures still count.
+
+To reproduce in a clean simulation environment include the `diffusion` extra with the [native environment](edge.md#prepare-one-environment). Use a separate approved copy of the [pinned weights](../src/exokern_birch/assets/pusht.json), including Diffusion, and fresh output paths.
+
+```sh
+birch compare-pusht ../weights ../new-collection --purpose demonstrations --threads 2 \
+  --policies act_pusht vqbet_pusht diffusion_pusht --seeds 71231 71232 71233 71234 71235 71236 71237 71238
+birch verify-pusht ../new-collection
+birch curate-pusht ../new-collection ../new-teaching --policy vqbet_pusht
+birch export ../new-teaching ../new-inputs
+```
+
+Repeat the [public ACT replay](edge.md#record-and-convert) on `../new-inputs` using the original bundle, trusted digest and limits. Compare both runtime settings. Avoid using the new observations for model selection if they are intended for a final test.
+
 ## Matched PushT comparison
 
 Existing checkpoints used their supplied action conventions. Each policy started at the same 30 resets, seeds 27100 through 27129, with a maximum of 300 steps. Success required peak T-block overlap **strictly above 95%**. Peak coverage gives no retention guarantee. Model task scores and latency are separate. A 100 ms threshold is one simulated 10 Hz interval.
@@ -75,6 +120,15 @@ The release check reset the simulation and replayed **150 MCAP captures and 40,7
 A small pre-release blind exercise compared the same underlying model, prompt, tools and inputs with and without the skill. Each run had a six-minute or 14-shell-call ceiling. A separate reviewer scored anonymized answers using a [12-point rubric](../evaluations/rubric.md). Without the skill the result was 11/12 using seven calls. With it the result was 12/12 using ten calls. The difference was explicit recognition that actual gripper feedback was missing. Neither answer specified the action forecast horizon. Subsequent guidance and dataset checks address this. One paired exercise cannot establish average benefit. Use [the fixture generator](../evaluations/prepare.py) and fresh cases for replication.
 
 The [brand swap test](../tests/test_selection.py) covers reuse, a narrow adapter and no passing option. It verifies the deterministic comparison code. Agent behavior under an unbiased supplier search needs separate review.
+
+## Engineering skill checks
+
+- **Selection.** The [setup tests](../tests/test_setup.py) cover no-lab experiments, multiple candidates, requested overrides, saved choices, cloud approval boundaries and Isaac Lab version conflicts. Local probes created a LeRobot observation with a read-only feature array and tested MuJoCo 3.17.0 and [Newton](https://github.com/newton-physics/newton) 1.9.0 with Warp 1.20.1. The free-fall test measured a drop after 100 ms under 9.81 m/s². Both engines gave about 49.540 mm at 1 ms per step and 49.295 mm at 0.5 ms. The analytical value was 49.050 mm. See [the CPU checks](evidence/transfer.json). Isaac Sim, Isaac Lab, GPU physics and physical integration remain untested.
+- **Natural language.** A recipient of the German request identified two possible objects in the same source, asked for clarification and did not invent a destination. The scripted checker takes structured roles from the agent. In a separate fixed [pick fixture](../skills/birch/references/requests.md), MuJoCo measured a 145.6 mm lift and 0.25 s hold. Leaving the jaws open failed. The episode stopped at the lift. Spoken input, live perception and physical execution were outside this test.
+- **Camera replacement.** [Required slots](../skills/robot-check/assets/requirements.json), matching and shifted captures and [counterexamples](../tests/test_robot_check.py) distinguish a working remap, loss of one input and a camera in the wrong slot. A per-episode audit in `birch infer` checks receipt at the software boundary. It cannot validate sensor calibration.
+- **Task outcomes.** The [dock and placement fixtures](../skills/robot-task-verification/assets) each have two confirmed passes, one failure, two unknowns and a conflict. One false positive and one false negative per fixture. In the docking failure both meters fall to 0 W inside a required 7.5 W interval. [Tests](../tests/test_verify_task.py) cover missing evidence and shared sources.
+- **Hub and compute.** Public model and dataset metadata and a six-file download preview were inspected with Hugging Face CLI. A dry run of HF Jobs parsed a five-minute configuration with no submission. In the isolated access check RunPod and HF needed credentials. The Brev CLI was missing. This says nothing about an account elsewhere, GPU availability, quotas or prices. No hosted computation, uploads or billing.
+- **Distribution.** GitHub CLI 2.92.0 selected the project locations for Codex, Claude Code, Antigravity and GitHub Copilot in temporary repositories. The setup script ran in each. This verifies installation layout, leaving the behavior of the individual chat hosts open. The catalog's 31 external entry files were fetched at the pinned revisions and their Git blob IDs matched. Staging selected Google DeepMind, Hugging Face, Robium and NVIDIA skills produced review folders. No third-party skill was activated in a personal agent.
 
 ## Installation and environments
 

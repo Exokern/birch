@@ -1,0 +1,103 @@
+{
+  "schema": "birch.replay/1",
+  "run_id": "altered",
+  "source_sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+  "artifact_sha256": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+  "device": "cpu",
+  "runtime": "synthetic fixture",
+  "contract": {
+    "robot": "dual axis fixture",
+    "state": {
+      "names": [
+        "x",
+        "y"
+      ],
+      "units": [
+        "mm",
+        "mm"
+      ],
+      "semantics": "table coordinates"
+    },
+    "action": {
+      "names": [
+        "x",
+        "y"
+      ],
+      "units": [
+        "mm",
+        "mm"
+      ],
+      "semantics": "absolute target in the table frame"
+    },
+    "images": {
+      "observation.image": "top"
+    },
+    "fps": 10,
+    "steps": 2
+  },
+  "samples": [
+    {
+      "id": "trial-0",
+      "input_sha256": "87a8321cc6c7dce3633660a699c37aafb410c4d49336b046802dd934cf8ab782",
+      "prepared_sha256": "cc5607a53abf04936da9a1d0c5a1607dffe0154480052e36bf9f7b376def892d",
+      "actions": [
+        [
+          2,
+          5
+        ],
+        [
+          3,
+          4
+        ]
+      ],
+      "ms": {
+        "pre": 1,
+        "policy": 6,
+        "post": 2,
+        "total": 9
+      }
+    },
+    {
+      "id": "trial-1",
+      "input_sha256": "e12a7d772d3f2bf92b7e959c88ad0467535d7d5a3a28ff0465b511fd8e4de6a4",
+      "prepared_sha256": "305c2cdae22165deb7456123d6134855e9549fe187709e5bf42206619705918a",
+      "actions": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          5
+        ]
+      ],
+      "ms": {
+        "pre": 1,
+        "policy": 6,
+        "post": 2,
+        "total": 9
+      }
+    },
+    {
+      "id": "trial-2",
+      "input_sha256": "3bd9ca2d02b2b3eb8f609f101da9164500720d3dcb29bbdd87bbfccdad59f50a",
+      "prepared_sha256": "b751eaa93fb50d5192896419212b8d220fa28a5a33344b1f56866da28fedf401",
+      "actions": [
+        [
+          2,
+          3
+        ],
+        [
+          6,
+          3
+        ]
+      ],
+      "ms": {
+        "pre": 1,
+        "policy": 6,
+        "post": 2,
+        "total": 20
+      }
+    }
+  ]
+}

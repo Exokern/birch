@@ -48,3 +48,26 @@ class Simulation(unittest.TestCase):
                 self.assertTrue(trial["stable_on_fixture"], trial)
                 poses.add(tuple(trial["initial_xy_yaw"]))
         self.assertEqual(len(poses), 6)
+
+    def test_renderer_failure_cannot_leave_a_partial_recording(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from exokern_birch import scara
+
+        with TemporaryDirectory() as d:
+            recording = Path(d) / "take.mcap"
+            with (
+                patch.object(
+                    scara.mujoco, "Renderer", side_effect=RuntimeError("no graphic context")
+                ),
+                self.assertRaisesRegex(RuntimeError, "no graphic context"),
+            ):
+                scara.render(recording)
+            self.assertFalse(recording.exists())
+            self.assertFalse(list(Path(d).iterdir()))
+            recording.write_bytes(b"earlier")
+            with self.assertRaises(FileExistsError):
+                scara.render(recording)
+            self.assertEqual(recording.read_bytes(), b"earlier")

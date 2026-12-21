@@ -30,3 +30,11 @@ Use the actual checkpoint path. Keep the same data, group map, seed, shapes, bat
 Before any submission, record provider, geographic and data constraints, estimated preparation and training time, instance type, quotas, storage, transfer costs, currency, maximum total spend and the person authorizing it. Configure a provider-side deadline and shutdown including attached storage, checkpoint cadence and a tested retrieval procedure. Verify cancellation and artifact persistence before scaling. Log the run ID locally without credentials. If the capability or authorization is missing, produce a local feasibility check and leave the remote run unstarted.
 
 Keep validation separate from final assessment. Repeated tuning on a holdout converts it into development data. Report the previous run and the reason for changing model, input or budget. Continue to [evaluation](evaluation.md).
+
+## Decide which artifact to start with
+
+If a trained checkpoint exists, start with [deployment checks](deployment.md) before spending on retraining. If there is only a planned task, define an independent outcome and establish the minimum observation and action signals before gathering data. Use [compute checks](compute.md) if local trials establish a shortfall. For a standard deployable LeRobot policy prefer the maintained native trainer with a reviewed data split. Preserve the original training configuration, all processors, a transferable inference checkpoint and a separate recovery checkpoint. Compare a provider-supported baseline with the simplest suitable classical solution.
+
+## Preserve compatibility with a standard checkpoint
+
+If the user needs an ordinary LeRobot checkpoint for transfer, prefer the upstream trainer and processors. Follow the [native ACT experiment](https://github.com/Exokern/birch/blob/v1.1.0/docs/edge.md) with the learning and native extras and approved local data. Materialize a group split and pass only its train directory to `lerobot-train`. Disable remote tracking, publishing and weight downloads unless approved. Confirm the saved weights, processor assets and independent trial outcome after training. Compare against a competent existing model and a simple control before requesting more compute.

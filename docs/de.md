@@ -4,17 +4,17 @@
 
 Dein KI-Ingenieur, der Roboter einrichtet, Software entwickelt, Episoden aufzeichnet und Probleme löst.
 
-[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
+[English](../README.md) · [22 Sekunden im Recorder](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-recorder.mp4) · [Tests und Grenzen](validation.md)
 
 ## Den Skill aus GitHub installieren
 
 Öffne einen Projektordner. Mit der [GitHub CLI](https://cli.github.com/manual/gh_skill_install) kannst du BIRCH für einen Agenten installieren, der Agent Skills unterstützt.
 
 ```sh
-gh skill install Exokern/birch birch@v1.0.1 --agent github-copilot --scope project
+gh skill install Exokern/birch birch@v1.1.0 --agent github-copilot --scope project
 ```
 
-Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.0.1/birch-skill-1.0.1.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die beiden Skripte im Skill laufen mit Python ab 3.11.
+Wähle mit `--agent` den gewünschten Host. Du kannst auch das [Skill-Paket](https://github.com/Exokern/birch/releases/download/v1.1.0/birch-skill-1.1.0.zip) laden und den Ordner `birch` in das Skill-Verzeichnis deines Agenten entpacken. Prüfe die Dateien und starte den Agenten bei Bedarf neu. Er stellt das Sprachmodell und die freigegebenen Zugänge bereit. Die mitgelieferten Skripte laufen mit Python ab 3.11. Für Claude Code, Codex oder Antigravity wähle im selben Befehl `--agent claude-code`, `--agent codex` oder `--agent antigravity`. Für Aufnahme, Simulation und Inferenz gibt es ein separates lokales Programm.
 
 ## Einfach anfangen
 
@@ -28,12 +28,41 @@ BIRCH prüft den Zeitbezug vor der Serie. Es kann auch verschiedene Uhren mit na
 
 Auch die Gegenrichtung ist wichtig. Ein alter Test belegt die aktuelle Sitzung nicht. BIRCH prüft, ob der Zeitnachweis für die geplante Serie reicht und wie stark die Uhren bis dahin auseinanderlaufen könnten. Für einen Praxistest ohne Hardware gibt es ein [Beispiel mit drei Referenzimpulsen](recording.md#check-the-timestamps).
 
+## Wer wählt MuJoCo, Isaac oder LeRobot aus?
+
+Du kannst mit deiner Aufgabe anfangen. BIRCH prüft das bestehende Projekt und empfiehlt eine Kombination. Du kannst jede Auswahl ändern, bei deiner jetzigen Lösung bleiben oder auf Simulation verzichten. Die Entscheidung über den Rechner bleibt getrennt. Bei einer konkreten Störung beginnt BIRCH direkt mit der Diagnose.
+
+- **Für einen ersten Versuch ohne Labor** kann BIRCH ein kleines MuJoCo-Beispiel lokal ausführen. Für ein mobiles ROS-Projekt kommt auch Gazebo infrage.
+- **Für synthetische Kamerabilder** prüft BIRCH die Anforderungen von Isaac Sim. Für viele parallele Lernumgebungen prüft es Isaac Lab, Version und Physik-Backend.
+- **Für vorhandene Demonstrationen** kann BIRCH LeRobot einsetzen und ohne Simulation trainieren. Für eine Kombination mit einem Simulator prüft es die Übergabe von Beobachtungen und Aktionen.
+
+Im Chat reicht die Aufgabenbeschreibung. Wer ein Terminal bevorzugt, kann nach der Installation des lokalen Programms `birch setup --guided --lang de` verwenden. Mit `--probe` prüft das Programm bei installiertem MuJoCo oder Newton einen freien Fall und bei LeRobot die Verarbeitung einer Testbeobachtung. Mit `--project PROJEKTORDNER --save` speicherst du die Auswahl in einer vorhandenen BIRCH-Projektakte. Diese Auswahl erteilt keine Betriebs- oder Kostenfreigabe. [Entscheidungsgrundlagen](decisions.md)
+
+## Vier typische Aufträge
+
+| Deine Anfrage | Was BIRCH konkret prüft |
+| --- | --- |
+| „Greife Teil X von Y.“ | Der Agent liest den Auftrag als Text oder Diktat des jeweiligen Hosts. Er prüft Objekt, Quelle und Aktualität der Szene. Gibt es zwei passende Teile, fragt er nach. [Übung in MuJoCo](../skills/birch/references/requests.md) |
+| „Lerne die Aufgabe und prüfe die Policy auf meinem Edge-PC.“ | Originalaufnahmen gruppieren, lokal trainieren, ein geeignetes ACT-Modell exportieren und die Ausgaben auf denselben Eingaben vergleichen. Den Aufgabenerfolg separat testen. [Ablauf mit LeRobot und ONNX](edge.md) |
+| „Ich habe bereits bei Hugging Face trainiert.“ | Modell, Version, Prozessoren und Rechte prüfen. Bei einem geeigneten lokalen ACT-Checkpoint kann BIRCH direkt mit der Inferenz beginnen. Bei einem Datensatz beginnt es mit der Datenprüfung |
+| „Mein Rechner ist zu schwach.“ | Lokale Möglichkeiten und bei Freigabe den Zugang zu RunPod, NVIDIA Brev oder Hugging Face Jobs prüfen. Anmeldung erfolgt beim Anbieter. BIRCH prüft Kostenannahmen und Abschaltung. Die mitgelieferten Prüfwerkzeuge starten keinen kostenpflichtigen Auftrag. [Details](../skills/birch/references/compute.md) |
+
+### Drei einzeln installierbare Spezialisten
+
+Ersetze im Installationsbefehl `birch@v1.1.0` durch `robot-check@v1.1.0`, `robot-task-verification@v1.1.0` oder `robot-policy-deployment@v1.1.0`. Du kannst dieselben Prüfungen über BIRCH mit lokalem Programm verwenden.
+
+- [Robot Check](../skills/robot-check) prüft, welche Funktion nach einem Umbau ihre Eingaben noch erhält.
+- [Robot Task Verification](../skills/robot-task-verification) vergleicht Erfolgsmeldungen mit unabhängigen Messungen.
+- [Robot Policy Deployment](../skills/robot-policy-deployment) prüft Modellausgaben und Laufzeiten beim Rechnerwechsel.
+
+Das [Aufgabenverzeichnis](../store/) enthält konkrete Beispiele wie Einstecken, Andocken und Umsetzen. Weitere Werkzeuge lassen sich über den [Skill-Katalog](../skills/birch/references/skills.md) suchen.
+
 ## Den Recorder ohne Labor ausprobieren
 
 Mit Git und [uv](https://docs.astral.sh/uv/) startet dieser Befehl die lokale Anwendung auf Deutsch. Beim ersten Start lädt uv das Paket und seine Abhängigkeiten.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.0.1 birch demo --lang de
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.1.0 birch demo --lang de
 ```
 
 1. Wähle **Aufnahme starten**. Nach 9,5 Sekunden endet der simulierte Transfer.
@@ -48,7 +77,7 @@ Oben links kannst du deinen Projektnamen und dein Logo setzen. Die Daten der Dem
 Unter macOS oder Linux in einem frischen Arbeitsordner ausführen. Die Simulation läuft lokal auf der CPU.
 
 ```sh
-git clone --branch v1.0.1 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.1.0 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"

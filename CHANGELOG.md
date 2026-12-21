@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Choose simulation, learning and compute independently, inspect existing projects and keep preferences scoped to one project. Try `birch setup --guided` or work directly in chat. Test MuJoCo or Newton against an analytic free-fall reference.
+- Look up engineering skills and specific robot tasks separately. Inspect pinned GitHub sources in a private review directory before installation. See the [task store](store/).
+- Resolve a chat or dictated request against an observed scene. Try a simulated pick with an open-jaw countercheck. Check selected cloud clients and a bounded cost estimate without submitting jobs.
+- Install [Robot Check](skills/robot-check), [Robot Task Verification](skills/robot-task-verification) and [Robot Policy Deployment](skills/robot-policy-deployment) independently or run them through the companion. Use strict exit codes when a failed check must stop an experiment.
+- Split LeRobot datasets by original recording, work with standard local ACT checkpoints and compare native inference with a fixed-shape ONNX export. The [reference experiment](docs/edge.md) includes an independent closed-loop check.
+- Strip exporter stack traces carrying local paths and keep interrupted camera renders out of final MCAP files. Document [supplier decisions](docs/decisions.md), unresolved access and [observed failures](docs/validation.md).
+
 ## 1.0.1
 
 - Separate the timing evidence for a new series from a past pilot. An unmeasured sample skew now appears as unknown. Measured zero stays zero.

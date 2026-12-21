@@ -1,0 +1,47 @@
+{
+  "inputs": {
+    "wrist": {
+      "consumer": "policy",
+      "slot": 0,
+      "topic": "/wrist",
+      "match": {
+        "frame": "wrist_optical",
+        "shape": [
+          480,
+          640,
+          3
+        ],
+        "calibration": "wrist-rev-a",
+        "encoding": "rgb8"
+      },
+      "max_gap_ms": 45,
+      "max_age_ms": 6
+    },
+    "overhead": {
+      "consumer": "policy",
+      "slot": 1,
+      "topic": "/overhead",
+      "match": {
+        "frame": "overhead_optical",
+        "shape": [
+          480,
+          640,
+          3
+        ],
+        "calibration": "overhead-rev-a",
+        "encoding": "rgb8"
+      },
+      "max_gap_ms": 45,
+      "max_age_ms": 6
+    }
+  },
+  "capabilities": {
+    "align": [
+      "wrist",
+      "overhead"
+    ],
+    "locate": [
+      "overhead"
+    ]
+  }
+}

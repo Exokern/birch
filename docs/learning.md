@@ -108,6 +108,8 @@ birch evaluate-act ../samples/lerobot ../push-visual
 
 The decoder checked 84,695 frames per SO-101 camera, two streams, and 25,650 embedded PushT images. Decoded frames and correct presentation times cannot verify the camera and robot clocks used at acquisition. The historical experiments are exploratory. See [the measured errors and limitations](validation.md#offline-learning).
 
+For standard LeRobot checkpoints, see [native training, conversion and independent replay](edge.md). The compact experiment above and the native trainer have separate checkpoint and action conventions.
+
 ## Collect, teach and test in PushT
 
 Use a **separate** simulation environment from a source checkout. See [environment notes](validation.md#installation-and-environments) before adding these dependencies. Start in a fresh shell with Git and uv. The following commands use the project's lock file and leave the capture environment alone. Use a new `.venv-pusht` directory. A sync can remove unrelated packages from its target.

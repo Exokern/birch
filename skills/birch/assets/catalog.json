@@ -1,0 +1,327 @@
+[
+  {
+    "id": "brevdev/brev-cli",
+    "kind": "engineering",
+    "summary": "Explore NVIDIA Brev GPU hosts for cloud training. Check user access, availability and shutdown.",
+    "repo": "brevdev/brev-cli",
+    "ref": "e90c3c6662870c9b48978fe03a01724e54e76078",
+    "path": ".agents/skills/brev-cli/SKILL.md",
+    "git_blob": "e8466f285748437a8934b57261b986132014fe85",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "Exokern/birch",
+    "kind": "engineering",
+    "summary": "Choose tools and guide a robotics project from setup to evaluation.",
+    "repo": "Exokern/birch",
+    "ref": "v1.1.0",
+    "path": "skills/birch/SKILL.md",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "Exokern/robot-check",
+    "kind": "engineering",
+    "summary": "Check recorded input delivery and identify affected capabilities.",
+    "repo": "Exokern/birch",
+    "ref": "v1.1.0",
+    "path": "skills/robot-check/SKILL.md",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "Exokern/robot-policy-deployment",
+    "kind": "engineering",
+    "summary": "Compare policy replays for deployment and offline edge inference.",
+    "repo": "Exokern/birch",
+    "ref": "v1.1.0",
+    "path": "skills/robot-policy-deployment/SKILL.md",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "Exokern/robot-task-verification",
+    "kind": "engineering",
+    "summary": "Test task outcomes independently of control software.",
+    "repo": "Exokern/birch",
+    "ref": "v1.1.0",
+    "path": "skills/robot-task-verification/SKILL.md",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "google-deepmind/charuco-calibration",
+    "kind": "engineering",
+    "summary": "Review camera, workspace and timing calibration with a ChArUco board.",
+    "repo": "google-deepmind/robotics-antigravity-plugin",
+    "ref": "d4a1de712f7be21e3838fe1a67ae9b92c97361bb",
+    "path": "plugins/robotics_planning_and_control/skills/charuco-calibration/SKILL.md",
+    "git_blob": "b36ec7cd55fc0e0b7670bd32ffd9b22990dce4e9",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "google-deepmind/rgb-object-localization",
+    "kind": "engineering",
+    "summary": "Locate objects with a calibrated RGB camera.",
+    "repo": "google-deepmind/robotics-antigravity-plugin",
+    "ref": "d4a1de712f7be21e3838fe1a67ae9b92c97361bb",
+    "path": "plugins/robotics_planning_and_control/skills/rgb-object-localization/SKILL.md",
+    "git_blob": "b3b540c4f76d05850dda6db269e7bf687d61ad1d",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "google-deepmind/robotics-overview",
+    "kind": "engineering",
+    "summary": "Select Google Antigravity robotics plugins and their dependencies.",
+    "repo": "google-deepmind/robotics-antigravity-plugin",
+    "ref": "d4a1de712f7be21e3838fe1a67ae9b92c97361bb",
+    "path": "plugins/robotics_overview/skills/robotics-overview/SKILL.md",
+    "git_blob": "9117fddf0d210027fed30c2af4e83cff95ce3342",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "google-deepmind/sim2real-gauntlet",
+    "kind": "engineering",
+    "summary": "Study robustness under simulation perturbations before transfer.",
+    "repo": "google-deepmind/robotics-antigravity-plugin",
+    "ref": "d4a1de712f7be21e3838fe1a67ae9b92c97361bb",
+    "path": "plugins/robotics_simulation/skills/sim2real-gauntlet/SKILL.md",
+    "git_blob": "a387c7068ea5b7daea76469b7b832af2bc3f54ca",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "huggingface/hf-cli",
+    "kind": "engineering",
+    "summary": "Inspect Hugging Face Hub revisions, datasets, checkpoints and Jobs CLI.",
+    "repo": "huggingface/skills",
+    "ref": "a36995947892afcd42e27f168c9d9962f54ff273",
+    "path": "skills/hf-cli/SKILL.md",
+    "git_blob": "7082a7dff3cc389078970bb8df77a8e91799b9d0",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "NVIDIA/jetson-diagnostic",
+    "kind": "engineering",
+    "summary": "Diagnose an NVIDIA Jetson edge computer.",
+    "repo": "NVIDIA/skills",
+    "ref": "9ff0dca919ab638204b82ecafdfb011d075d10e5",
+    "path": "skills/jetson-diagnostic/SKILL.md",
+    "git_blob": "ce92297c5386328aeae7c4b407664f5d0ecd4dee",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "NVIDIA/jetson-inference-mem-tune",
+    "kind": "engineering",
+    "summary": "Investigate memory limits on a Jetson edge target.",
+    "repo": "NVIDIA/skills",
+    "ref": "9ff0dca919ab638204b82ecafdfb011d075d10e5",
+    "path": "skills/jetson-inference-mem-tune/SKILL.md",
+    "git_blob": "dae77e0214ef8f546a438882dc6c3edc6d029a12",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "robium-ai/architect",
+    "kind": "engineering",
+    "summary": "Look up an existing reference application before planning a new project.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/architect/SKILL.md",
+    "git_blob": "3129d617c342c243bc57d18fb5e29df230d903c2",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/environments",
+    "kind": "engineering",
+    "summary": "Review setup, packages and GPU environment isolation.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/environments/SKILL.md",
+    "git_blob": "a2816eadc0cff6d8f3aba5b74b7adcc9167b5ff7",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/gazebo",
+    "kind": "engineering",
+    "summary": "Prepare a ROS 2 and Gazebo simulation including bridge checks.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/gazebo/SKILL.md",
+    "git_blob": "856640e7f38f30bf928101eaffb539a6d7b2b49c",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/isaac-lab",
+    "kind": "engineering",
+    "summary": "Review parallel policy training with Isaac Lab. Check installed backend and major version.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/isaac-lab/SKILL.md",
+    "git_blob": "4384b0c9e08679bd22d6f5b7dd2e15f2f20e67e0",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/isaac-sim",
+    "kind": "engineering",
+    "summary": "Study synthetic images and sensor simulation with Isaac Sim.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/isaac-sim/SKILL.md",
+    "git_blob": "b80fa0a2ca5bf07300844be60b9c787bd9da1e4f",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/learning-loop",
+    "kind": "engineering",
+    "summary": "Preserve project history and reproducible engineering lessons.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/learning-loop/SKILL.md",
+    "git_blob": "eaef31099830276c84e6e90993d5dc0d39d78350",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/lerobot",
+    "kind": "engineering",
+    "summary": "Plan LeRobot demonstrations, imitation learning and policy evaluation.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/lerobot/SKILL.md",
+    "git_blob": "6acdf9ca0cc2eec92e1e1eb8becf4ffe7c439538",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/mujoco",
+    "kind": "engineering",
+    "summary": "Prepare and diagnose a local MuJoCo simulation.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/mujoco/SKILL.md",
+    "git_blob": "e4ed45317041a62a74915b1b8539f8fb9734f43e",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/navigation",
+    "kind": "engineering",
+    "summary": "Investigate mobile robot navigation with ROS 2 Nav2.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/navigation/SKILL.md",
+    "git_blob": "3e251623f4c0fe4c913535980074c6537dcbc83e",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/ros2",
+    "kind": "engineering",
+    "summary": "Investigate ROS 2 nodes, topics, TF and QoS for integration and diagnosis.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/ros2/SKILL.md",
+    "git_blob": "ad36702500cabb04c29ccfded1951fe219b285ca",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/runpod",
+    "kind": "engineering",
+    "summary": "Review a robotics training workflow on RunPod cloud compute.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/runpod/SKILL.md",
+    "git_blob": "f2354608a3905c99a9d6841ad0ad4b28076f54ba",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/simulation",
+    "kind": "engineering",
+    "summary": "Compare MuJoCo, Gazebo and Isaac Sim for the required evidence.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/simulation/SKILL.md",
+    "git_blob": "48f8a239ba500896c89ba0fb72517e159a59371b",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "robium-ai/testing",
+    "kind": "engineering",
+    "summary": "Design regression and simulation tests with a defined outcome.",
+    "repo": "robium-ai/robium",
+    "ref": "ce944953d11ccdbd32613c4746389bc78a24e8c5",
+    "path": "skills/testing/SKILL.md",
+    "git_blob": "b6259ca23689d86ebd6a115cb3b0c9ae3f3d0d9d",
+    "license_hint": "MIT"
+  },
+  {
+    "id": "runpod/runpod",
+    "kind": "engineering",
+    "summary": "Navigate the provider's own RunPod cloud tools.",
+    "repo": "runpod/runpod-plugins-official",
+    "ref": "c3ea6d4613cdf776c6caaac5d63abaea01747bd0",
+    "path": "plugins/runpod/skills/runpod/SKILL.md",
+    "git_blob": "a51a428e6d329951d86ddd4840ebfbfdf37ac3a1",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "runpod/runpod-cost-audit",
+    "kind": "engineering",
+    "summary": "Review RunPod cloud expenses and continuing charges.",
+    "repo": "runpod/runpod-plugins-official",
+    "ref": "c3ea6d4613cdf776c6caaac5d63abaea01747bd0",
+    "path": "plugins/runpod/skills/runpod-cost-audit/SKILL.md",
+    "git_blob": "de092bf63a514492ed62bbbe424de74666243e2f",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "runpod/runpod-discovery",
+    "kind": "engineering",
+    "summary": "Find RunPod GPU cloud compute options and availability.",
+    "repo": "runpod/runpod-plugins-official",
+    "ref": "c3ea6d4613cdf776c6caaac5d63abaea01747bd0",
+    "path": "plugins/runpod/skills/runpod-discovery/SKILL.md",
+    "git_blob": "c759492e0a9b0a4746b8d9e28e09954cb9b10acb",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "runpod/runpod-pod-doctor",
+    "kind": "engineering",
+    "summary": "Troubleshoot RunPod instances, GPU visibility and storage.",
+    "repo": "runpod/runpod-plugins-official",
+    "ref": "c3ea6d4613cdf776c6caaac5d63abaea01747bd0",
+    "path": "plugins/runpod/skills/runpod-pod-doctor/SKILL.md",
+    "git_blob": "6473fbe637fc3006cda85fae1145fc0db23ab051",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "runpod/runpodctl",
+    "kind": "engineering",
+    "summary": "Check RunPod CLI context and cloud operations.",
+    "repo": "runpod/runpod-plugins-official",
+    "ref": "c3ea6d4613cdf776c6caaac5d63abaea01747bd0",
+    "path": "plugins/runpod/skills/runpodctl/SKILL.md",
+    "git_blob": "e322abeb47b84118eb23bb3958e37a6cb9c08a7a",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Check parent plugin, tools and sibling dependencies before standalone use."
+  },
+  {
+    "id": "XPolicyLab/xpolicylab-adapter-check",
+    "kind": "engineering",
+    "summary": "Check an XPolicyLab adapter before evaluation.",
+    "repo": "XPolicyLab/XPolicyLab",
+    "ref": "4973a1a674081d36e87e2840e10fa335c0a0fe4c",
+    "path": ".agents/skills/xpolicylab-adapter-check/SKILL.md",
+    "git_blob": "3542948c57b24b8d931e96bcf4f4cceb3bfb442e",
+    "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "XPolicyLab/xpolicylab-model-integration",
+    "kind": "engineering",
+    "summary": "Integrate an external policy into an XPolicyLab evaluation.",
+    "repo": "XPolicyLab/XPolicyLab",
+    "ref": "4973a1a674081d36e87e2840e10fa335c0a0fe4c",
+    "path": ".agents/skills/xpolicylab-model-integration/SKILL.md",
+    "git_blob": "c5f2c48cf23493bea861d091821f604f5a09c7e4",
+    "license_hint": "Apache-2.0"
+  }
+]
