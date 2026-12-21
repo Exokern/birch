@@ -164,7 +164,8 @@ def compact_tokens(program):
     return changes
 
 
-def convert(checkpoint, mapping, output, *, standalone=False):
+def convert(checkpoint, mapping, output, *, standalone=False, optimization="default"):
+    require(optimization in ("default", "disabled"), "invalid runtime optimization")
     report = edge.inspect(checkpoint)
     require(report["status"] == "layout_present", "check the ACT folder first")
     c = edge.read(mapping)
@@ -259,6 +260,8 @@ def convert(checkpoint, mapping, output, *, standalone=False):
             edge.inspect(checkpoint)["source_sha256"] == report["source_sha256"],
             "checkpoint changed",
         )
+        if optimization != "default":
+            doc["runtime_optimization"] = optimization
         append(stage / "bundle.json", doc)
         digest = edge.digest(stage / "bundle.json")
         entry = {"deploy_sha256": write_cpu_entry(stage)} if standalone else {}

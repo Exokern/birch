@@ -29,7 +29,7 @@ Use the same source checkpoint identity. For a conversion, pin the reviewed expo
 
 ## Run a local ACT comparison
 
-With the [BIRCH companion and example](https://github.com/Exokern/birch/blob/v1.2.0/docs/edge.md) use `birch infer` on reviewed local LeRobot data. Only request `--save-inputs` with permission to retain the private frames. For a suitable fixed-shape ACT model, `birch export-onnx --standalone` includes `deploy.py` with a `predict(state, images)` interface. Check `deploy_sha256` from the trusted export report before import. Treat export as unverified until replay. Check the artifact against the separately retained digest and obtain permission before transferring inputs or weights.
+With the [BIRCH companion and example](https://github.com/Exokern/birch/blob/v1.2.0/docs/edge.md) use `birch infer` on reviewed local LeRobot data. Only request `--save-inputs` with permission to retain the private frames. For a suitable fixed-shape ACT model, `birch export-onnx --standalone` includes `deploy.py` with a `predict(state, images)` interface. Check `deploy_sha256` from the trusted export report before import. Treat export as unverified until replay. Distinguish sampled inputs from all frames. If supported, use `--verify-all` to check the full recording and retain the tested ONNX Runtime settings. Check the artifact against the separately retained digest and obtain permission before transferring inputs or weights.
 
 A separate CPU target can replay **a trusted local export** with Python 3.11+, NumPy and ONNX Runtime. Review all bundle contents. A file digest alone does not establish trust.
 

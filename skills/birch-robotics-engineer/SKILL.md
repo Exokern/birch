@@ -19,7 +19,7 @@ Use the user's language. Ask only consequential questions.
 
 **Simulation and learning.** Use isolated, headless tools and caches. Before recording, check actual joints against model limits, units, frames and clocks. Keep invalid starts as separate controls. Fit only on valid starts. Separate already-solved starts. Record observations before actions, then outcomes. Split by original episode. Compare a simple baseline. Run the exported policy in the task without training packages.
 
-**Checkpoints.** Use the native runner first. For local LeRobot ACT, `birch export-onnx MODEL MAP.json OUT --verify-on DATA --runtime-python PYTHON --max-error LIMIT ...` checks `deploy.predict(state, images)` with NumPy and ONNX Runtime. Map robot, fps, ordered axes, units and camera keys. Set per-axis tolerances. Preserve missing and duplicate camera rejection. Check task behavior separately. See [deployment](references/deployment.md).
+**Checkpoints.** Match the native runner. For LeRobot ACT, `birch export-onnx MODEL MAP.json OUT --verify-on DATA --runtime-python PYTHON --max-error LIMIT ...` checks `deploy.predict(state, images)`. Map robot, fps, ordered axes, units and camera keys. Inspect `--help`. A sample cannot certify every frame. Use `--verify-all` for full replay. For numerical drift test runtime optimization at unchanged per-axis limits. Keep missing and duplicate camera rejection. Check task behavior separately. See [deployment](references/deployment.md).
 
 **Mixed workspace.** `python -I scripts/choose.py --goal diagnose --workspace PROJECT` finds files without execution. See [setup](references/setup.md).
 

@@ -243,7 +243,17 @@ def parser():
         "--verify-on",
         type=Path,
         metavar="DATASET",
-        help="test standalone predict against native LeRobot on up to 16 spread-out frames",
+        help="check standalone predictions against LeRobot on 16 spread-out frames or fewer",
+    )
+    export_onnx.add_argument(
+        "--verify-all",
+        action="store_true",
+        help="with --verify-on, check every recorded frame in batches, including all action steps",
+    )
+    export_onnx.add_argument(
+        "--optimization",
+        choices=["default", "disabled"],
+        help="with --verify-on, pin ONNX Runtime graph optimization for both replay and deploy.py",
     )
     export_onnx.add_argument(
         "--runtime-python",
@@ -619,7 +629,12 @@ def main():
             from .onnx_export import convert
 
             check = (args.verify_on, args.runtime_python, args.max_error)
-            if args.also_verify or any(v is not None for v in check):
+            if (
+                args.also_verify
+                or args.verify_all
+                or args.optimization
+                or any(v is not None for v in check)
+            ):
                 if None in check:
                     cli.error("verification requires --verify-on, --runtime-python and --max-error")
                 from .verify_export import verified
@@ -631,6 +646,8 @@ def main():
                         args.output,
                         *check,
                         also_verify=args.also_verify,
+                        verify_all=args.verify_all,
+                        optimization=args.optimization or "default",
                     )
                 )
 

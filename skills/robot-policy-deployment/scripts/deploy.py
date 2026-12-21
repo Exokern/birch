@@ -56,12 +56,19 @@ def _load(provider):
                 raise ValueError(f"{name} changed after export")
     api = runpy.run_path(str(root / "edge_runtime.py"))
     doc = api["verify"](root, APPROVED["bundle.json"])
-    session, _ = api["cpu_session"](root, doc, 2, "default", provider)
+    session, _ = api["cpu_session"](root, doc, 2, api["optimization_mode"](doc), provider)
     return api, session, doc
 
 
-def predict(state, images, *, provider="cpu"):
-    """Return all action steps in the declared units. Pass one HWC image or source-keyed views."""
+def predict(state, images=None, *, rgb=None, provider="cpu"):
+    """Return all action steps. Use rgb for one HWC image or images for source-keyed views."""
+    if images is not None and rgb is not None:
+        raise ValueError("provide each camera only once")
     api, session, doc = _load(provider)
-    values = observations(state, images, set(doc["contract"]["images"].values()))
+    cameras = set(doc["contract"]["images"].values())
+    if rgb is not None:
+        if len(cameras) != 1 or isinstance(rgb, dict):
+            raise ValueError("rgb requires a single camera array, use images for named views")
+        images = rgb
+    values = observations(state, images, cameras)
     return api["predict"](session, doc, values)[0]

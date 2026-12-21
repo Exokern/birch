@@ -124,6 +124,16 @@ def inputs_for(bundle, values):
     return data, prepared
 
 
+def optimization_mode(doc, override=None):
+    """Keep a verified runtime setting on transfer. An explicit replay may compare another."""
+    mode = doc.get("runtime_optimization", "default")
+    allowed = ("default", "disabled")
+    require(
+        mode in allowed and (override is None or override in allowed), "invalid optimization mode"
+    )
+    return mode if override is None else override
+
+
 def cpu_session(bundle, doc, threads, optimization, provider="cpu"):
     require(1 <= threads <= 64 and optimization in ("default", "disabled"), "invalid CPU settings")
     import onnxruntime as ort
@@ -189,15 +199,19 @@ def predict(session, doc, values):
     )
 
 
-def check_api(entry, values, expected, provider="cpu"):
+def check_api(entry, values, expected, provider="cpu", *, keyword=False):
     """Verify the public call signature on the same raw observation as the graph runner."""
     images = {name: image for name, image in values.items() if name != STATE}
     rgb = next(iter(images.values())) if len(images) == 1 else images
-    result = (
-        entry(values[STATE], rgb, provider=provider)
-        if provider != "cpu"
-        else entry(values[STATE], rgb)
-    )
+    if keyword:
+        key = "rgb" if len(images) == 1 else "images"
+        result = entry(state=values[STATE], provider=provider, **{key: rgb})
+    else:
+        result = (
+            entry(values[STATE], rgb, provider=provider)
+            if provider != "cpu"
+            else entry(values[STATE], rgb)
+        )
     require(
         isinstance(result, np.ndarray)
         and result.dtype == expected.dtype
@@ -231,11 +245,10 @@ def check_rejections(entry, values, provider="cpu"):
     return counts
 
 
-def execute(
-    bundle, inputs, expected, threads, optimization="default", *, entry=None, provider="cpu"
-):
+def execute(bundle, inputs, expected, threads, optimization=None, *, entry=None, provider="cpu"):
     require(1 <= threads <= 64, "use 1 to 64 threads")
     doc = verify(bundle, expected)
+    optimization = optimization_mode(doc, optimization)
     manifest = edge.read(inputs / "index.json")
     require(
         doc["contract"] == manifest["contract"]
@@ -286,6 +299,7 @@ def execute(
     edge.validate(trace)
     if entry is not None:
         trace["rejections"] = check_rejections(entry, first[0], provider)
+        check_api(entry, *first, provider, keyword=True)
         check_api(entry, *first, provider)
         trace["repeat_first"] = True
     return trace
@@ -306,8 +320,7 @@ def main():
     p.add_argument(
         "--optimization",
         choices=["default", "disabled"],
-        default="default",
-        help="ONNX Runtime graph optimization policy",
+        help="override the bundle setting for this replay only",
     )
     args = p.parse_args()
     try:
@@ -343,7 +356,7 @@ def main():
                     "provider": trace["provider"],
                     "registered_providers": trace["registered_providers"],
                     "setup_ms": trace["setup_ms"],
-                    "optimization": args.optimization,
+                    "optimization": trace["optimization"],
                     "samples": len(trace["samples"]),
                     "runtime": trace["runtime"],
                     "total_ms": edge.timing(trace, 0)["ms"]["total"],

@@ -71,11 +71,15 @@ birch export-onnx "$MODEL" "$MAP" ../checked --verify-on "$DATA" \
   --runtime-python ../cpu/bin/python --max-error 0.001 0.001 > ../checked-report.json
 ```
 
-The export samples up to 16 frames including the first and last. It compares `deploy.predict(state, images)` with the native predictions, tests rejection of a missing camera and checks a duplicate view for multi-camera models. It repeats the first valid input after the invalid calls. Exact pixel equality can also occur with two dark frames. A rejection flags uncertainty about the images. Determine which physical camera supplied each view separately.
+The default check samples up to 16 frames including the first and last. It compares `deploy.predict(state, images)` with the native predictions, tests rejection of a missing camera and checks a duplicate view for multi-camera models. It repeats the first valid input after the invalid calls. Exact pixel equality can also occur with two dark frames. A rejection flags uncertainty about the images. Determine which physical camera supplied each view separately.
+
+For a full check add `--verify-all` to that command. Check `birch export-onnx --help` on the installed version first. This option and the export setting below require a newer source checkout than v1.2.0. `verification.json` reports `coverage` as `sample` or `all`, with the total available and tested frame counts. Full checks replay each selected action horizon in bounded groups. Each group repeats the first input after testing invalid views. The rejection counts sum the checks across all groups. A failing group prevents delivery. For action mismatches, locate the first error by zero-based dataset frame, episode and frame ID, action step and axis. Plan for the time needed to evaluate every observation.
+
+For a numerical discrepancy, verify the mapping and preprocessing first. Try `--optimization disabled` with the same data, tolerances and a new output directory. This changes graph optimization in ONNX Runtime. It leaves conversion, weights and action units unchanged. A verified setting follows the bundle into `deploy.py` and `infer-onnx`. An explicit replay override tests another setting. Compare latency separately. A model can pass numerical replay and still miss its timing or task goal.
 
 The default proof covers ONNX Runtime's CPU provider. For deployment with Core ML on the same Mac, add `--also-verify coreml-cpu` to require a second comparison with that provider on the same inputs. Both providers must pass for the output directory to appear. Check `additional_provider` in `verification.json`. The report records the requested and registered providers. Check the actual target again after changing machine or software.
 
-The delivered folder includes `deploy.py`, `verification.json` and a `requirements.txt` recording the two direct runtime dependencies and tested Python version. Use a platform-specific dependency lock for distribution. Private frame copies are temporary. The report counts calls over one frame interval for observation only. Use the longer comparison below for a predeclared timing budget, full recording or a different target computer.
+The delivered folder includes `deploy.py`, `verification.json` and a `requirements.txt` recording the two direct runtime dependencies and tested Python version. Use a platform-specific dependency lock for distribution. Private frame copies are temporary. The report counts calls over one frame interval for observation only. Use the longer comparison below for a predeclared timing budget or a different target computer.
 
 ## Record and convert
 
@@ -117,7 +121,7 @@ with np.load("../reference/inputs/000000.npz", allow_pickle=False) as sample:
 print(chunk.shape)
 ```
 
-Pass one state vector in the recorded order and one HWC RGB byte array for a single camera, or the named views above. Each call returns a fresh chunk of shape `(steps, action_width)` in the declared action units. Python 3.11+, NumPy and CPU ONNX Runtime suffice. Compare against the original on held-out observations and test the actual task separately. The example reads the first saved observation and never sends a command.
+Pass one state vector in the recorded order and one HWC RGB byte array for a single camera, or the named views above. Source checkouts after v1.2.0 also accept `predict(state, rgb=frame)` for one camera. Use `images=views` for a dictionary keyed by source. Supply the observation once. Each call returns a fresh chunk of shape `(steps, action_width)` in the declared action units. Python 3.11+, NumPy and CPU ONNX Runtime suffice. Compare against the original on held-out observations and test the actual task separately. The example reads the first saved observation and never sends a command.
 
 Two camera keys with exactly the same pixels leave the view identity uncertain, even if both images are blank. The native and exported runners stop on that observation. Check a frame with a recognisable change in one view, the physical source and the mapping. Different pixels alone do not verify the mapping. Read the ONNX input names from `bundle.json`. The state input in new graphs is `robot_state`.
 
