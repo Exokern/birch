@@ -317,6 +317,28 @@ In one 6.2 session a finger fell 0.0002 mm outside its range after settling. Thi
 
 The CLI used `gpt-6.3-astra`, then `gpt-6.2-astra`, both at medium effort. This comparison measures the whole starter package. The independent units are the three sessions per group. The same scenes recur across heights. Background work and service latency vary. Four of the six controls passed at every height despite the out-of-range starts. We cannot isolate the effect of adjusting the torso or establish a general speed advantage. These results give no clear reason to prefer one model.
 
+### Did the cube leave the table?
+
+**All 50 original successes included a supported lift.** We replayed the saved exports and checked the lowest corner of the rotated cube, table contact and normal forces at both fingers every 2 ms. The [contact records](evidence/fetch-contact.json) show when each condition held. We required 20 consecutive samples clear of the table with positive force at both fingers.
+
+Two of the 17 hits at 72.6 mm in the last 6.2 control session missed that additional check. One cube rose 0.605 mm at its centre while touching the table throughout. The other cleared it in the grasp for eight consecutive samples. The original scores stand. This follow-up changes no session-level pass decision.
+
+### Did the motion stay within the model limits?
+
+We adapted a fitting method from a session without the starter. All 242 demonstrations began inside the joint limits but exceeded a finger limit during motion. We recorded them again with a different starting arm posture and bounded gripper and descent commands, then trained on the applied actions. Eight other starts already met the goal and were excluded.
+
+We used 100 new unsolved starts at four torso heights each. All five variants shared the revised posture. The task required a supported lift and a final error under 50 mm. The motion check also required all nine joint limits and only the expected contacts at every sampled step.
+
+| Export on the same 400 trials | Task passed | Task and motion passed |
+| --- | ---: | ---: |
+| Original 50-start model | 0 | 0 |
+| Fit before re-recording | 400 | 0 |
+| Fit after re-recording | 400 | 400 |
+| Same fit with explicit command bounds | 400 | 400 |
+| Zero actions | 0 | 0 |
+
+The earlier fit exceeded a joint limit in every trial. Its fingers touched the table in 84. Adding command bounds to the new fit gave no further success gain. This [simulation follow-up](evidence/fetch-motion.json) tested carrying the cube. It did not test release, physical operation or an agent advantage. [Recompute both tables and the contact check](../tests/test_fetch_evidence.py).
+
 ### Independent task verifiers in Docker
 
 [Upstream RLE-Bench revision](https://github.com/RLE-Bench/RLE-Bench/tree/c6bf572283b5453c0ee76eaa3054f23d691e433d) · [Individual scores, task digests and times](evidence/rle-bench.json)
