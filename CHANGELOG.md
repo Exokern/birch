@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Check [sampled MuJoCo joint positions](skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions) between policy observations. The included simulator now reports missing joint ranges separately from task success.
+- Compare [rdq and LeRobot Doctor reports](skills/birch-robotics-engineer/references/learning.md#reconcile-lerobot-reports) locally with `birch check dataset-reports`. Inspect skipped checks and frame conflicts before filtering. [Removing flagged SO-101 episodes did not help](docs/validation.md#should-we-drop-demonstrations-with-idle-intervals).
+- Test the [install guide](docs/install.md) against the package version, including fixed commands and ZIP filenames. Keep the Claude plugin version in sync.
+
 ## 1.7.0
 
 - [Check a VQ-BeT export on another CPU](docs/edge.md#check-another-cpu) without installing LeRobot there. Set limits per action axis at export time. Private frames and targets are retained separately only with `--save-replay`.

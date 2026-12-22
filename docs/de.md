@@ -65,10 +65,10 @@ Weitere Einstiege stehen unter [Ausführlicher](#ausführlicher) und im [Guide](
 Ein optionales Programm zeichnet Roboterdaten auf deinem eigenen Rechner auf und spielt sie ab. Mit [uv](https://docs.astral.sh/uv/) öffnet dieser Befehl eine simulierte Sitzung auf Deutsch.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.2.0 birch demo --lang de
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.8.0 birch demo --lang de
 ```
 
-[![Der lokale Recorder mit zwei simulierten Kameras und Zustandsverläufen](recorder.png)](https://github.com/Exokern/birch/releases/download/v1.2.0/birch-recorder.mp4)
+[![Der lokale Recorder mit zwei simulierten Kameras und Zustandsverläufen](recorder.png)](https://github.com/Exokern/birch/releases/download/v1.8.0/birch-recorder.mp4)
 
 ## Was getestet wurde
 
@@ -140,7 +140,7 @@ Oben links kannst du deinen Projektnamen und dein Logo setzen. Die Daten der Dem
 Unter macOS oder Linux in einem frischen Arbeitsordner ausführen. Die Simulation läuft lokal auf der CPU.
 
 ```sh
-git clone --branch v1.2.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.8.0 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 . .venv/bin/activate

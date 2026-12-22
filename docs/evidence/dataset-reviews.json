@@ -1,0 +1,750 @@
+{
+  "scope": "Local JSON extracts, numeric data and metadata only. Stable sample aliases replace the absolute input directory in both reports. No video review, clock proof or robot limits.",
+  "samples": "evaluations/samples.json",
+  "reports": {
+    "trivien": {
+      "tool": {
+        "name": "rdq",
+        "version": "0.3.5"
+      },
+      "report_version": 1,
+      "not_checked": [],
+      "dataset": {
+        "path": "trivien",
+        "codebase_version": "3.0",
+        "episodes": 50,
+        "fps": 30.0,
+        "frames": 84695,
+        "features_not_checked": {}
+      },
+      "findings": [
+        {
+          "check": "episodes.idle_padding",
+          "severity": "warning",
+          "episodes": [
+            21,
+            22,
+            32,
+            34,
+            36,
+            38,
+            39,
+            40,
+            44,
+            45,
+            46,
+            47,
+            48
+          ]
+        }
+      ]
+    },
+    "joint": {
+      "tool": {
+        "name": "rdq",
+        "version": "0.3.5"
+      },
+      "report_version": 1,
+      "not_checked": [],
+      "dataset": {
+        "path": "joint",
+        "codebase_version": "3.0",
+        "episodes": 200,
+        "fps": 25.0,
+        "frames": 76609,
+        "features_not_checked": {}
+      },
+      "findings": [
+        {
+          "check": "counts.length_mismatch",
+          "severity": "critical",
+          "episodes": [
+            168
+          ]
+        },
+        {
+          "check": "tasks.missing",
+          "severity": "critical",
+          "episodes": []
+        },
+        {
+          "check": "time.non_monotonic",
+          "severity": "critical",
+          "episodes": [
+            168
+          ]
+        },
+        {
+          "check": "counts.frames",
+          "severity": "warning",
+          "episodes": []
+        },
+        {
+          "check": "episodes.spikes",
+          "severity": "warning",
+          "episodes": [
+            2,
+            162,
+            168
+          ]
+        },
+        {
+          "check": "episodes.spikes",
+          "severity": "warning",
+          "episodes": [
+            2,
+            96,
+            168
+          ]
+        },
+        {
+          "check": "time.frame_index",
+          "severity": "warning",
+          "episodes": [
+            168
+          ]
+        },
+        {
+          "check": "video.span_mismatch",
+          "severity": "warning",
+          "episodes": [
+            168
+          ]
+        },
+        {
+          "check": "video.span_mismatch",
+          "severity": "warning",
+          "episodes": [
+            168
+          ]
+        },
+        {
+          "check": "episodes.trajectory_outlier",
+          "severity": "info",
+          "episodes": [
+            168
+          ]
+        }
+      ]
+    },
+    "lerobot": {
+      "tool": {
+        "name": "rdq",
+        "version": "0.3.5"
+      },
+      "report_version": 1,
+      "not_checked": [],
+      "dataset": {
+        "path": "lerobot",
+        "codebase_version": "3.0",
+        "episodes": 206,
+        "fps": 10.0,
+        "frames": 25650,
+        "features_not_checked": {}
+      },
+      "findings": []
+    }
+  },
+  "doctor": {
+    "trivien": {
+      "version": "0.2.0",
+      "total_episodes": 50,
+      "total_frames": 84695,
+      "fps": 30,
+      "codebase_version": "v3.0",
+      "overall_severity": "WARN",
+      "checks": [
+        {
+          "name": "Metadata & Format Compliance",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "info.json loaded successfully"
+            },
+            {
+              "severity": "PASS",
+              "message": "Detected LeRobot Dataset v3 format (v3.0)"
+            },
+            {
+              "severity": "PASS",
+              "message": "All required fields present in info.json"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 1 data parquet file(s)"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 1 episode metadata file(s)"
+            },
+            {
+              "severity": "PASS",
+              "message": "Episode count matches: 50"
+            }
+          ]
+        },
+        {
+          "name": "Temporal Consistency",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "All 50 episodes have consistent timestamps and frame indices"
+            }
+          ]
+        },
+        {
+          "name": "Action Quality",
+          "severity": "WARN",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "Found action columns: ['action']"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 14% of episode 0 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 22% of episode 1 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 26% of episode 2 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 10% of episode 3 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 16% of episode 4 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: ...and 45 more episodes with frozen actions"
+            }
+          ]
+        },
+        {
+          "name": "Feature Consistency",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "All 50 episodes have consistent features (2 data columns)"
+            }
+          ]
+        }
+      ],
+      "dataset_path": "trivien"
+    },
+    "kinematics_release": {
+      "version": "0.2.0",
+      "total_episodes": 50,
+      "total_frames": 84695,
+      "fps": 30,
+      "codebase_version": "v3.0",
+      "overall_severity": "FAIL",
+      "checks": [
+        {
+          "name": "kinematics",
+          "severity": "FAIL",
+          "messages": [
+            {
+              "severity": "FAIL",
+              "message": "Unknown check: kinematics"
+            }
+          ]
+        }
+      ],
+      "dataset_path": "trivien"
+    },
+    "kinematics_source": {
+      "version": "0.3.0",
+      "total_episodes": 50,
+      "total_frames": 84695,
+      "fps": 30,
+      "codebase_version": "v3.0",
+      "overall_severity": "PASS",
+      "checks": [
+        {
+          "name": "Kinematic Feasibility",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "Skipped: no --urdf given and robot_type='so_follower' is not in the built-in registry"
+            }
+          ]
+        }
+      ],
+      "dataset_path": "trivien"
+    },
+    "joint": {
+      "version": "0.2.0",
+      "total_episodes": 200,
+      "total_frames": 76307,
+      "fps": 25,
+      "codebase_version": "v3.0",
+      "overall_severity": "FAIL",
+      "checks": [
+        {
+          "name": "Metadata & Format Compliance",
+          "severity": "FAIL",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "info.json loaded successfully"
+            },
+            {
+              "severity": "PASS",
+              "message": "Detected LeRobot Dataset v3 format (v3.0)"
+            },
+            {
+              "severity": "PASS",
+              "message": "All required fields present in info.json"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 3 data parquet file(s)"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 3 episode metadata file(s)"
+            },
+            {
+              "severity": "FAIL",
+              "message": "total_tasks=1 but task metadata not found"
+            },
+            {
+              "severity": "FAIL",
+              "message": "total_frames=76307 but actual frame count is 76609"
+            },
+            {
+              "severity": "PASS",
+              "message": "Episode count matches: 200"
+            }
+          ]
+        },
+        {
+          "name": "Temporal Consistency",
+          "severity": "WARN",
+          "messages": [
+            {
+              "severity": "WARN",
+              "message": "Global index column is not sequential (0, 1, 2, ...)"
+            },
+            {
+              "severity": "WARN",
+              "message": "Episode 168: 1 non-monotonic timestamp(s) at frame indices [301]"
+            },
+            {
+              "severity": "WARN",
+              "message": "Episode 168: frame_index not sequential: 328 mismatches, first at position 302 (got 0, expected 302)"
+            },
+            {
+              "severity": "WARN",
+              "message": "Total non-monotonic timestamps across all episodes: 1"
+            }
+          ]
+        },
+        {
+          "name": "Action Quality",
+          "severity": "WARN",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "Found action columns: ['action']"
+            },
+            {
+              "severity": "WARN",
+              "message": "action[6]: 72.1% of values at minimum (0.0000)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 8% of episode 0 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 10% of episode 1 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 10% of episode 2 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 10% of episode 4 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 7% of episode 5 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: ...and 192 more episodes with frozen actions"
+            }
+          ]
+        },
+        {
+          "name": "Feature Consistency",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "All 200 episodes have consistent features (2 data columns)"
+            }
+          ]
+        }
+      ],
+      "dataset_path": "joint"
+    },
+    "lerobot": {
+      "version": "0.2.0",
+      "total_episodes": 206,
+      "total_frames": 25650,
+      "fps": 10,
+      "codebase_version": "v3.0",
+      "overall_severity": "WARN",
+      "checks": [
+        {
+          "name": "Metadata & Format Compliance",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "info.json loaded successfully"
+            },
+            {
+              "severity": "PASS",
+              "message": "Detected LeRobot Dataset v3 format (v3.0)"
+            },
+            {
+              "severity": "PASS",
+              "message": "All required fields present in info.json"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 1 data parquet file(s)"
+            },
+            {
+              "severity": "PASS",
+              "message": "Found 1 episode metadata file(s)"
+            },
+            {
+              "severity": "PASS",
+              "message": "Episode count matches: 206"
+            }
+          ]
+        },
+        {
+          "name": "Temporal Consistency",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "All 206 episodes have consistent timestamps and frame indices"
+            }
+          ]
+        },
+        {
+          "name": "Action Quality",
+          "severity": "WARN",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "Found action columns: ['action']"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 9% of episode 50 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 8% of episode 120 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: 5% of episode 182 is consecutive identical actions (frozen)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: Episode 54 has 1 sudden large action jumps (>8 std mean across dims)"
+            },
+            {
+              "severity": "WARN",
+              "message": "action: Episode 159 has 1 sudden large action jumps (>8 std mean across dims)"
+            }
+          ]
+        },
+        {
+          "name": "Feature Consistency",
+          "severity": "PASS",
+          "messages": [
+            {
+              "severity": "PASS",
+              "message": "All 206 episodes have consistent features (5 data columns)"
+            }
+          ]
+        }
+      ],
+      "dataset_path": "lerobot"
+    }
+  },
+  "pairs": [
+    {
+      "sample": "trivien",
+      "doctor": "trivien",
+      "selected": "metadata,temporal,actions,consistency"
+    },
+    {
+      "sample": "trivien",
+      "doctor": "kinematics_release",
+      "selected": "kinematics"
+    },
+    {
+      "sample": "trivien",
+      "doctor": "kinematics_source",
+      "selected": "kinematics",
+      "commit": "38681941b6866c6d97d49502ab991c21dfbb9d9b"
+    },
+    {
+      "sample": "joint",
+      "doctor": "joint",
+      "selected": "metadata,temporal,actions,consistency"
+    },
+    {
+      "sample": "lerobot",
+      "doctor": "lerobot",
+      "selected": "metadata,temporal,actions,consistency"
+    }
+  ],
+  "idle_comparison": {
+    "plan": {
+      "question": "On an offline SO-101 next-command task, does dropping whole demonstrations flagged by rdq as idle-padded improve predictions?",
+      "dataset": "trivien/so101-pick-place_20260716_114356",
+      "revision": "9b41371790b5ad21078c40df57d89601d705a756",
+      "preexisting": "Full-sample warnings seen. Split 42 outcome already published. This is a secondary comparison. Held-out data never contributes to warning thresholds or model fits.",
+      "versions": {
+        "rdq": "0.3.5",
+        "exokern-birch": "1.7.0"
+      },
+      "seeds": [
+        "42",
+        "43",
+        "44"
+      ],
+      "training": 40,
+      "holdout": 10,
+      "check": "episodes.idle_padding",
+      "metric": "Mean per-channel root mean square error divided by the corresponding action standard deviation of the whole unfiltered training partition. Same test inputs, targets, feature layout and denominator for both fits. Compare to repeating the previous command. Report split effects separately. No hardware claims.",
+      "decision": "Do not auto-exclude if any split degrades or the simple persistence benchmark is better."
+    },
+    "measurements": {
+      "source": "8cd14242c2d81b8551a680eda0e51f5f1cc45110b89035051facf97502dd7447",
+      "plan": "eabe5304875c87202c48bed618a42f386dd1c18b627e6724712b7939feaa95fa",
+      "runs": [
+        {
+          "seed": "42",
+          "holdout": [
+            12,
+            18,
+            21,
+            24,
+            28,
+            3,
+            35,
+            42,
+            7,
+            8
+          ],
+          "excluded": [
+            22,
+            32,
+            34,
+            36,
+            38,
+            39,
+            40,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "scale": [
+            21.782555371562083,
+            52.1268552237435,
+            48.990286869876144,
+            12.50002400452125,
+            32.87541050972552,
+            10.746990299356698
+          ],
+          "original": {
+            "n": 67467,
+            "frames": 17178,
+            "scaled": 0.08919311237367206,
+            "axis_rmse": [
+              1.2641756067996248,
+              2.7449291542726955,
+              2.806920919886075,
+              1.5738232129889944,
+              1.9003547880656726,
+              1.9716220870728591
+            ],
+            "persistence": 0.01509657283136784
+          },
+          "filtered": {
+            "n": 48072,
+            "frames": 17178,
+            "scaled": 0.08921837405507922,
+            "axis_rmse": [
+              1.2647331740043148,
+              2.748584060689975,
+              2.811160307647884,
+              1.5750319769621226,
+              1.9035043905961047,
+              1.9692235426947797
+            ],
+            "persistence": 0.01509657283136784
+          }
+        },
+        {
+          "seed": "43",
+          "holdout": [
+            1,
+            18,
+            19,
+            2,
+            21,
+            24,
+            27,
+            33,
+            34,
+            35
+          ],
+          "excluded": [
+            22,
+            32,
+            36,
+            38,
+            39,
+            40,
+            44,
+            45,
+            46,
+            47,
+            48
+          ],
+          "scale": [
+            21.748639442007665,
+            51.67660036552984,
+            48.79234131718277,
+            12.517643443663248,
+            33.9323464640104,
+            10.851605991543469
+          ],
+          "original": {
+            "n": 67460,
+            "frames": 17185,
+            "scaled": 0.08804891098192898,
+            "axis_rmse": [
+              1.2635822533390435,
+              2.7320621051158964,
+              2.816598783683938,
+              1.5612155705302369,
+              1.9003082087457615,
+              1.9410846428497377
+            ],
+            "persistence": 0.015140077840733434
+          },
+          "filtered": {
+            "n": 49750,
+            "frames": 17185,
+            "scaled": 0.08811834030347952,
+            "axis_rmse": [
+              1.2618251294023568,
+              2.7362792660961524,
+              2.808263840717658,
+              1.5635875378049002,
+              1.9005511488775257,
+              1.9453160840744135
+            ],
+            "persistence": 0.015140077840733434
+          }
+        },
+        {
+          "seed": "44",
+          "holdout": [
+            12,
+            21,
+            22,
+            25,
+            29,
+            35,
+            41,
+            46,
+            47,
+            5
+          ],
+          "excluded": [
+            32,
+            34,
+            36,
+            38,
+            39,
+            40,
+            44,
+            45,
+            48
+          ],
+          "scale": [
+            21.75347804090514,
+            51.84853960827832,
+            48.773944210191445,
+            12.033211371790053,
+            33.723558558016045,
+            10.7355793225195
+          ],
+          "original": {
+            "n": 67907,
+            "frames": 16738,
+            "scaled": 0.09255581869754677,
+            "axis_rmse": [
+              1.32810813290074,
+              2.8380982697455477,
+              2.992857114172589,
+              1.6005386936218562,
+              1.8414491141304552,
+              2.04585618824835
+            ],
+            "persistence": 0.016378845767389433
+          },
+          "filtered": {
+            "n": 53372,
+            "frames": 16738,
+            "scaled": 0.09268934558252685,
+            "axis_rmse": [
+              1.3320842580357986,
+              2.8433103512936935,
+              3.002748115410437,
+              1.6002290848451874,
+              1.8454691086881267,
+              2.0482350584646047
+            ],
+            "persistence": 0.016378845767389433
+          }
+        }
+      ]
+    },
+    "versions": {
+      "exokern-birch": "1.7.0",
+      "numpy": "2.5.5",
+      "pyarrow": "26.0.1",
+      "scikit-learn": "1.10.0"
+    }
+  }
+}

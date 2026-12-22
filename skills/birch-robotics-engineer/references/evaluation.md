@@ -8,9 +8,27 @@ Specify the unit of evaluation, success event, independent sensor or oracle, tim
 - Report numerators, denominators and independent units. Break results down by conditions. With zero failures in n independent representative trials, the one-sided 95% binomial upper bound for failure probability is `1 − 0.05^(1/n)`. For 1,000 such trials it is about 0.30%. Correlation and missed failures invalidate that interpretation. Choose the sample from the decision, severity and tolerated uncertainty.
 - Keep data, simulation, bench and monitored operation as separate evidence levels. Name which additional measurement could overturn the verdict.
 
+## Check modeled joint positions
+
+Inspect the state at reset and between policy observations. For MuJoCo, use [JointTrace](../scripts/motion.py) on an existing simulation. From the skill directory, run this around the simulator's own single-step loop, with its planned number of integration steps. Keep the existing controller schedule.
+
+```python
+from runpy import run_path
+
+JointTrace = run_path("scripts/motion.py")["JointTrace"]
+trace = JointTrace(model, data, steps=n_steps)  # immediately after reset
+for i in range(n_steps):
+    # Apply the existing simulation inputs for this step.
+    mujoco.mj_step(model, data)
+    trace.observe()
+limits = trace.report()
+```
+
+Use a fixed model and timestep. Sample 0 is the reset. `complete` describes sample count and timing. `within_declared` covers sampled hinge and slide positions with enabled ranges. Review `without_range` and `unsupported` separately. Inspect the first and largest excursions in radians or model length units. MuJoCo limits can be soft. Preserve raw excess before applying a justified tolerance. Check task success, contacts, speed and forces separately.
+
 ## Reproducible simulation check
 
-With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.7.0/docs/validation.md) for versions and scope.
+With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.8.0/docs/validation.md) for versions and scope.
 
 ```sh
 birch compare-pusht MODELS RESULTS --steps 300 --seeds 17860 17861 17862

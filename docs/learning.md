@@ -112,6 +112,16 @@ The decoder checked 84,695 frames per SO-101 camera, two streams, and 25,650 emb
 
 For standard LeRobot checkpoints, see [native training, conversion and independent replay](edge.md). The compact experiment above and the native trainer have separate checkpoint and action conventions.
 
+### Repeat the filtering comparison
+
+With the verified SO-101 sample above and the baseline extra, add `rdq==0.3.5` to an isolated evaluation environment. From the repository root run the [offline comparison](../examples/learning/idle_filter.py).
+
+```sh
+python examples/learning/idle_filter.py ../samples/trivien
+```
+
+The script checks the pinned input digest, training-only exclusions, unchanged holdout groups, action scales and per-axis errors. It writes only temporary model files. [Compare the results](validation.md#should-we-drop-demonstrations-with-idle-intervals). To assess your own recordings, [run the upstream tools and reconcile their reports](../skills/birch-robotics-engineer/references/learning.md#reconcile-lerobot-reports).
+
 ## Collect, teach and test in PushT
 
 Use a **separate** simulation environment from a source checkout. See [environment notes](validation.md#installation-and-environments) before adding these dependencies. Start in a fresh shell with Git and uv. The following commands use the project's lock file and leave the capture environment alone. Use a new `.venv-pusht` directory. A sync can remove unrelated packages from its target.

@@ -15,6 +15,7 @@ import mujoco
 import numpy as np
 from PIL import Image
 
+from exokern_birch.skill.scripts.motion import JointTrace
 from exokern_birch.streams import Capture, Profile, Sample
 
 ROOT = Path(__file__).resolve().parent / "assets"
@@ -136,6 +137,7 @@ def experiment(
     workpiece = model.geom("workpiece").id
     pads = {model.geom(side + "_pad").id for side in ("left", "right")}
     support = model.geom("fixture_top").id
+    trace = JointTrace(model, data, steps=2025 if pick_only else 4750)
     height = pick[2]
     pinched = False
     error = math.inf
@@ -145,6 +147,7 @@ def experiment(
         t = i / 500
         if i:
             mujoco.mj_step(model, data)
+            trace.observe()
         data.ctrl[:] = target(t, points) if trajectory is None else trajectory[i]
         if i % 5:
             continue
@@ -160,6 +163,7 @@ def experiment(
             if i == 2025:
                 return {
                     "held": held >= 11,
+                    "position_limits": trace.report(),
                     "observed_hold_s": max(held - 1, 0) / 100,
                     "final_lift_m": float(xyz[2] - pick[2]),
                     "opposing_contact": pads <= contacts,
@@ -193,6 +197,7 @@ def experiment(
         "stable_on_fixture": stable >= 51,
         "rest_s": max(0, stable - 1) / 100,
         "final_pose": part.qpos.tolist(),
+        "position_limits": trace.report(),
     }
 
 

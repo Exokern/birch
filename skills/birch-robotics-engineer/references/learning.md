@@ -20,9 +20,23 @@ Use the recorder's **Episodes** view or an existing visualizer. Review frames an
 - Split by original demonstration, then by higher-level unit such as user, object, shift, installation or day when required. Put resampled views and augmentations of each take in the same group. Near-duplicates need additional review. Freeze the split before choosing a model. Fit normalization only on training examples.
 - For LeRobot v3, reconcile each episode's declared chunk, file, first and exclusive last global index, frame sequence and per-episode timestamps. Preserve conflicts for review. Raw concatenation can duplicate examples even when total counts appear plausible.
 
+## Reconcile LeRobot reports
+
+With [rdq 0.3.5](https://pypi.org/project/rdq/0.3.5/) and [LeRobot Doctor 0.2.0](https://pypi.org/project/lerobot-doctor/0.2.0/) in an approved environment, use one immutable local copy. Set `DATA` to its absolute directory and `OUT` to a new private folder outside it. Keep both reports local. They contain paths.
+
+```sh
+rdq check "$DATA" --json "$OUT/rdq.json"
+lerobot-doctor check "$DATA" --checks metadata,temporal,actions,consistency --json > "$OUT/doctor.json"
+python -I scripts/engineer.py dataset-reports "$OUT/rdq.json" "$OUT/doctor.json"
+```
+
+Run these individually. A failing review can still write a report. Inspect `status`, `worst_finding`, `gaps` and the indexed source checks together. Matching paths do not establish identical bytes. Reconcile declared and physical frame counts before splitting. Verify clocks, media and action units separately. The [tested development revision](https://github.com/jashshah999/lerobot-doctor/tree/38681941b6866c6d97d49502ab991c21dfbb9d9b) can return PASS when it skips kinematics. Its action check cannot establish actual joint motion.
+
+Keep flagged intervals for review. An idle interval can be a required hold. Derive filter thresholds on training episodes only. Compare against unfiltered training and a last-command baseline on one frozen holdout.
+
 ## Example of a failed independence assumption
 
-The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.7.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
+The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.8.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
 
 ## Export
 
@@ -32,4 +46,4 @@ Use `birch export PROJECT NEW_DATASET` with the learning extra. Set `--fps` only
 
 ## Materialize the training split
 
-For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.7.0/docs/edge.md).
+For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.8.0/docs/edge.md).

@@ -34,11 +34,16 @@ class Skill(unittest.TestCase):
 
     def test_install_guide_pins_project_commands(self):
         guide = (ROOT / "docs/install.md").read_text()
-        prefix = re.escape(f"gh skill install Exokern/birch {SKILL.name}@")
+        version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+        pins = re.findall(r"(?:@v|--branch v|/releases/(?:tag|download)/v)(\d+\.\d+\.\d+)", guide)
+        self.assertEqual(set(pins), {version})
+        for package in ("birch-project", f"{SKILL.name}-skill"):
+            self.assertIn(f"/releases/download/v{version}/{package}-{version}.zip", guide)
         for host in ("codex", "claude-code"):
             with self.subTest(agent=host):
-                self.assertRegex(
-                    guide, rf"(?m)^{prefix}v\d+\.\d+\.\d+ --agent {host} --scope project$"
+                self.assertIn(
+                    f"gh skill install Exokern/birch {SKILL.name}@v{version} --agent {host} --scope project",
+                    guide.splitlines(),
                 )
 
     def test_claude_plugin_version_matches_project(self):

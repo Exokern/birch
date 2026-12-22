@@ -184,6 +184,8 @@ class Requests(unittest.TestCase):
         self.assertEqual(result["basis"], "simulation")
         sim = result["simulation"]
         self.assertTrue(sim["observed"]["held"])
+        for trial in ("observed", "countercheck"):
+            self.assertEqual(sim[trial]["position_limits"]["status"], "unverified")
         self.assertGreater(sim["observed"]["final_lift_m"], 0.12)
         self.assertFalse(sim["countercheck"]["held"])
         self.assertNotIn("stable_on_fixture", sim["observed"])

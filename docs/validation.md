@@ -65,6 +65,20 @@ Train and holdout membership were identical across the two fitted methods for ea
 
 The visual experiments evaluated 32, 128 and 16 sampled windows respectively, with possible repeated starting indices. Both short PushT training runs failed closed-loop evaluation. The public-data student completed 0/10 trials at seeds 17860–17869. The teaching student completed 0/3 at 71203–71205. A next-step forecast was queued one tick before use. A hold control also scored zero. These local experiments do not establish the limits of an architecture. Repeated use of a holdout makes it development data.
 
+### Should we drop demonstrations with idle intervals?
+
+**Keep them for review.** On the pinned SO-101 sample, [rdq 0.3.5](https://pypi.org/project/rdq/0.3.5/) flagged 13 of 50 episodes for idle padding. We recalculated its thresholds on each set of 40 training episodes, then fit the same one-step ridge baseline on all 40 and again without the flagged episodes. Both fits used the same ten held-out episodes and the same full-training action scales for scoring.
+
+| Split seed | Training episodes removed | All training episodes | After removal | Last command |
+| --- | ---: | ---: | ---: | ---: |
+| 42 | 12 | 0.089193 | 0.089218 | 0.015097 |
+| 43 | 11 | 0.088049 | 0.088118 | 0.015140 |
+| 44 | 9 | 0.092556 | 0.092689 | 0.016379 |
+
+Lower mean scaled RMSE is better. Removing entire demonstrations made all three scores slightly worse. Repeating the preceding command gave the smallest error. The splits reuse one recording collection and split 42 was already known. This secondary check says little about physical success or trimming individual intervals. [Split membership and per-axis errors](evidence/dataset-reviews.json) · [Repeat the comparison](learning.md#repeat-the-filtering-comparison)
+
+We also reviewed the numerical tables with [LeRobot Doctor 0.2.0](https://pypi.org/project/lerobot-doctor/0.2.0/). Its YAM report lists 76,307 declared frames and 76,609 observed rows. rdq counted 76,609 and identified episode 168. Both tools saw the discrepancy. On PushT, Doctor flagged action repeats and jumps while rdq returned no findings. The command `--checks kinematics` was unsupported in Doctor 0.2.0. The [tested source revision](https://github.com/jashshah999/lerobot-doctor/tree/38681941b6866c6d97d49502ab991c21dfbb9d9b) returned PASS but skipped the SO-101 check without a matching robot description. The [report adapter tests](../tests/test_dataset_reports.py) preserve that distinction. These runs did not test video continuity, physical feasibility or clock synchronization.
+
 ### Reopening a recorded project
 
 A readable report can outlive its inputs. In one simulated `birch practice` project, 18 of 20 episodes fed a model that placed the part on 8 of 8 reserved starts. The previous portable project status checked the final report itself. It could still show `documented` after a recorded input or the model changed.
@@ -338,6 +352,8 @@ We used 100 new unsolved starts at four torso heights each. All five variants sh
 | Zero actions | 0 | 0 |
 
 The earlier fit exceeded a joint limit in every trial. Its fingers touched the table in 84. Adding command bounds to the new fit gave no further success gain. This [simulation follow-up](evidence/fetch-motion.json) tested carrying the cube. It did not test release, physical operation or an agent advantage. [Recompute both tables and the contact check](../tests/test_fetch_evidence.py).
+
+**Sampling changed the diagnosis.** We reran all 2,000 trials with the [portable observer](../skills/birch-robotics-engineer/scripts/motion.py). The peak excess per joint matched the earlier independent calculation in every trial. For the fit before re-recording, the final sample alone missed excursions in all 400 trials. Sampling after every command (40 ms) detected them in all 400, but the largest observed finger excess was only 1.722 mm. Sampling every integration step (2 ms) showed 6.853 mm. [Per-trial comparison](evidence/fetch-sampling.json) · [Use with MuJoCo](../skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions)
 
 ### Independent task verifiers in Docker
 

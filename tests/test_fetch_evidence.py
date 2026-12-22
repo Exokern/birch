@@ -10,6 +10,42 @@ EVIDENCE = ROOT / "docs/evidence"
 
 
 class FetchEvidence(unittest.TestCase):
+    def test_joint_sampling_matches_the_saved_motion_check(self):
+        path = EVIDENCE / "fetch-motion.json"
+        data = load(path)
+        audit = load(EVIDENCE / "fetch-sampling.json")
+        self.assertEqual(audit["source_sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(set(audit["checked"]), set(data["models"]))
+        counts = {}
+        for name, records in audit["checked"].items():
+            rows = [r for group in data["models"][name]["heights"] for r in group]
+            traces = []
+            for field in ("end", "actions", "dense"):
+                groups = records[field]
+                self.assertEqual(list(map(len, groups)), [100] * 4)
+                self.assertLessEqual(set("".join(groups)), set("01"))
+                traces.append([int(x) for x in "".join(groups)])
+            end, commands, steps = traces
+            self.assertEqual(steps, [int(row[2] > 0 or row[3] > 0) for row in rows])
+            for a, b, c in zip(end, commands, steps, strict=True):
+                self.assertLessEqual(a, b)
+                self.assertLessEqual(b, c)
+            counts[name] = tuple(map(sum, traces))
+        self.assertEqual(
+            counts,
+            {
+                "initial": (177, 400, 400),
+                "previous": (0, 400, 400),
+                "learned": (0, 0, 0),
+                "final": (0, 0, 0),
+                "idle": (400, 400, 400),
+            },
+        )
+        coarse = audit["previous_command_peak_mm"]
+        dense = [row[2] for group in data["models"]["previous"]["heights"] for row in group]
+        self.assertTrue(all(0 < a <= b for a, b in zip(coarse, dense, strict=True)))
+        self.assertEqual([round(max(x), 3) for x in (coarse, dense)], [1.722, 6.853])
+
     def test_same_model_and_seeds_at_both_reset_heights(self):
         plan = load(EVIDENCE / "fetch-01-plan.json")
         self.assertEqual(len(plan["seeds"]), 50)

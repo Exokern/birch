@@ -370,7 +370,190 @@ def compare(case):
     }
 
 
+_DOCTOR_LEVELS = ("PASS", "WARN", "FAIL")
+_DOCTOR_CHECKS = {
+    "Action Quality",
+    "Feature Consistency",
+    "Temporal Consistency",
+    "Metadata & Format Compliance",
+    "Kinematic Feasibility",
+    "kinematics",
+    "Video Integrity",
+    "Episode Identity",
+    "Episode Health",
+    "Data Distribution",
+    "Training Readiness",
+    "Portability",
+    "Per-Episode Summary",
+    "Anomaly Detection",
+}
+
+
+def _action_coverage(version, notes, level, missing):
+    if version == "0.2.0" or missing == "unsupported":
+        return "unsupported"
+    if missing:
+        return missing
+    pattern = r"checking (\d+)/(\d+) action dims against kinematic limits\b"
+    dims = [m.groups() for s in notes if (m := re.match(pattern, s))]
+    if version != "0.3.0" or len(dims) != 1 or not (int(dims[0][0]) == int(dims[0][1]) > 0):
+        return "unverified"
+    return "review" if level else "reported"
+
+
+def _doctor_checks(doctor, gaps):
+    # A PASS headline can include skipped checks. Do not forward private diagnostics.
+    checks = doctor["checks"]
+    require(isinstance(checks, list) and checks, "missing Doctor results")
+    worst = _DOCTOR_LEVELS.index(doctor["overall_severity"])
+    issues = []
+    limits = "not_requested"
+    for index, check in enumerate(checks):
+        name, messages = check["name"], check["messages"]
+        require(
+            isinstance(messages, list) and isinstance(name, str) and name.strip(),
+            "invalid Doctor check",
+        )
+        notes = [m["message"].strip().lower() for m in messages]
+        level = max(_DOCTOR_LEVELS.index(item["severity"]) for item in (check, *messages))
+        worst = max(worst, level)
+        missing = None
+        if any("unknown check" in note for note in notes):
+            missing = "unsupported"
+        elif not notes or any(
+            not note
+            or re.search(
+                r"\bskip(?:ped|ping)?\b|units? mismatch|not checked|cannot check|partial subset",
+                note,
+            )
+            for note in notes
+        ):
+            missing = "skipped"
+        if missing:
+            gaps.append(f"doctor_check_{index}_{missing}")
+        if level:
+            label = name if name in _DOCTOR_CHECKS else "other"
+            issues.append({"index": index, "check": label, "severity": _DOCTOR_LEVELS[level]})
+        if name.strip().lower() in ("kinematic feasibility", "kinematics"):
+            require(limits == "not_requested", "duplicate kinematics result")
+            limits = _action_coverage(doctor["version"], notes, level, missing)
+            if limits in ("unsupported", "skipped", "unverified"):
+                gaps.append("action_limits")
+    return worst, issues, limits
+
+
+def _rdq_findings(rdq, gaps):
+    source = rdq["dataset"]
+    findings = []
+    require(
+        isinstance(rdq["findings"], list)
+        and isinstance(rdq["not_checked"], list)
+        and isinstance(source["features_not_checked"], dict),
+        "invalid rdq coverage",
+    )
+    for item in rdq["findings"]:
+        ids = item["episodes"]
+        require(
+            isinstance(ids, list) and all(type(i) is int and i >= 0 for i in ids),
+            "invalid episode list",
+        )
+        require(
+            item["severity"] in ("info", "warning", "critical")
+            and re.fullmatch(r"[A-Za-z0-9_.-]+", item["check"]),
+            "invalid rdq finding",
+        )
+        findings.append({k: item[k] for k in ("check", "severity", "episodes")})
+    exclusions = {"video.not_checked", "info.partial_read", "schema.features_not_checked"}
+    if (
+        rdq["not_checked"]
+        or source["features_not_checked"]
+        or any(f["check"] in exclusions for f in findings)
+    ):
+        gaps.append("rdq_skipped")
+    if rdq.get("expected", {}).get("findings_marked"):
+        gaps.append("rdq_expected_findings")
+    return findings
+
+
+def dataset_reports(rdq, doctor):
+    """Reconcile rdq and LeRobot Doctor reports from one local dataset snapshot."""
+    source, tool = rdq["dataset"], rdq["tool"]
+    require(
+        type(rdq["report_version"]) is int and rdq["report_version"] == 1 and tool["name"] == "rdq",
+        "expected an rdq v1 report",
+    )
+    path = source["path"]
+    require(
+        isinstance(path, str) and path.strip() and path == doctor["dataset_path"],
+        "reports must name the same local dataset",
+    )
+    gaps = []
+    for label, version, known in (
+        ("rdq", tool["version"], {"0.3.5"}),
+        ("doctor", doctor["version"], {"0.2.0", "0.3.0"}),
+    ):
+        require(re.fullmatch(r"\d+\.\d+\.\d+", version), "invalid tool version")
+        if version not in known:
+            gaps.append(label + "_untested_version")
+
+    def dimensions(blob, prefix):
+        counts = {k: blob[prefix + k] for k in ("frames", "episodes")}
+        require(all(type(n) is int and n > 0 for n in counts.values()), "invalid dataset counts")
+        require(finite(blob["fps"], "fps") > 0, "invalid frame rate")
+        fmt = blob["codebase_version"].removeprefix("v")
+        require(re.fullmatch(r"\d+\.\d+", fmt), "invalid format version")
+        return {**counts, "fps": blob["fps"], "format": fmt}
+
+    a, b = dimensions(source, ""), dimensions(doctor, "total_")
+    differences = [k for k in a if a[k] != b[k]]
+    findings = _rdq_findings(rdq, gaps)
+    worst, issues, limits = _doctor_checks(doctor, gaps)
+
+    # Coverage and severity are independent. A missing check cannot erase a failure.
+    worst = max([worst] + [("info", "warning", "critical").index(f["severity"]) for f in findings])
+    if differences:
+        status = "conflict"
+        next_step = (
+            "Reconcile shards, episode IDs and timestamps with the manifest before splitting."
+        )
+    elif gaps:
+        status = "incomplete"
+        next_step = (
+            "Verify the matching robot description, joint names, units and action semantics."
+            if "action_limits" in gaps
+            else "Inspect skipped work and tool versions in the original reports."
+        )
+    elif findings or worst:
+        status = "review"
+        next_step = (
+            "Review idle intervals and compare both training selections on one frozen holdout."
+            if any(f["check"] == "episodes.idle_padding" for f in findings) and worst < 2
+            else "Inspect the reported checks and affected episodes in the source recordings."
+        )
+    else:
+        status = "no_findings"
+        next_step = "Check remaining assumptions against original measurements before training."
+    return {
+        "status": status,
+        "differences": differences,
+        "gaps": gaps,
+        "worst_finding": ("info" if findings else "none", "warning", "failure")[worst],
+        "next_step": next_step,
+        "rdq": {**a, "version": tool["version"], "findings": findings},
+        "doctor": {
+            **b,
+            "version": doctor["version"],
+            "headline": doctor["overall_severity"],
+            "issues": issues,
+            "action_limits": limits,
+        },
+        "measured_joint_motion": "unverified",
+        "scope": "Reported checks only. Verify the revision and units. Preserve flagged episodes.",
+    }
+
+
 COMMANDS = {
+    "dataset-reports": (dataset_reports, ("rdq", "doctor")),
     "compare": (compare, ("case",)),
     "fit": (fit, ("drives",)),
     "latch": (
