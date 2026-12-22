@@ -22,7 +22,7 @@ Use the recorder's **Episodes** view or an existing visualizer. Review frames an
 
 ## Example of a failed independence assumption
 
-The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.4.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
+The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.5.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
 
 ## Export
 
@@ -32,4 +32,4 @@ Use `birch export PROJECT NEW_DATASET` with the learning extra. Set `--fps` only
 
 ## Materialize the training split
 
-For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.4.0/docs/edge.md).
+For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.5.0/docs/edge.md).

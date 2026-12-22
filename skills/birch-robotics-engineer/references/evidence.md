@@ -49,7 +49,13 @@ Use `depends_on` for each claim whose validity changes with another fact. For in
 }
 ```
 
-Trial bases are `documentation`, `calculation`, `simulation`, `bench` and `operation`. Update the goal if the user's actual acceptance target changes. Use the full JSON status for decisions. A Markdown summary is a convenience for the operator. The `impact` report estimates retest scope from declared dependencies. Missing dependencies do not imply unaffected behavior.
+Trial bases are `documentation`, `calculation`, `simulation`, `observation`, `bench` and `operation`. Update the goal if the user's actual acceptance target changes. Use the full JSON status for decisions. A Markdown summary is a convenience for the operator. The `impact` report estimates retest scope from declared dependencies. Missing dependencies do not imply unaffected behavior.
+
+## Reuse a tested model
+
+Keep the report in `trial.file`. In `trial.artifacts`, map each tested file under `evidence/` (such as `evidence/export/policy.onnx` and its runner) to its lowercase SHA-256 from the test. Verify the bytes stayed the same throughout that run. A missing file or a mismatch stops the new entry. On a later `status`, inspect `changed_artifacts`. Retest a replacement and record a new trial, preferably with a separate bundle. Older reports without pins cover only their recorded evidence.
+
+For BIRCH recordings, `status` follows saved decisions to review snapshots and captures, then checks linked measurements. It also checks the selected episodes and model of a `birch practice` run. Allow time to read linked files. Before training, run `birch audit PROJECT` with the optional companion. For a practice project, repeat `birch practice PROJECT --verify`. A matching file alone cannot prove task success.
 
 ## Storage and integrity
 

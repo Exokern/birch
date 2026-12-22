@@ -235,6 +235,42 @@ class Project(unittest.TestCase):
             self.update(facts, ok=False)
         self.assertEqual(self.cli("status")["revision"], 0)
 
+    def test_export_recheck_follows_pinned_files_without_changing_the_robot(self):
+        import hashlib
+
+        model = self.db / "evidence" / "policy.onnx"
+        model.write_bytes(b"model-A")
+        original = hashlib.sha256(model.read_bytes()).hexdigest()
+        trial = {
+            "goal": "Compare held-out predictions",
+            "basis": "calculation",
+            "result": "within tolerance",
+            "file": "evidence/record.txt",
+            "artifacts": {"evidence/policy.onnx": original},
+        }
+        for bad in ([], {}, {"../policy.onnx": original}, {"evidence/policy.onnx": "0" * 64}):
+            with self.subTest(artifacts=bad):
+                self.update({}, trial=dict(trial, artifacts=bad), ok=False)
+        self.assertEqual(self.cli("status")["revision"], 0)
+        before = self.update({}, trial=trial)
+        self.assertEqual(before["trials"][-1]["status"], "documented")
+        model.write_bytes(b"model-B")
+        changed = self.cli("status")
+        self.assertEqual(changed["facts"], before["facts"])
+        self.assertEqual(changed["revision"], before["revision"])
+        self.assertEqual(changed["trials"][-1]["status"], "stale")
+        self.assertIn("artifact_changed", changed["trials"][-1]["review"])
+        self.assertEqual(changed["trials"][-1]["changed_artifacts"], ["evidence/policy.onnx"])
+        model.unlink()
+        self.assertEqual(self.cli("status")["trials"][-1]["status"], "stale")
+        external = self.root / "other.onnx"
+        external.write_bytes(b"model-A")
+        model.symlink_to(external)
+        self.assertEqual(self.cli("status")["trials"][-1]["status"], "stale")
+        model.unlink()
+        model.write_bytes(b"model-A")
+        self.assertEqual(self.cli("status"), before)
+
     def test_scope_conflict_stale_writers_and_reinitialization_are_rejected(self):
         self.update({"arm": {"source": "reported", "value": "FR5"}})
         for args in ({"base": 0}, {"project": "other"}, {"demo": False}, {"authority": "motion"}):

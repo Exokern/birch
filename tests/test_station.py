@@ -161,6 +161,50 @@ class StationTests(unittest.TestCase):
                 s.decide(key, decision, tags, "")
         self.assertEqual(s.state, "review")
 
+    def test_lost_decision_is_not_a_pending_review_after_restart(self):
+        s = self.open()
+        review = self.take(s)
+        s.decide(review["id"], "failed", {}, "")
+        pending = self.take(s)
+        s.close()
+        directory = self.root / "evidence/episodes/000001"
+        (directory / "decision.json").unlink()
+        resumed = self.open()
+        self.assertEqual(resumed.review["id"], pending["id"])
+        resumed.decide(pending["id"], "keep", {}, "")
+        self.assertEqual(resumed.state, "idle")
+        self.assertFalse((directory / "decision.json").exists())
+        self.assertEqual(resumed.library()[-1]["decision"], "unverified")
+
+    def test_lost_folder_does_not_recycle_an_episode_number(self):
+        s = self.open()
+        review = self.take(s)
+        s.decide(review["id"], "failed", {}, "")
+        s.close()
+        (self.root / "evidence/episodes/000001").rename(self.root / "backup")
+        resumed = self.open()
+        self.assertEqual(self.take(resumed)["id"], "000002")
+        self.assertEqual(resumed.library()[0]["decision"], "unverified")
+
+    def test_changed_capture_is_visible_at_handoff_even_after_later_trials(self):
+        from exokern_birch import station
+
+        s = self.open()
+        review = self.take(s)
+        s.decide(review["id"], "keep", {}, "")
+        for _ in range(6):
+            review = self.take(s)
+            s.decide(review["id"], "keep", {}, "")
+        (self.root / "evidence/episodes/000001/capture.mcap").write_bytes(b"changed")
+        with patch.object(project, "checked_decision", side_effect=AssertionError("read old take")):
+            station.context(self.root)
+        state = project.status(self.root, *project.read(self.root)[:2])
+        self.assertEqual(state["trials"][0]["review"], ["recording_changed"])
+        self.assertTrue(all(t["status"] == "documented" for t in state["trials"][1:]))
+        summary = project.markdown(state)
+        self.assertIn("000001", summary)
+        self.assertIn("recording_changed", summary)
+
     def test_large_disk_reserve_blocks_recording(self):
         self.profile.reserve_mb = 10**12
         s = self.open()
@@ -195,3 +239,6 @@ class StationTests(unittest.TestCase):
             {"previous": last, "event": e, "digest": hashlib.sha256(project.encode(e)).hexdigest()},
         )
         self.assertTrue(s.library()[0]["context_changed"])
+        status = project.status(self.root, *project.read(self.root)[:2])
+        self.assertEqual(status["trials"][0]["status"], "stale")
+        self.assertIn("context_changed", status["trials"][0]["review"])

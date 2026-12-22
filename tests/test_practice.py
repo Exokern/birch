@@ -1,6 +1,9 @@
 """A complete simulation with original episodes, independent labels and unseen transfers."""
 
 import importlib.util
+import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 from exokern_birch.skill.scripts import project
+from support import SKILL
 
 from exokern_birch.curation import audit
 
@@ -83,10 +87,74 @@ class Practice(unittest.TestCase):
                 practice.render_trial(
                     dest, Path(name) / "large.mcap", 1, "nearest", offset_mm=[6000.0, 0.0]
                 )
+            # Reopen from the portable skill. Reading a report alone cannot validate its inputs.
+            self.check_saved_run(dest, result)
             with (dest / "evidence/model.npz").open("ab") as fp:
                 fp.write(b"changed")
             with self.assertRaisesRegex(ValueError, "model"):
                 practice.verify(dest)
+
+    def check_saved_run(self, dest, result):
+        from exokern_birch import practice
+
+        def resume(*flags):
+            return subprocess.check_output(
+                [
+                    sys.executable,
+                    "-I",
+                    str(SKILL / "scripts/project.py"),
+                    "status",
+                    str(dest),
+                    *flags,
+                ],
+                text=True,
+            )
+
+        def stale():
+            state = json.loads(resume())
+            self.assertEqual(state["authority"], "none")
+            return {t["file"]: t["review"] for t in state["trials"] if t["status"] == "stale"}
+
+        baseline = resume("--history")
+        self.assertEqual(stale(), {})
+        episode = result["takes"][0]
+        folder = f"evidence/episodes/{episode}"
+        decision = f"{folder}/decision.json"
+        outcome = f"evidence/outcomes/{episode}.json"
+        report = "evidence/practice.json"
+        for name, expected in (
+            ("evidence/model.npz", {report}),
+            (f"{folder}/capture.mcap", {decision, outcome, report}),
+            (f"{folder}/review.json", {decision, outcome, report}),
+            (decision, {decision, outcome, report}),
+            (outcome, {outcome, report}),
+            (report, {report}),
+        ):
+            with self.subTest(file=name):
+                path = dest / name
+                original = path.read_bytes()
+                try:
+                    if name.endswith(".npz"):
+                        with np.load(path, allow_pickle=False) as data:
+                            weights = data["weights"].copy()
+                        weights[0, :] *= 0.97
+                        np.savez(path, weights=weights)
+                    elif name.endswith(".mcap"):
+                        other = dest / "evidence/episodes" / result["takes"][2]
+                        path.write_bytes((other / "capture.mcap").read_bytes())
+                    else:
+                        path.unlink()
+                    affected = stale()
+                    self.assertEqual(set(affected), expected)
+                    self.assertTrue(all(affected.values()))
+                    with self.assertRaises(ValueError):
+                        practice.verify(dest)
+                    if name.endswith(".mcap"):
+                        self.assertIn(episode, resume("--markdown"))
+                finally:
+                    path.write_bytes(original)
+        (dest / "notes.txt").write_text("Review later")
+        self.assertEqual(resume("--history"), baseline)
 
     def test_outside_training_workspace_requires_new_demonstrations(self):
         from exokern_birch import practice

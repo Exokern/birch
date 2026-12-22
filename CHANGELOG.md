@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Reopen a recording project with `birch project status PROJECT` or the portable skill. Trace changed recordings, reviews, decisions, measurements and the practice model to affected results. See the [replay checks](docs/validation.md#reopening-a-recorded-project).
+- Keep lost decisions visible and excluded. Preserve episode numbers after a folder disappears. Reject incomplete review snapshots before training.
+- Link a [trial to its tested files](skills/birch-robotics-engineer/references/evidence.md#reuse-a-tested-model) so a different export or runner calls for a fresh check.
+
 ## 1.4.0
 
 - Compare a shorter ACT execution interval against the original checkpoint and a stationary control on the same PushT starts. Use `birch compare-pusht --act-execute N` for evaluation and `birch verify-pusht` to check the recorded actions.

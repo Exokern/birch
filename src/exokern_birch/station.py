@@ -16,38 +16,17 @@ from mcap.exceptions import McapError
 
 from .skill.scripts import project
 from .skill.scripts.engineer import read_json, require
+from .skill.scripts.project import file_hash
 from .streams import Capture, Profile, Sample, validate
 
 EPISODES = "evidence/episodes"
 
 
-def file_hash(path: Path):
-    require(path.is_file() and not path.is_symlink(), "missing recording or unsafe link")
-    before = path.stat()
-    h = sha256()
-    count = 0
-    with path.open("rb") as fp:
-        for block in iter(lambda: fp.read(1024 * 1024), b""):
-            h.update(block)
-            count += len(block)
-    after = path.stat()
-    require(
-        count == before.st_size == after.st_size
-        and before.st_dev == after.st_dev
-        and before.st_ino == after.st_ino
-        and before.st_mtime_ns == after.st_mtime_ns
-        and not path.is_symlink(),
-        f"{path.name} was incomplete or changed during reading. Verify a complete local copy.",
-    )
-    return h.hexdigest()
-
-
 def context(root):
     meta, events, head = project.read(root)
-    record = project.status(root, meta, events)
-    # Only compare technical facts. Logging trials must not invalidate earlier episodes.
-    technical = {"facts": record["facts"], "goal": record["goal"]}
-    return meta, events, head, sha256(project.encode(technical)).hexdigest()
+    # Starting a new recording must not read the old video files.
+    record = project.status(root, meta, events, include_trials=False)
+    return meta, events, head, project.context_hash(record)
 
 
 def folder(root: Path, key: str):
@@ -69,17 +48,23 @@ def evidence_index(events):
     return {e["trial"]["file"]: e["trial"]["sha256"] for e in events if "trial" in e}
 
 
+def indexed_episodes(index):
+    return {m[1] for path in index if (m := project.EPISODE_FILE.fullmatch(path))}
+
+
+def episode_keys(root, index):
+    """Include recorded decisions lost from disk and files awaiting indexing."""
+    directory = folder(root, "000001").parent
+    return indexed_episodes(index) | {p.parent.name for p in directory.glob("*/decision.json")}
+
+
 def verified_take(root, key, *, index=None):
     path = folder(root, key)
     if index is None:
         index = evidence_index(project.read(root)[1])
     rel = f"{EPISODES}/{key}/decision.json"
-    require(not (root / rel).is_symlink(), "decision link rejected")
-    data = (root / rel).read_bytes()
-    require(sha256(data).hexdigest() == index.get(rel), "decision not indexed or changed")
-    record = read_json(data)
-    require(record["id"] == key, "wrong recording")
-    require(file_hash(path / "capture.mcap") == record["sha256"], "recording changed")
+    record = project.checked_decision(root, key, index.get(rel))
+    require(record["sha256"] is not None, "recording missing")
     return record, path / "capture.mcap"
 
 
@@ -89,24 +74,13 @@ def library(root: Path, *, check_file=file_hash):
     _, events, _, current = context(root)
     index = evidence_index(events)
     records = []
-    for item in sorted((root / EPISODES).glob("*/decision.json"), reverse=True):
-        key = item.parent.name
-        directory = folder(root, key)
+    for key in sorted(episode_keys(root, index), reverse=True):
         try:
             rel = f"{EPISODES}/{key}/decision.json"
-            require(project.digest(root, rel) == index.get(rel), "unindexed or changed decision")
-            rec = load_record(directory / "decision.json")
-            require(rec["id"] == key, "wrong recording")
-            if rec.get("sha256"):
-                require(
-                    check_file(directory / "capture.mcap") == rec["sha256"], "recording changed"
-                )
-            review = load_record(directory / "review.json")
-            require(all(rec[k] == v for k, v in review.items()), "review changed")
+            rec = project.checked_decision(root, key, index.get(rel), check_file=check_file)
         except (OSError, ValueError, TypeError, KeyError):
             records.append({"id": key, "decision": "unverified", "excluded": ["integrity"]})
             continue
-        require(rec["id"] == key, "inconsistent episode ID")
         records.append(
             dict(rec, context_changed=current != rec["context"], outcome=resolve(root, rec, index))
         )
@@ -189,9 +163,15 @@ class Station:
             raise
 
     def recover(self):
+        indexed = None
         for start in sorted((self.root / EPISODES).glob("*/start.json")):
             directory = folder(self.root, start.parent.name)
             if (directory / "decision.json").exists():
+                continue
+            # A lost decision is an integrity issue, not a second chance to relabel a take.
+            if indexed is None:
+                indexed = indexed_episodes(evidence_index(project.read(self.root)[1]))
+            if directory.name in indexed:
                 continue
             report = directory / "review.json"
             if not report.exists():
@@ -264,6 +244,7 @@ class Station:
             )
             meta, events, _, fingerprint = context(self.root)
             existing = [int(d.name) for d in (self.root / EPISODES).iterdir() if d.name.isdecimal()]
+            existing.extend(map(int, indexed_episodes(evidence_index(events))))
             key = f"{max(existing, default=0) + 1:06d}"
             directory = folder(self.root, key)
             directory.mkdir(mode=0o700)

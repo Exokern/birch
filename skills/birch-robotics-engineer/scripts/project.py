@@ -5,6 +5,7 @@ import json
 import os
 import re
 import tempfile
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from hashlib import sha256
 from html import escape
@@ -233,7 +234,28 @@ def initialize(root, args):
     )
 
 
-def digest(root, filename):
+def file_hash(path: Path):
+    require(path.is_file() and not path.is_symlink(), "missing recording or unsafe link")
+    before = path.stat()
+    h = sha256()
+    count = 0
+    with path.open("rb") as fp:
+        for block in iter(lambda: fp.read(1024 * 1024), b""):
+            h.update(block)
+            count += len(block)
+    after = path.stat()
+    require(
+        count == before.st_size == after.st_size
+        and before.st_dev == after.st_dev
+        and before.st_ino == after.st_ino
+        and before.st_mtime_ns == after.st_mtime_ns
+        and not path.is_symlink(),
+        f"{path.name} was incomplete or changed during reading. Verify a complete local copy.",
+    )
+    return h.hexdigest()
+
+
+def evidence_path(root, filename):
     require(text(filename), "evidence file required")
     rel = Path(filename)
     require(
@@ -245,11 +267,123 @@ def digest(root, filename):
         path = path / part
         require(not path.is_symlink(), "evidence symlink rejected")
     require(path.is_file() and path.stat().st_size > 0, "need a nonempty evidence file")
-    digest = sha256()
-    with path.open("rb") as stream:
-        for block in iter(lambda: stream.read(1048576), b""):
-            digest.update(block)
-    return digest.hexdigest()
+    return path
+
+
+def digest(root, filename):
+    return file_hash(evidence_path(root, filename))
+
+
+EPISODE_FILE = re.compile(r"evidence/episodes/([0-9]{6,10})/decision\.json")
+OUTCOME_FILE = re.compile(r"evidence/outcomes/([0-9]{6,10})\.json")
+DECISION_FIELDS = {"decision", "tags", "note", "signals_accepted", "exportable"}
+
+
+def context_hash(record):
+    # Additional trials do not change the hardware or the current task.
+    technical = {"facts": record["facts"], "goal": record["goal"]}
+    return sha256(encode(technical)).hexdigest()
+
+
+def recorded_json(root, filename, expected):
+    require(expected is not None, "unindexed record")
+    path = evidence_path(root, filename)
+    data = path.read_bytes()
+    require(sha256(data).hexdigest() == expected, f"unindexed or changed {path.name}")
+    obj = read_json(data)
+    require(isinstance(obj, dict), "expected a JSON object")
+    return obj
+
+
+class LinkChanged(ValueError):
+    """A linked file was missing, unreadable or inconsistent with its recorded value."""
+
+
+@contextmanager
+def checking(kind):
+    try:
+        yield
+    except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
+        raise LinkChanged(f"{kind}_changed") from exc
+
+
+def checked_decision(root, key, expected, *, check_file=file_hash):
+    """Follow a saved decision to the complete review and actual capture, without decoding it."""
+    require(re.fullmatch("[0-9]{6,10}", key), "invalid episode ID")
+    folder = f"evidence/episodes/{key}"
+    with checking("decision"):
+        record = recorded_json(root, f"{folder}/decision.json", expected)
+        require(record["id"] == key and "sha256" in record, "wrong recording")
+    with checking("review"):
+        review = {k: v for k, v in record.items() if k not in DECISION_FIELDS}
+        # The recorder wrote this exact snapshot via append(). Stream the file as-is.
+        require(
+            digest(root, f"{folder}/review.json") == sha256(encode(review)).hexdigest(),
+            "review changed",
+        )
+    with checking("recording"):
+        if record["sha256"] is not None:
+            capture = evidence_path(root, f"{folder}/capture.mcap")
+            require(check_file(capture) == record["sha256"], "recording changed")
+        else:
+            require(not record["signals_accepted"], "missing recording")
+    return record
+
+
+def check_trial_links(root, result):
+    """Recheck recorder links in history order. An unrelated note cannot invalidate a take."""
+    context = context_hash(result)
+    recordings = {}
+    measured = set()
+    for trial in result["trials"]:
+        path = trial["file"]
+        decision = EPISODE_FILE.fullmatch(path)
+        outcome = OUTCOME_FILE.fullmatch(path)
+        if decision:
+            key = decision[1]
+            recordings.pop(key, None)
+            measured.discard(key)
+        if outcome:
+            measured.discard(outcome[1])
+        if trial["status"] != "documented":
+            continue
+        problems = trial["review"]
+        try:
+            if decision:
+                record = checked_decision(root, key, trial["sha256"])
+                if record["project"] != result["project"] or record["context"] != context:
+                    problems.append("context_changed")
+                elif record["sha256"] is not None:
+                    recordings[key] = record["sha256"]
+            elif outcome:
+                key = outcome[1]
+                data = recorded_json(root, path, trial["sha256"])
+                if (
+                    key not in recordings
+                    or data["episode"] != key
+                    or data["capture_sha256"] != recordings[key]
+                ):
+                    problems.append(f"episode:{key}")
+                else:
+                    measured.add(key)
+            elif path == "evidence/practice.json" and result["demo"]:
+                report = recorded_json(root, path, trial["sha256"])
+                if report["context"] != context:
+                    problems.append("context_changed")
+                for key in report["takes"]:
+                    if key not in measured:
+                        problems.append(f"episode:{key}")
+                with checking("model"):
+                    require(
+                        digest(root, "evidence/model.npz") == report["model_sha256"],
+                        "model changed",
+                    )
+        except LinkChanged as exc:
+            problems.append(str(exc))
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            problems.append("linked_evidence_changed")
+        if problems:
+            trial["status"] = "stale"
 
 
 def updated(root, event, meta, rev):
@@ -295,6 +429,7 @@ def updated(root, event, meta, rev):
             set(trial)
             <= {
                 "goal",
+                "artifacts",
                 "basis",
                 "result",
                 "file",
@@ -313,6 +448,18 @@ def updated(root, event, meta, rev):
             all(text(trial[k]) for k in ("countercheck", "uncertainty", "versions") if k in trial),
             "invalid trial detail",
         )
+        if "artifacts" in trial:
+            files = trial["artifacts"]
+            require(isinstance(files, dict) and files, "provide artifact paths and SHA-256 digests")
+            for name, expected in files.items():
+                require(
+                    name == Path(name).as_posix()
+                    and name != trial["file"]
+                    and isinstance(expected, str)
+                    and re.fullmatch("[0-9a-f]{64}", expected)
+                    and digest(root, name) == expected,
+                    "artifact missing or different from the tested file",
+                )
     records = list(changes.values()) + ([event["trial"]] if "trial" in event else [])
     for item in records:
         deps = item.get("depends_on", [])
@@ -369,7 +516,7 @@ def read(root):
     return meta, events, previous
 
 
-def status(root, meta, events):
+def status(root, meta, events, *, include_trials=True):
     current = {}
     steps, proof, required, watched = evidence_plan(meta)
     last_goal = 0
@@ -383,23 +530,32 @@ def status(root, meta, events):
                 out[k] = event[k]
         for key, field in event.get("changes", {}).items():
             current[key] = dict(field, revision=rev)
-        if "trial" in event:
+        if include_trials and "trial" in event:
             trials.append(dict(event["trial"], revision=rev))
     cache = {}
     active = set()
     facts = {}
 
+    def fingerprint(filename):
+        if filename not in cache:
+            try:
+                cache[filename] = digest(root, filename)
+            except (ValueError, OSError):
+                cache[filename] = None
+        return cache[filename]
+
     def evaluate(item, required, optional):
         problems = []
-        if "file" in item:
-            filename = item["file"]
-            if filename not in cache:
-                try:
-                    cache[filename] = digest(root, filename)
-                except (ValueError, OSError):
-                    cache[filename] = None
-            if cache[filename] != item.get("sha256"):
-                problems.append("evidence_changed")
+        if "file" in item and fingerprint(item["file"]) != item.get("sha256"):
+            problems.append("evidence_changed")
+        changed = [
+            name
+            for name, expected in item.get("artifacts", {}).items()
+            if fingerprint(name) != expected
+        ]
+        if changed:
+            problems.append("artifact_changed")
+            item = dict(item, changed_artifacts=changed)
         for dep in sorted(
             set(required) | set(item.get("depends_on", [])) | (set(optional) & current.keys())
         ):
@@ -439,6 +595,8 @@ def status(root, meta, events):
         if last_goal > trial["revision"]:
             trial["status"] = "stale"
             trial["review"].append("goal")
+    if trials:
+        check_trial_links(root, out)
     out["next"] = None
     out["steps"] = []
     if meta["track"] == "unboxing":
@@ -504,6 +662,17 @@ def markdown(result):
         for k, info in sorted(result["facts"].items()):
             lines.append(f"| {k} | {cell(info['value'])} | {info['source']} · {info['status']} |")
     if result["trials"]:
+        stale = [t for t in result["trials"] if t["status"] == "stale"]
+        if stale:
+            title = "Erneut prüfen" if de else "Recheck"
+            lines += ["", f"## {title} · {len(stale)}", ""]
+            for item in stale[:5]:
+                notes = item["review"] + item.get("changed_artifacts", [])
+                lines.append(f"- {cell(item['file'])} · {', '.join(map(cell, notes[:5]))}")
+            if len(stale) > 5:
+                lines.append(
+                    "Alle Einträge im JSON-Status." if de else "See JSON status for all entries."
+                )
         lines += ["", "## Letzte Prüfungen" if de else "## Latest checks", ""]
         for item in result["trials"][-5:]:
             lines.append(

@@ -204,6 +204,35 @@ class Curation(LibraryCase):
         for e in a["episodes"]:
             self.assertIn("integrity", e["excluded"])
 
+    def test_an_empty_or_incomplete_review_cannot_admit_a_recording(self):
+        from exokern_birch.station import library, verified_take
+
+        self.add("A")
+        take = self.root / "evidence/episodes/000001"
+        saved = (take / "review.json").read_bytes()
+        for review in (b"{}", b'{"id":"000001"}'):
+            with self.subTest(review=review):
+                (take / "review.json").write_bytes(review)
+                self.assertEqual(self.audit()["selected"], [])
+                self.assertIn("integrity", library(self.root)[0]["excluded"])
+                with self.assertRaisesRegex(ValueError, "review"):
+                    verified_take(self.root, "000001")
+        (take / "review.json").write_bytes(saved)
+        self.assertEqual(self.audit()["selected"], ["000001"])
+
+    def test_a_lost_decision_is_reported_and_only_its_take_is_excluded(self):
+        from exokern_birch.station import library
+
+        self.add("A")
+        self.add("B", shift=0.3)
+        (self.root / "evidence/episodes/000001/decision.json").unlink()
+        result = self.audit()
+        self.assertEqual(result["selected"], ["000002"])
+        for rows in (result["episodes"], library(self.root)):
+            by_id = {row["id"]: row for row in rows}
+            self.assertIn("000001", by_id)
+            self.assertIn("integrity", by_id["000001"]["excluded"])
+
     def test_derived_targets_require_a_separate_decision(self):
         self.profile.action_kind = "derived"
         self.profile.derivation = "Future pose reconstruction, test only"

@@ -7,7 +7,7 @@ import numpy as np
 from mcap.exceptions import McapError
 
 from .outcomes import resolve
-from .station import EPISODES, context, evidence_index, folder, load_record, verified_take
+from .station import context, episode_keys, evidence_index, verified_take
 from .streams import Profile, capture_info, require, samples
 
 
@@ -138,20 +138,16 @@ def audit(root, profile=None, *, allow_derived=False):
     good = []
     rows = []
     current = {}
-    for entry in sorted((root / EPISODES).glob("*/decision.json")):
-        key = entry.parent.name
+    for key in sorted(episode_keys(root, index)):
         row = {"id": key, "excluded": []}
         rows.append(row)
         try:
-            directory = folder(root, key)
             rec, path = verified_take(root, key, index=index)
             require(
                 rec["project"] == meta["project"]
                 and ((rec["origin"] == "simulation") == meta["demo"]),
                 "wrong project",
             )
-            before = load_record(directory / "review.json")
-            require(all(rec[k] == v for k, v in before.items()), "review changed")
             p = Profile.model_validate(rec["profile"])
             rec["context_changed"] = rec["context"] != now
             rec["outcome"] = resolve(root, rec, index)

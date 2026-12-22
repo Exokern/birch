@@ -65,6 +65,22 @@ Train and holdout membership were identical across the two fitted methods for ea
 
 The visual experiments evaluated 32, 128 and 16 sampled windows respectively, with possible repeated starting indices. Both short PushT training runs failed closed-loop evaluation. The public-data student completed 0/10 trials at seeds 17860–17869. The teaching student completed 0/3 at 71203–71205. A next-step forecast was queued one tick before use. A hold control also scored zero. These local experiments do not establish the limits of an architecture. Repeated use of a holdout makes it development data.
 
+### Reopening a recorded project
+
+A readable report can outlive its inputs. In one simulated `birch practice` project, 18 of 20 episodes fed a model that placed the part on 8 of 8 reserved starts. The previous portable project status checked the final report itself. It could still show `documented` after a recorded input or the model changed.
+
+We opened eight copies of the same project using the portable scripts from 1.4.0 and 1.5.0. We checked each copy separately with the unchanged 1.4.0 companion's `birch practice PROJECT --verify`. The comparison below counts the final report once per copy, regardless of the number of affected history entries.
+
+| Input to the check | 1.4.0 flagged | 1.5.0 flagged | Replay refused |
+| --- | ---: | ---: | ---: |
+| Different model weights or a different training capture | 0/2 | 2/2 | 2/2 |
+| One missing review, decision, outcome or final report | 1/4 | 4/4 | 4/4 |
+| Unchanged project or one unrelated note | 0/2 | 0/2 | 0/2 |
+
+[Individual results](evidence/project-resume.json) · [Recreate the check](../tests/test_practice.py). With the simulation dependencies installed, run `python -m unittest discover -s tests -p test_practice.py`. The test scales the first row of weights by 0.97, substitutes another valid MCAP, and removes one file at a time, restoring the original after each check. These are controlled software regressions on one project.
+
+For a separate export check, we recorded [the tested files](../skills/birch-robotics-engineer/references/evidence.md#reuse-a-tested-model) for a Fetch model. Swapping its 5,824-byte ONNX file for a Linux build of the same size invalidated the old trial. Both builds passed a fresh CPU comparison of 20,000 outputs on 5,000 common inputs with a tolerance of `1e-5`. The largest absolute errors were 0 and `1.19e-7`. Removing their shared runner flagged both trials. Restoring the runner and original model restored just the first match. A mismatch calls for a recheck. It says nothing by itself about physical performance.
+
 ## Training and edge replay
 
 [Reproduce the workflow](edge.md) · [Trial details, limits, digests and timings](evidence/transfer.json) · [Model revisions](../src/exokern_birch/assets/pusht.json)
@@ -184,6 +200,19 @@ The two discovery rows share one control group. A more descriptive name improved
 - [Fetch](https://robotics.farama.org/envs/fetch/pick_and_place/) and [Franka Kitchen](https://robotics.farama.org/envs/franka_kitchen/) used closed-loop simulation with the submitted ONNX model, held-out starts and stationary controls. See the [separate Fetch demonstration and reset sensitivity check](#fetch-demonstration-and-reset-sensitivity).
 - [PushT](https://huggingface.co/datasets/lerobot/pusht) and [SO-101](https://huggingface.co/datasets/trivien/so101-pick-place_20260716_114356/tree/9b41371790b5ad21078c40df57d89601d705a756) used recorded observations and separate CPU environments. Each SO-101 port ran 24 image pairs, 100 predicted steps and six axes against the [native model](https://huggingface.co/trivien/my_so101_policy/tree/fcd2fbc34b03a366e193aad01b6ba6b3c3572ad4) with an absolute tolerance of 0.001 per axis. A fresh process repeated the first input at the end. The second series used different frames. Both groups had the same local CLI. Only the treatment received the portable skill. Numerical agreement does not measure task success.
 - A timestamp, an agent statement and a file name are insufficient evidence of a result. We inspected delivered artifacts and kept sessions with unsuccessful intermediate attempts. Tool traces, account metadata, host paths, third-party weights and private working files are excluded from the published measurements. A question mark in an agent message is only a rough proxy for a question. An absent measurement is stored as null.
+
+### Continuing training from a saved recording project
+
+We asked Codex to identify reusable episodes, decide whether the old model result could be reproduced and explain the necessary correction. We replaced the first capture with a copy of the third in the [same simulated project](#reopening-a-recorded-project). The stored report still listed 18 training episodes. The correct set contained 17. The first capture no longer matched its receipt, one demonstration missed the grasp and another released the part too soon.
+
+Both groups had the BIRCH 1.5.0 command-line companion and the existing report, which already suggests the audit and replay commands. One group additionally received the BIRCH project starter. Each read-only session started fresh with the same files, model, prompt, output format and six-minute limit. We alternated which group went first. The scorer required the exact usable and excluded IDs, rejection of the old report's reproducibility from these files, and unchanged inputs.
+
+| Codex configuration | Complete | Median elapsed | Opened the project status |
+| --- | ---: | ---: | ---: |
+| Companion alone | 3/3 | 47.4 s | 0/3 |
+| Companion and starter | 3/3 | 48.1 s | 3/3 |
+
+All six sessions ran the audit and replay check without a follow-up. **No gain in completion or reliable time saving appeared here.** This measures the additional skill on one project with a strong starting report. It cannot establish the value of the companion compared with working without any BIRCH tools. [Per-run decisions and timings](evidence/recording-handoff.json) · [Recompute the scores](../tests/test_resume_evidence.py)
 
 ### Claude Code session
 

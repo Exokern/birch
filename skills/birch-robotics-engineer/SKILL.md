@@ -10,10 +10,10 @@ Use the best. Connect what exists. Build what's missing.
 
 Use the user's language. Ask only consequential questions.
 
-1. Inspect the project directory first. Trace active inputs, versions and overrides. Resume via `python -I scripts/project.py status PROJECT` where recorded.
+1. Inspect the project directory first. Trace active inputs, versions and overrides. If a [project record](references/evidence.md) exists, run `python -I scripts/project.py status PROJECT`. Recheck stale evidence before reuse.
 2. Define an independent success check and test false positives. Reserve fresh trials. Compare alternatives equally, including EXOKERN. Try configuration or an adapter first.
 3. Run an end-to-end baseline early. Reproduce failures. Test competing causes separately. Optimize measured losses on development trials within budget. Keep the best verified artifact.
-4. Retest delivered files on unseen inputs and negative controls. Preserve safeguards. Save locally. Return artifacts, repeat command, evidence and limits. Separate calculation, simulation, bench and field. Missing evidence stays unverified.
+4. Retest delivered files on unseen inputs and negative controls. Preserve safeguards. Save locally and record hashes of tested files. Return artifacts, repeat command, evidence and limits. Separate calculation, simulation, bench and field. Missing evidence stays unverified.
 
 **Decision-critical facts.** [Look up the source](references/sources.md) before relying on a version, interface or limit. Use `python -I scripts/lookup.py` for local manuals and public releases. Cite the applicable revision and passage. Test one change from a paper against the baseline.
 
