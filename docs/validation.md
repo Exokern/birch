@@ -26,7 +26,19 @@ These results describe software, supplied files and simulation. No physical robo
 | Does a mention identify the manual? | In the [247-page UR5e PDF](https://www.universal-robots.com/manuals/EN/PDF/SW5_23/user-manual-UR5e-PDF_online/710-965-00_UR5e_User_Manual_en_Global.pdf) the UR10e occurs on eleven lines. The first search treated all mentions alike. After the fix only UR5e with 5.23 reached review. UR10e, UR5, UR20 and a different version remained unresolved. A second check found two section numbers matching 5.2. Requiring a version label also kept a historical mention of 5.18 and USB 3.0 unresolved. Changing a test copy invalidated its project evidence. | Scans, multi-model manuals and footnotes still require visual review. |
 | Does the actual ROS library agree? | A [ROS docs server](https://github.com/riccardo-enr/ros2-docs-mcp/tree/619989ec9f025ece4f0e21a109bb88d3a98ec1c1) retrieved the [Jazzy reliability table](https://github.com/ros2/ros2_documentation/blob/79891ecc2ffa3196f69638568bbf5756044a57bb/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst#L142-L161). A one-page index returned one match for Jazzy and none for Humble. With explicit automatic liveliness, `rclpy.qos.qos_check_compatible` 7.1.13 agreed on all four publisher/subscriber combinations. | With system-default liveliness the same check gave three warnings and one incompatibility. No live topics were required. |
 
-These checks exercise retrieval and application. No comparison of agent accuracy with and without this lookup has been run.
+### External device questions
+
+**No measured improvement over Codex alone.** We selected ten questions from public robotics support threads. In each of three rounds, fresh Codex sessions (`gpt-6.3-astra`, medium) received the same ten excerpts in one request and the same 20 local references, including two PDFs. Tools ran offline and read-only. We rotated the installation order and changed the question order between rounds. The [questions, sources and scores](evidence/device-lookup.json) include the prompt, file hashes, cited ranges and session times.
+
+| Project | Factual review | Source locations | Both | Median per ten questions |
+| --- | ---: | ---: | ---: | ---: |
+| No skill | 30/30 | 30/30 | 30/30 | 63.826 s |
+| BIRCH 1.2.1 | 29/30 | 30/30 | 29/30 | 66.209 s |
+| BIRCH 1.3.0 | 30/30 | 30/30 | 30/30 | 67.205 s |
+
+The builder reviewed shuffled answers with session labels, citations and timings hidden. One 1.2.1 answer correctly diagnosed the FR3 mismatch on 5.6.0 but generalized server version 8 to `5.7.x`. The [manufacturer matrix](https://franka.de/fr3-compatibility-matrix) changes to 9 at 5.7.2. Scoring only the requested diagnosis would give all three groups 30/30. A [separate test](../tests/test_lookup_evidence.py) checks each cited file and range against fixed locations. A matching location alone cannot validate an answer.
+
+All six installed sessions retrieved the entry instructions. None of the three with 1.3.0 opened the full source guide or invoked `lookup.py`. This measures what the installed package changed when the relevant documents were already available. It leaves discovery on the web and the effect of using the script untested. There were only three sessions per group, with ten repeated questions.
 
 ### ROS and external integrations
 
