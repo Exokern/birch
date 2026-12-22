@@ -41,6 +41,7 @@ def inspect(folder, modules):
         "complete": True,
         "entries": 0,
         "bytes": 0,
+        "pdf_files": 0,
         "evidence": [],
         "findings": [],
         "skipped": [],
@@ -102,6 +103,10 @@ def inspect(folder, modules):
     def scan_file(path, siblings):
         name = path.name
         ext = path.suffix.lower()
+        if ext == ".pdf":
+            # Even the filename can contain private identifiers. Never parse a document on discovery.
+            report["pdf_files"] += 1
+            return
         if ext in (".step", ".stp"):
             hint(path, "cad", "step-file")
             return

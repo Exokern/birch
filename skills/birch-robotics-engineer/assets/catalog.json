@@ -14,7 +14,7 @@
     "kind": "engineering",
     "summary": "Choose tools and guide a robotics project from setup to evaluation.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "skills/birch-robotics-engineer/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -23,7 +23,7 @@
     "kind": "engineering",
     "summary": "Check recorded input delivery and identify affected capabilities.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "skills/robot-check/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -32,7 +32,7 @@
     "kind": "engineering",
     "summary": "Compare policy replays for deployment and offline edge inference.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "skills/robot-policy-deployment/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -41,7 +41,7 @@
     "kind": "engineering",
     "summary": "Test task outcomes independently of control software.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "skills/robot-task-verification/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -98,6 +98,17 @@
     "path": "skills/hf-cli/SKILL.md",
     "git_blob": "7082a7dff3cc389078970bb8df77a8e91799b9d0",
     "license_hint": "Apache-2.0"
+  },
+  {
+    "id": "huggingface/huggingface-papers",
+    "kind": "engineering",
+    "summary": "Look up research papers by arXiv ID, linked code, models and datasets.",
+    "repo": "huggingface/skills",
+    "ref": "a36995947892afcd42e27f168c9d9962f54ff273",
+    "path": "skills/huggingface-papers/SKILL.md",
+    "git_blob": "e65fc90acabc30208883238ec89a27c4cdc1b57e",
+    "license_hint": "Apache-2.0",
+    "requires_review_of": "Only approved public identifiers and queries. Check paper, repository and weights separately."
   },
   {
     "id": "NVIDIA/jetson-diagnostic",

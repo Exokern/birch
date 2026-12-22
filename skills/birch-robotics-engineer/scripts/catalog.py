@@ -112,6 +112,9 @@ def search(query, kind, remote):
         "roboter": "robot",
         "daten": "data",
         "greifer": "gripper",
+        "forschung": "research",
+        "studie": "paper",
+        "studien": "papers",
     }
     words = [terms.get(k, k) for k in query.casefold().split()]
     matches = [

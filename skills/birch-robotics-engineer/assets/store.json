@@ -4,7 +4,7 @@
     "kind": "task",
     "summary": "Check charging after a mobile robot reports docking.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "store/mobile-dock/robot_skill.yaml",
     "license_hint": "Apache-2.0"
   },
@@ -13,7 +13,7 @@
     "kind": "task",
     "summary": "Simulate a pick and place transfer in MuJoCo and test the settled part.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "examples/manifest/robot_skill.yaml",
     "license_hint": "Apache-2.0"
   },
@@ -22,7 +22,7 @@
     "kind": "task",
     "summary": "Test a keyed insertion with mirrored latch variants and independent readings.",
     "repo": "Exokern/birch",
-    "ref": "v1.2.1",
+    "ref": "v1.3.0",
     "path": "store/variant-latch/robot_skill.yaml",
     "license_hint": "Apache-2.0"
   },

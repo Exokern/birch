@@ -30,6 +30,8 @@ def adapt(goal, focus, source, target, scan, plan, reasons, checks, conflicts, d
         row["kind"] == "step-file" for row in scan["evidence"]
     ):
         checks.append("compare_design_to_delivery")
+    if goal in ("onboard", "diagnose") and scan.get("pdf_files"):
+        checks.append("review_local_document")
     issues = {row["issue"] for row in scan["findings"]}
     if "visual_without_collision" in issues and goal in (
         "simulate",
@@ -129,6 +131,10 @@ def context_steps(checks, plan, de):
         "visual_without_collision": (
             "A visible link has no local collision element. Inspect the expanded model, then compare contact with an independent depth measurement.",
             "Ein dargestelltes Bauteil hat lokal keine Kollisionsgeometrie. Prüfe das aufgelöste Modell und vergleiche den Kontakt mit einer unabhängigen Tiefenmessung.",
+        ),
+        "review_local_document": (
+            "Local PDFs found. Locate the relevant passage with lookup local in an approved document. Check the exact model and revision.",
+            "Lokale PDFs gefunden. Suche mit lookup local im freigegebenen Dokument nach der relevanten Stelle. Prüfe Modell und Versionsstand.",
         ),
         "compare_design_to_delivery": (
             (

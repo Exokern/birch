@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0
+
+- Look up local manual passages and public SDK versions. Check document identity and distinguish an ambiguous or incomplete search from a usable lead. See [reference checks and limits](docs/validation.md#versioned-reference-checks).
+- During onboarding and diagnosis, count candidate PDFs without automatically opening them. Find the pinned Hugging Face Papers skill for separate review. See the [source guide](skills/birch-robotics-engineer/references/sources.md).
+
 ## 1.2.1
 
 - Keep guided recording setup usable when a camera mount has no local camera definition. Show recorded and policy view names separately. Inspect action declarations and ONNX file names without loading weights or assuming the active configuration.

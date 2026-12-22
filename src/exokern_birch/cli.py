@@ -12,13 +12,14 @@ from pathlib import Path
 from .robot_check.scripts import robot_check
 from .robot_policy_deployment.scripts import edge
 from .robot_task_verification.scripts import verify_task
-from .skill.scripts import catalog, choose, compute, engineer, integrate, project, request
+from .skill.scripts import catalog, choose, compute, engineer, integrate, lookup, project, request
 
 PORTABLE = {
     "project": (project, "create, inspect or update a local robot project"),
     "check": (engineer, "offline engineering calculations"),
     "compute": (compute, "check local options, account access and supplied cost estimates"),
     "request": (request, "resolve a chat request against an offline snapshot"),
+    "lookup": (lookup, "locate passages in local manuals or versioned public GitHub references"),
     "skills": (catalog, "find engineering skills and tasks or stage a skill for review"),
     "integrate": (
         integrate,

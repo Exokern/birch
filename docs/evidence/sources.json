@@ -1,0 +1,152 @@
+{
+  "scope": "Source locations and an offline library check only. No equipment identification, authorization or causal claim about agent performance.",
+  "ur_manual": {
+    "url": "https://www.universal-robots.com/manuals/EN/PDF/SW5_23/user-manual-UR5e-PDF_online/710-965-00_UR5e_User_Manual_en_Global.pdf",
+    "bytes": 21189293,
+    "sha256": "7c0c6004939cfcf4e3ca15742f3d699148e554d1a9fa3efcfb87138d03b5d627",
+    "pdf_pages": 247,
+    "reader": "Poppler pdftotext 26.02.0",
+    "phrase": "software version",
+    "locations": [
+      {
+        "line": 7,
+        "pdf_page": 222
+      },
+      {
+        "line": 10,
+        "pdf_page": 222
+      },
+      {
+        "line": 2,
+        "pdf_page": 246
+      }
+    ],
+    "printed_page_for_pdf_222": 225,
+    "probes": [
+      {
+        "model": "UR5e",
+        "version": "5.23",
+        "model_lines": 266,
+        "edition_lines": 1,
+        "status": "review_required"
+      },
+      {
+        "model": "UR10e",
+        "version": "5.23",
+        "model_lines": 11,
+        "edition_lines": 1,
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5",
+        "version": "5.23",
+        "model_lines": 3,
+        "edition_lines": 1,
+        "status": "unresolved"
+      },
+      {
+        "model": "UR20",
+        "version": "5.23",
+        "model_lines": 4,
+        "edition_lines": 1,
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "5.23.1",
+        "model_lines": 266,
+        "edition_lines": 0,
+        "status": "unresolved"
+      }
+    ],
+    "copy_change": {
+      "original": "documented",
+      "changed": "stale",
+      "recheck": "source_changed",
+      "pages": 247,
+      "equipment": "unverified"
+    }
+  },
+  "fairino_sdk": {
+    "robot_version": "3.9.8",
+    "observed": [
+      {
+        "type": "releases",
+        "repository": "FAIR-INNOVATION/fairino-python-sdk",
+        "examined": 31,
+        "reference": "https://github.com/FAIR-INNOVATION/fairino-python-sdk/releases/tag/v2.2.8_robot_v3.9.8",
+        "tag": "v2.2.8_robot_v3.9.8"
+      },
+      {
+        "type": "releases",
+        "repository": "FAIR-INNOVATION/fairino-cpp-sdk",
+        "examined": 22,
+        "reference": "https://github.com/FAIR-INNOVATION/fairino-cpp-sdk/releases/tag/v2.3.8-robot3.9.8",
+        "tag": "v2.3.8-robot3.9.8"
+      },
+      {
+        "type": "tags",
+        "repository": "FAIR-INNOVATION/fairino-python-sdk",
+        "examined": 31,
+        "reference": "https://github.com/FAIR-INNOVATION/fairino-python-sdk/tree/563ae32bb3348585c28cf870e293acf7ba6bb286",
+        "tag": "v2.2.8_robot_v3.9.8"
+      }
+    ]
+  },
+  "ros2": {
+    "url": "https://github.com/ros2/ros2_documentation/blob/79891ecc2ffa3196f69638568bbf5756044a57bb/source/Concepts/Intermediate/About-Quality-of-Service-Settings.rst#L142-L161",
+    "bytes": 13272,
+    "sha256": "dacf14cb84e15c0ca3710468202d09e52606b959c28fe618f652d8debcf962fe",
+    "server": "https://github.com/riccardo-enr/ros2-docs-mcp/tree/619989ec9f025ece4f0e21a109bb88d3a98ec1c1",
+    "server_page": "https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html",
+    "pages_indexed": 1,
+    "search_term": "reliability",
+    "matches_by_distribution": {
+      "jazzy": 1,
+      "humble": 0
+    },
+    "profiles": {
+      "depth": 10,
+      "columns": [
+        "publisher",
+        "subscriber",
+        "documented_compatibility",
+        "system_default_liveliness",
+        "automatic_liveliness"
+      ],
+      "rclpy": "7.1.13",
+      "rmw": "rmw_cyclonedds_cpp",
+      "line": 142,
+      "tests": [
+        [
+          "Best effort",
+          "Best effort",
+          "Yes",
+          "WARNING",
+          "OK"
+        ],
+        [
+          "Best effort",
+          "Reliable",
+          "No",
+          "ERROR",
+          "ERROR"
+        ],
+        [
+          "Reliable",
+          "Best effort",
+          "Yes",
+          "WARNING",
+          "OK"
+        ],
+        [
+          "Reliable",
+          "Reliable",
+          "Yes",
+          "WARNING",
+          "OK"
+        ]
+      ]
+    }
+  }
+}

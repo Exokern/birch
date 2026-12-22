@@ -1,6 +1,6 @@
 # First installation
 
-Start with what is physically present. Check for existing documentation and a prior installation record. A robot in an operating cell needs a different conversation from a unit still in its box. Ask the user to keep an uncommissioned system unpowered. If it is already in operation, defer handling, isolation and safe access to the responsible site team. Do not ask someone to reach inside an enclosure or move an arm to take a picture.
+Start with what is physically present. Check for existing documentation and a prior installation record. [Locate the matching manual and release](sources.md) before giving variant-specific advice. A robot in an operating cell needs a different conversation from a unit still in its box. Ask the user to keep an uncommissioned system unpowered. If it is already in operation, defer handling, isolation and safe access to the responsible site team. Do not ask someone to reach inside an enclosure or move an arm to take a picture.
 
 ## Buying or reusing parts
 
