@@ -1,0 +1,18 @@
+{
+  "name": "birch",
+  "displayName": "BIRCH",
+  "version": "1.2.0",
+  "description": "Give your coding agent a robotics engineer. Find out why a robot task fails, check the fix independently, and set up, record, train and deploy.",
+  "author": { "name": "EXOKERN", "url": "https://github.com/Exokern" },
+  "homepage": "https://github.com/Exokern/birch",
+  "repository": "https://github.com/Exokern/birch",
+  "license": "Apache-2.0",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": ["robotics", "ros2", "lerobot", "mujoco", "debugging"],
+  "skills": [
+    "./birch-robotics-engineer",
+    "./robot-check",
+    "./robot-task-verification",
+    "./robot-policy-deployment"
+  ]
+}

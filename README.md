@@ -77,7 +77,6 @@ The [guide](docs/guide.md#try-the-recorder) explains the controls. The experimen
 | Check | Result | Basis |
 | --- | --- | --- |
 | [Connector transfer, position 6 mm off](docs/evidence/recovery.json) | 0 of 8, after correction 8 of 8 | Simulation |
-| [Pick and place with an exported model, new starts](docs/guide.md#a-complete-project-without-hardware) | 50 of 50, a zero controller 0 of 50 | Simulation |
 | [Converted ACT model against the original](docs/validation.md#training-and-edge-replay) | Seven mismatches in 161,100 predicted steps, none after one runtime setting | Replay of simulated recordings |
 
 No physical robot has been tested yet. [All results, including the failed ones](docs/validation.md).

@@ -31,7 +31,7 @@ npx skills add Exokern/birch --skill robot-check
 
 ## A pinned version with the GitHub CLI
 
-Use a current [GitHub CLI](https://cli.github.com/manual/gh_skill_install) from your repository. Choose the command for your agent.
+The commands above install the current files from the `main` branch. This way you get a fixed release instead. Use a current [GitHub CLI](https://cli.github.com/manual/gh_skill_install) from your repository. Choose the command for your agent.
 
 ```sh
 # Codex

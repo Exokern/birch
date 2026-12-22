@@ -75,7 +75,6 @@ uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.2.0 birch d
 | Prüfung | Ergebnis | Grundlage |
 | --- | --- | --- |
 | [Stecker umsetzen, Position 6 mm daneben](evidence/recovery.json) | 0 von 8, nach der Korrektur 8 von 8 | Simulation |
-| [Greifen und Ablegen mit exportiertem Modell, neue Starts](#ein-vollständiges-projekt-ohne-hardware) | 50 von 50, mit Nullaktionen 0 von 50 | Simulation |
 | [Umgewandeltes ACT-Modell gegen das Original](validation.md#training-and-edge-replay) | Sieben Abweichungen in 161.100 vorhergesagten Schritten, nach einer Laufzeiteinstellung keine | Wiedergabe simulierter Aufnahmen |
 
 Ein echter Roboter wurde noch nicht getestet. [Alle Ergebnisse, auch die gescheiterten](validation.md)

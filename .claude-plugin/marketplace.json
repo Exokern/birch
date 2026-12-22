@@ -1,0 +1,13 @@
+{
+  "name": "exokern",
+  "owner": { "name": "EXOKERN", "url": "https://github.com/Exokern" },
+  "metadata": { "description": "Open robotics tools by EXOKERN." },
+  "plugins": [
+    {
+      "name": "birch",
+      "source": "./skills",
+      "description": "Give your coding agent a robotics engineer.",
+      "category": "development"
+    }
+  ]
+}
