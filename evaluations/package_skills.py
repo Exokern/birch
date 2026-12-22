@@ -13,6 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def package(dest):
     config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     version = config["project"]["version"]
+    manifest = ROOT / "skills/.claude-plugin/plugin.json"
+    if json.loads(manifest.read_bytes()).get("version") != version:
+        raise ValueError(
+            f"Set skills/.claude-plugin/plugin.json to version {version} before packaging"
+        )
     skills = {
         Path(v).name: ROOT / v
         for v in config["tool"]["setuptools"]["package-dir"].values()

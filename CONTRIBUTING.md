@@ -22,6 +22,8 @@ The package is installed as a copy. Reinstall after code changes. Each portable 
 
 For a test of the actual archive, run `uv build`. Install the wheel into a fresh environment and run the suite from the checkout. Inspect the skipped cases. Optional tests require the appropriate extras, local sample files or dedicated environments. See [setup](skills/birch-robotics-engineer/references/setup.md) and [observed version combinations](docs/validation.md#installation-and-environments).
 
+Bump the version in `pyproject.toml` and `skills/.claude-plugin/plugin.json` together. Update the install commands in [the install guide](docs/install.md). A stale manifest can [keep Claude Code on the previous version](docs/validation.md#claude-code-plugin-update). The packaging script checks the two versions before writing any ZIP.
+
 For portable release files, start from a clean export of the reviewed commit and run `python evaluations/package_skills.py NEW_DIRECTORY`. It creates one ZIP per skill, a combined archive and a new-project ZIP. Check both hidden skill folders and the two host instructions in the latter. Check the contents and license notices against the tagged checkout and verify the downloaded distribution files against `SHA256SUMS`.
 
 After tagging, test the public install command in an empty temporary Git project. Compare the installed `github-tree-sha` with `git rev-parse TAG:skills/birch-robotics-engineer` using the release tag. With the corresponding companion, run `birch skills stage Exokern/robot-check NEW_REVIEW_DIRECTORY` outside any active skill path. Check the source URL, revision, path and review status. A direct installation and an isolated review exercise different code paths.

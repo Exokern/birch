@@ -78,6 +78,28 @@ class Distribution(unittest.TestCase):
                 if f.is_file() and f.suffix in (".md", ".py", ".json", ".txt"):
                     self.assertEqual((folder / f.relative_to(src)).read_bytes(), f.read_bytes())
 
+    def test_mismatched_claude_version_stops_packaging_before_writing(self):
+        import shutil
+        import tempfile
+        from unittest.mock import patch
+
+        from evaluations import package_skills
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("pyproject.toml", "LICENSE", "NOTICE"):
+                shutil.copyfile(ROOT / name, root / name)
+            manifest = root / "skills/.claude-plugin/plugin.json"
+            shutil.copytree(ROOT / "skills", root / "skills")
+            manifest.write_text('{"version": "0.0.0"}')
+            out = root / "release"
+            with (
+                patch.object(package_skills, "ROOT", root),
+                self.assertRaisesRegex(ValueError, "plugin.json"),
+            ):
+                package_skills.package(out)
+            self.assertFalse(out.exists())
+
     def test_each_release_zip_matches_its_skill_and_is_reproducible(self):
         import tempfile
         import zipfile
