@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
 
 - Keep guided recording setup usable when a camera mount has no local camera definition. Show recorded and policy view names separately. Inspect action declarations and ONNX file names without loading weights or assuming the active configuration.
 - Check a full recording with `export-onnx --verify-all` and retain the tested runtime optimization. Expose the first mismatching frame and accept `rgb=` for single-view calls. See [CPU replay](docs/edge.md#check-the-application-in-a-second-interpreter).
+- Install all four skills via the Claude Code plugin. Check that plugin and companion versions match. The [install guide](docs/install.md) contains the host commands.
+- Publish the [simulated Fetch results](docs/validation.md#fetch-demonstration-and-reset-sensitivity), one [Claude Code session](docs/validation.md#claude-code-session) and both series of [RLE-Bench measurements](docs/validation.md#independent-task-verifiers-in-docker), including the lower scores.
 
 ## 1.2.0
 

@@ -3,10 +3,10 @@ id: "com.exokern.birch-mobile-dock"
 name: "Mobile dock outcome check"
 summary: "Test charging readings after a reported docking event using a synthetic recording."
 what_it_does: "Compare declared charging power measurements during a dock test against a separate completion flag."
-version: "1.2.0"
+version: "1.2.1"
 source:
   type: "github"
-  url: "https://github.com/Exokern/birch/tree/v1.2.0/store/mobile-dock"
+  url: "https://github.com/Exokern/birch/tree/v1.2.1/store/mobile-dock"
 package:
   type: "template"
   license: "Apache-2.0"
@@ -53,7 +53,7 @@ metadata_review:
   level: "manifest_validated"
   evidence:
     - type: "other"
-      url: "https://github.com/Exokern/birch/blob/v1.2.0/store/README.md"
+      url: "https://github.com/Exokern/birch/blob/v1.2.1/store/README.md"
   notes: "Offline evaluation template only. No robot execution or physical performance is claimed."
 safety:
   real_robot_motion: false
