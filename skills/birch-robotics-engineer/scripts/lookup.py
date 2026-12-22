@@ -18,6 +18,19 @@ FILE_LIMIT = 128 << 20
 TEXT_LIMIT = 24 << 20
 PAGE_LIMIT = 3
 SAMPLE = 12
+# A number alone may be a section heading, dimension or interface standard.
+VERSION_LABEL = re.compile(
+    r"(?:#+ )?(?:(?:software|firmware|hardware|sdk|controller|robot|document|system)[ -]?)?"
+    r"(?:version|edition|revision|release|rev\.?|firmware|sw|fw|sdk)\s*[:=]?\s*",
+    re.IGNORECASE,
+)
+
+
+def labelled_version(text, hit):
+    before = text[: hit.start()]
+    if VERSION_LABEL.fullmatch(before):
+        return True
+    return bool(re.fullmatch(r"(?:#+ )?", before) and re.match(r"v\d", hit.group(), re.IGNORECASE))
 
 
 def term(value):
@@ -112,6 +125,8 @@ def local(path, query, *, model=None, version=None, sha256=None, excerpt=False):
         raise ValueError("expected_pdf_or_utf8_text")
 
     matches = {name: {"count": 0, "locations": []} for name in searches}
+    if version is not None:
+        matches["version"]["labelled_lines"] = 0
     markers = ("model", "version")
     for number, page in enumerate(pages, 1):
         page_hits = set()
@@ -124,8 +139,16 @@ def local(path, query, *, model=None, version=None, sha256=None, excerpt=False):
                 page_hits.add(key)
                 group = matches[key]
                 group["count"] += 1
-                if group["count"] <= SAMPLE:
+                labelled = key == "version" and labelled_version(text, found)
+                if labelled:
+                    group["labelled_lines"] += 1
+                first_label = labelled and group["labelled_lines"] == 1
+                if group["count"] <= SAMPLE or first_label:
                     loc = {"line": line}
+                    if key == "version":
+                        loc["labelled"] = labelled
+                    if group["count"] > SAMPLE:
+                        group["locations"].pop()
                     if pdf:
                         loc["pdf_page"] = number
                     if excerpt:
@@ -147,6 +170,10 @@ def local(path, query, *, model=None, version=None, sha256=None, excerpt=False):
         marker = matches["model"]
         if marker["count"] and not marker["on_first_page"] and not marker["on_query_page"]:
             warnings.append("model_mentioned_elsewhere")
+    if version is not None:
+        marker = matches["version"]
+        if marker["count"] and not marker["labelled_lines"]:
+            warnings.append("version_context_unconfirmed")
     found = all(group["count"] for group in matches.values()) and not warnings
     return {
         "status": "review_required" if found else "unresolved",

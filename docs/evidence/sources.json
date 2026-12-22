@@ -27,35 +27,135 @@
         "model": "UR5e",
         "version": "5.23",
         "model_lines": 266,
-        "edition_lines": 1,
+        "version_matches": 1,
+        "labelled_version_lines": 1,
+        "version_pdf_pages": [
+          246
+        ],
+        "warnings": [],
         "status": "review_required"
       },
       {
         "model": "UR10e",
         "version": "5.23",
         "model_lines": 11,
-        "edition_lines": 1,
+        "version_matches": 1,
+        "labelled_version_lines": 1,
+        "version_pdf_pages": [
+          246
+        ],
+        "warnings": [
+          "model_mentioned_elsewhere"
+        ],
         "status": "unresolved"
       },
       {
         "model": "UR5",
         "version": "5.23",
         "model_lines": 3,
-        "edition_lines": 1,
+        "version_matches": 1,
+        "labelled_version_lines": 1,
+        "version_pdf_pages": [
+          246
+        ],
+        "warnings": [
+          "model_mentioned_elsewhere"
+        ],
         "status": "unresolved"
       },
       {
         "model": "UR20",
         "version": "5.23",
         "model_lines": 4,
-        "edition_lines": 1,
+        "version_matches": 1,
+        "labelled_version_lines": 1,
+        "version_pdf_pages": [
+          246
+        ],
+        "warnings": [
+          "model_mentioned_elsewhere"
+        ],
         "status": "unresolved"
       },
       {
         "model": "UR5e",
         "version": "5.23.1",
         "model_lines": 266,
-        "edition_lines": 0,
+        "version_matches": 0,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [],
+        "warnings": [],
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "5.2",
+        "model_lines": 266,
+        "version_matches": 2,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [
+          7,
+          38
+        ],
+        "warnings": [
+          "version_context_unconfirmed"
+        ],
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "5.10",
+        "model_lines": 266,
+        "version_matches": 1,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [
+          243
+        ],
+        "warnings": [
+          "version_context_unconfirmed"
+        ],
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "5.18",
+        "model_lines": 266,
+        "version_matches": 1,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [
+          41
+        ],
+        "warnings": [
+          "version_context_unconfirmed"
+        ],
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "3.0",
+        "model_lines": 266,
+        "version_matches": 1,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [
+          16
+        ],
+        "warnings": [
+          "version_context_unconfirmed"
+        ],
+        "status": "unresolved"
+      },
+      {
+        "model": "UR5e",
+        "version": "1.2",
+        "model_lines": 266,
+        "version_matches": 1,
+        "labelled_version_lines": 0,
+        "version_pdf_pages": [
+          66
+        ],
+        "warnings": [
+          "version_context_unconfirmed"
+        ],
         "status": "unresolved"
       }
     ],

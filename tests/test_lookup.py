@@ -36,7 +36,7 @@ class LocalReferences(unittest.TestCase):
         self.assertEqual(d["status"], "review_required")
         self.assertEqual(d["matches"]["query"]["locations"], [{"line": 3}])
         self.assertEqual(d["matches"]["model"]["locations"], [{"line": 1}])
-        self.assertEqual(d["matches"]["version"]["locations"], [{"line": 4}])
+        self.assertEqual(d["matches"]["version"]["locations"], [{"line": 4, "labelled": True}])
         self.assertEqual(d["sha256"], hashlib.sha256(self.guide.read_bytes()).hexdigest())
         self.assertIn("PRIVATE", json.dumps(self.run_local("axis order", "--excerpt")))
         self.guide.write_text("Axis order changed")
@@ -85,6 +85,48 @@ class LocalReferences(unittest.TestCase):
         self.assertEqual(main["status"], "review_required")
         self.assertEqual(main["matches"]["model"]["on_first_page"], True)
         self.assertFalse(main["matches"]["model"]["on_query_page"])
+
+    def test_numbers_in_manuals_are_not_automatically_edition_identifiers(self):
+        from exokern_birch.skill.scripts import lookup
+
+        doc = self.guide.with_suffix(".pdf")
+        doc.write_bytes(b"%PDF-1.7")
+        pages = (
+            "Arm A5\n5.2. Control Box\nUSB 3.0\n\fControl Box\n"
+            "5.2. Control Box\n(Torque values have been updated SW 5.18.)\n"
+            "5.10 collaborative operation\n\fSoftware Version: 5.23\n"
+        )
+        with patch.object(lookup, "pdf_text", return_value=pages):
+            for number in ("5.2", "3.0", "5.18", "5.10"):
+                with self.subTest(version=number):
+                    r = lookup.local(doc, "Control Box", model="A5", version=number)
+                    self.assertGreater(r["matches"]["version"]["count"], 0)
+                    self.assertEqual(r["status"], "unresolved")
+                    self.assertIn("version_context_unconfirmed", r["warnings"])
+            d = lookup.local(doc, "Control Box", model="A5", version="5.23")
+        self.assertEqual(d["status"], "review_required")
+        self.assertEqual(d["matches"]["version"]["labelled_lines"], 1)
+        self.assertEqual(d["matches"]["version"]["locations"][0]["pdf_page"], 3)
+
+    def test_text_references_keep_unlabelled_locations_for_manual_review(self):
+        self.guide.write_text("A5\n2.4.1 Motor\nUSB 3.0\n")
+        d = self.run_local("motor", "--version", "2.4.1", success=False)
+        self.assertIn("version_context_unconfirmed", d["warnings"])
+        self.assertEqual(d["matches"]["version"]["locations"][0]["line"], 2)
+        for title in ("Firmware-Version 2.4.1", "## v2.4.1", "Version: 2.4.1"):
+            self.guide.write_text(title + "\nA5\n2.4.1 Motor\n")
+            d = self.run_local("motor", "--version", "2.4.1")
+            self.assertEqual(d["matches"]["version"]["count"], 2)
+            self.assertEqual(d["matches"]["version"]["labelled_lines"], 1)
+
+    def test_version_label_is_retained_beyond_the_sample(self):
+        self.guide.write_text("2.4.1 Motor\n" * 50 + "Version 2.4.1\n")
+        d = self.run_local("motor", "--version", "2.4.1")
+        marker = d["matches"]["version"]
+        self.assertEqual(marker["labelled_lines"], 1)
+        self.assertTrue(marker["truncated"])
+        self.assertEqual(len(marker["locations"]), 12)
+        self.assertEqual(marker["locations"][-1], {"line": 51, "labelled": True})
 
     def test_pdf_reader_unavailable_never_falls_back_to_upload(self):
         self.guide = self.guide.with_suffix(".pdf")
