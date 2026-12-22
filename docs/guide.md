@@ -55,7 +55,9 @@ The reference points in this case are synthetic and free of noise. The result ho
 
 > Teach the simulated arm in FetchPickAndPlace-v4 to lift a block and reach its target from demonstrations you record on this laptop. Fix any failures and verify the exported ONNX model on new starts without the training packages.
 
-In a fresh Codex session, the agent used 98 demonstrations and set aside two starts already at the goal. It trained a policy and exported a 5,885-byte model. On 50 additional simulation starts the object reached the target in all 50. A controller that always returned zero reached 0 of 50. The check measures object position and does not require releasing the object. The task also worked without the skill. See [the comparisons and their limits](validation.md#assistant-behavior).
+The first Codex session used 98 demonstrations. Its model reached the target on [50 of 50 starts](evidence/fetch-01.json). The torso started 37.33 mm below its modeled limit. Moving the torso and its hand reference just inside the range reduced that result to [0 of 50](evidence/fetch-01-lift.json) with the same model and goals.
+
+[Rebuild the corrected example on a CPU](../examples/fetch/README.md) from a source checkout containing `examples/fetch`. It records new demonstrations, trains a new model and tests its export at four heights. It checks that the cube actually leaves the table and that the joints stay in range. Release and stable placement remain untested. See [the comparisons and their limits](validation.md#fetch-demonstration-and-reset-sensitivity).
 
 ## Let BIRCH choose, or choose yourself
 

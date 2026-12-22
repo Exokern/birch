@@ -3,6 +3,7 @@ recursive-include skills *.py *.md *.json *.txt
 recursive-include store *.md *.yaml
 recursive-include docs *.md *.json *.png
 recursive-include examples *.json *.yaml *.urdf *.py
+include examples/fetch/*.txt examples/fetch/README.md
 recursive-include simulation *.py
 include evaluations/*.py evaluations/*.md evaluations/*.json
 recursive-include evaluations/integrations *.in

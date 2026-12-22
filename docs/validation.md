@@ -355,6 +355,21 @@ The earlier fit exceeded a joint limit in every trial. Its fingers touched the t
 
 **Sampling changed the diagnosis.** We reran all 2,000 trials with the [portable observer](../skills/birch-robotics-engineer/scripts/motion.py). The peak excess per joint matched the earlier independent calculation in every trial. For the fit before re-recording, the final sample alone missed excursions in all 400 trials. Sampling after every command (40 ms) detected them in all 400, but the largest observed finger excess was only 1.722 mm. Sampling every integration step (2 ms) showed 6.853 mm. [Per-trial comparison](evidence/fetch-sampling.json) · [Use with MuJoCo](../skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions)
 
+### Rebuilding the Fetch project on two systems
+
+[Run the CPU example](../examples/fetch/README.md) · [Individual measurements and export hashes](evidence/fetch-rebuild.json) · [Recompute the scores](../tests/test_fetch_example.py)
+
+We rebuilt the fit after re-recording, without the additional command bounds. Each system generated 242 training demonstrations and excluded the same eight solved starts. Each exported model ran on both systems in a separate inference process without the simulator or training packages. Ubuntu ran in an ARM64 guest on the same Mac.
+
+| Trained on | Evaluated on macOS | Evaluated on Ubuntu |
+| --- | ---: | ---: |
+| macOS | 400/400 | 400/400 |
+| Ubuntu | 400/400 | 400/400 |
+
+Each cell reuses the same 100 starts at four heights. The check also required a fresh measurement of the integrated cube position at two seconds. The largest such error was 5.753 mm rounded up. No idle control reached the goal. Replaying the commands with the original simulator stepping function reproduced the observations.
+
+The recordings and models had different hashes across systems. Switching exports on the same system changed the final error by less than 0.0065 mm in every trial. Repeating the build on each system reproduced its own recordings, model and measurements byte for byte. This tests reproducibility on a known task. It adds no agent sessions or physical trials.
+
 ### Independent task verifiers in Docker
 
 [Upstream RLE-Bench revision](https://github.com/RLE-Bench/RLE-Bench/tree/c6bf572283b5453c0ee76eaa3054f23d691e433d) · [Individual scores, task digests and times](evidence/rle-bench.json)
