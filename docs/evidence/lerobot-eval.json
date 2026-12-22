@@ -1,0 +1,1748 @@
+{
+  "basis": "Simulation on macOS ARM64, Python 3.13.12, CPU only. A comparison of checkpoints and inference settings. No new agent trials.",
+  "task": "gym_pusht/PushT-v0, agent position and pixels, 10 Hz, 300 steps. Peak T coverage strictly greater than 0.95. Report steps outside the action space without clipping.",
+  "protocol": "Same fresh starts and budget for each option, one environment and two CPU threads. Fixed choices before collection. Compare hits then hits by step 150. Count stationary controls once per seed. Raw rewards are normalized and capped. Substituting a reward above 0.95 for success is a counterfactual error, not LeRobot's own verdict.",
+  "locked_plan_sha256": "0905a5d5fe584dc4a7569035d4358f5d2e046b66be2b462e8d46cf0ae1c16d4b",
+  "versions": {
+    "gym-pusht": "0.1.8",
+    "gymnasium": "1.4.0",
+    "pymunk": "6.11.1",
+    "numpy": "2.5.5",
+    "pyarrow": "26.0.1",
+    "lerobot": "0.7.1",
+    "torch": "2.15.0",
+    "shapely": "2.2.0"
+  },
+  "producer": {
+    "evaluator_revision": "8912ef53d00283fb39fcceeeda51c014ad547f6a",
+    "evaluator_sha256": "3f490224cd9b85aad4ffdc2652c434c826bcfe021dca3d6f8df146ffb0ec4268",
+    "stock_evaluator_sha256": "f5c4329a693669c331b0ba6ce5a0976d80e9f87fc2b43aad595ade50a2e7e235",
+    "gym_pusht_revision": "e49cf07fd32ad6e69443af2921dd8343b0f9ad7d",
+    "environment_sha256": "8d3b6b7d065e46fb2bf945b196068cd6c96c107e9644b2606f5ac4d8e7452ff2",
+    "recording": true,
+    "async_envs": false,
+    "amp": false,
+    "batch_size": 1,
+    "device": "cpu",
+    "models": {
+      "original": {
+        "id": "aadarshram/act_pusht",
+        "revision": "6d403b142934aaef61fc07f5eec1515c4325751f",
+        "files": {
+          "config.json": [
+            "541ce265150b3f45ee7c8d43d308facfc31a8e07f8d8bcb95bb5fc3df86bb981",
+            1478
+          ],
+          "model.safetensors": [
+            "dfa923d7f82fc152b5c70e27aa7087ebd0f5fd86a486c22ea255748d0a932208",
+            206666936
+          ],
+          "policy_postprocessor.json": [
+            "9ca3b5a1986e8b6d4f41238446eb7b3637776853102ae7f9e8ba29700e6a2e66",
+            660
+          ],
+          "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+            "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+            4204
+          ],
+          "policy_preprocessor.json": [
+            "39af97ab0d52b54f441fce4925a27b97fd2c20c67f17099d0c63c4746d5169f5",
+            1145
+          ],
+          "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+            "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+            4204
+          ]
+        }
+      },
+      "alternate": {
+        "id": "LDD11/pusht_act_chunk50_action16_lr25e05_amp1_60000_save5000",
+        "revision": "51ea580706ede10099f317ff4a16626a7834e2f9",
+        "chunk": 50,
+        "queue": 16,
+        "files": {
+          "config.json": [
+            "6ea6afd46a212f12f1442e80986b76b401e5c98fc387d5fdb5766b538db248ae",
+            1542
+          ],
+          "policy_preprocessor.json": [
+            "39af97ab0d52b54f441fce4925a27b97fd2c20c67f17099d0c63c4746d5169f5",
+            1145
+          ],
+          "policy_postprocessor.json": [
+            "9ca3b5a1986e8b6d4f41238446eb7b3637776853102ae7f9e8ba29700e6a2e66",
+            660
+          ],
+          "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+            "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+            4204
+          ],
+          "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+            "bc174a7436ff5075efebe7be7cece5e5d8430658cc9b5314fb8a652eab912d96",
+            4204
+          ],
+          "model.safetensors": [
+            "a341817f26468fa39a12eacc72a310df682701e860d8999bd313b652e32b8b1b",
+            206462136
+          ]
+        }
+      },
+      "vqbet": {
+        "id": "lerobot/vqbet_pusht",
+        "revision": "7ce0176df21f24097fec4f1d3ffbb95573eaffc3",
+        "files": {
+          "config.json": [
+            "3c3b458997f04f94f8df6cbac15937c69f64a534c9c54a28b55261ead6cb8585",
+            1599
+          ],
+          "model.safetensors": [
+            "2b1f2e478621f91a00c36cfa0dc06bf8f5ab1cc7d1bc1d86f58e53fec33b866b",
+            158151458
+          ],
+          "policy_postprocessor.json": [
+            "3449528c2dac8af150b108c99a87cd32b279fe529d1363acc98ad6a0a9178d20",
+            658
+          ],
+          "policy_postprocessor_step_0_unnormalizer_processor.safetensors": [
+            "f56c726358235d3d17e353808a3a63544cd84c59c27f21553a9372858ad1d24f",
+            320
+          ],
+          "policy_preprocessor.json": [
+            "84beb6089849466e95375ef7147410f3faf643c5bdaf4badde7ddffbf6b933ee",
+            1143
+          ],
+          "policy_preprocessor_step_3_normalizer_processor.safetensors": [
+            "f56c726358235d3d17e353808a3a63544cd84c59c27f21553a9372858ad1d24f",
+            320
+          ]
+        }
+      }
+    },
+    "order": [
+      {
+        "model": "original",
+        "execute": 100
+      },
+      {
+        "model": "original",
+        "execute": 10
+      },
+      {
+        "model": "alternate",
+        "execute": 16
+      },
+      {
+        "model": "vqbet",
+        "execute": null
+      }
+    ],
+    "act_pair_first_changed_action_zero_based": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ]
+  },
+  "replay": {
+    "basis": "simulation",
+    "hardware": "unverified",
+    "scope": "Numeric PushT replay in argument order. Video, policy identity and training independence are unverified.",
+    "versions": {
+      "gym-pusht": "0.1.8",
+      "gymnasium": "1.4.0",
+      "numpy": "2.5.5",
+      "pymunk": "6.11.1",
+      "pyarrow": "26.0.1",
+      "shapely": "2.2.0"
+    },
+    "seeds": [
+      87350102,
+      87350103,
+      87350104,
+      87350105,
+      87350106,
+      87350107,
+      87350108,
+      87350109,
+      87350110,
+      87350111,
+      87350112,
+      87350113,
+      87350114,
+      87350115,
+      87350116,
+      87350117,
+      87350118,
+      87350119,
+      87350120,
+      87350121,
+      87350122,
+      87350123,
+      87350124,
+      87350125
+    ],
+    "initially_solved": [],
+    "hold_successes": 0,
+    "hold_successful_seeds": [],
+    "runs": [
+      {
+        "report_sha256": "55026eee2c837a32a439ce7acb3153f1cb03f4aeb41e4bcf2718ad69a38142d5",
+        "numeric_sha256": [
+          "9292cb1ab452c1664c96bbdbaeb9cbe0204f67c5ad9b5bd7b53fc2bef2a9bd5b"
+        ],
+        "verified_steps": 7200,
+        "outside_action_space": 46,
+        "successes": 0,
+        "false_positives_if_reward_above_0_95": 1,
+        "by_step_150": 0,
+        "trials": [
+          {
+            "seed": 87350102,
+            "steps": 300,
+            "initial_coverage": 0.0029804689327479926,
+            "best_coverage": 0.653498695091729,
+            "peak_reward": 0.6878933906555176,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350103,
+            "steps": 300,
+            "initial_coverage": 0.1924061934112997,
+            "best_coverage": 0.1924061934112997,
+            "peak_reward": 0.2025328278541565,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350104,
+            "steps": 300,
+            "initial_coverage": 0.003965146175685128,
+            "best_coverage": 0.477036284218173,
+            "peak_reward": 0.5021434426307678,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350105,
+            "steps": 300,
+            "initial_coverage": 0.0005963839736196207,
+            "best_coverage": 0.26656916545605286,
+            "peak_reward": 0.28059911727905273,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350106,
+            "steps": 300,
+            "initial_coverage": 0.3152636598341772,
+            "best_coverage": 0.42159917442915745,
+            "peak_reward": 0.44378861784935,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350107,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.40873700642674793,
+            "peak_reward": 0.43024948239326477,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350108,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.6146602324726165,
+            "peak_reward": 0.6470107436180115,
+            "success": false,
+            "outside_action_space": 8
+          },
+          {
+            "seed": 87350109,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350110,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.4266841760549894,
+            "peak_reward": 0.4491412341594696,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350111,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.11397883709977076,
+            "peak_reward": 0.11997772008180618,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350112,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.3566951340275224,
+            "peak_reward": 0.37546855211257935,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350113,
+            "steps": 300,
+            "initial_coverage": 0.11699543985661778,
+            "best_coverage": 0.39756593027084863,
+            "peak_reward": 0.4184904396533966,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350114,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.5617552894540451,
+            "peak_reward": 0.5913213491439819,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350115,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.31099249103615834,
+            "peak_reward": 0.32736051082611084,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350116,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.22473867445366164,
+            "peak_reward": 0.23656702041625977,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350117,
+            "steps": 300,
+            "initial_coverage": 0.019819327562634537,
+            "best_coverage": 0.04401429531324339,
+            "peak_reward": 0.04633083567023277,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350118,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.4698679305258563,
+            "peak_reward": 0.49459782242774963,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350119,
+            "steps": 300,
+            "initial_coverage": 0.006247487166551202,
+            "best_coverage": 0.6054046303715985,
+            "peak_reward": 0.6372680068016052,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350120,
+            "steps": 300,
+            "initial_coverage": 0.08180122234853549,
+            "best_coverage": 0.5554696377347518,
+            "peak_reward": 0.5847048759460449,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350121,
+            "steps": 300,
+            "initial_coverage": 0.20574177478583833,
+            "best_coverage": 0.20574177478583833,
+            "peak_reward": 0.21657028794288635,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350122,
+            "steps": 300,
+            "initial_coverage": 0.32737202660278375,
+            "best_coverage": 0.5676990457195173,
+            "peak_reward": 0.5975779294967651,
+            "success": false,
+            "outside_action_space": 6
+          },
+          {
+            "seed": 87350123,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.12101116905875918,
+            "peak_reward": 0.12738017737865448,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350124,
+            "steps": 300,
+            "initial_coverage": 0.015141791172668628,
+            "best_coverage": 0.9373549225766117,
+            "peak_reward": 0.9866893887519836,
+            "success": false,
+            "outside_action_space": 4
+          },
+          {
+            "seed": 87350125,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.3693686268248075,
+            "peak_reward": 0.38880908489227295,
+            "success": false,
+            "outside_action_space": 28
+          }
+        ]
+      },
+      {
+        "report_sha256": "ba14f90788aa7f3779e32ea093f2358f9645444930dd0afce33d922360a36f5e",
+        "numeric_sha256": [
+          "1a5c40f5df6eba319f91c34179bac2ed8a53d4adba971657d11876eeeb58381f"
+        ],
+        "verified_steps": 7130,
+        "outside_action_space": 21,
+        "successes": 1,
+        "false_positives_if_reward_above_0_95": 9,
+        "by_step_150": 0,
+        "trials": [
+          {
+            "seed": 87350102,
+            "steps": 300,
+            "initial_coverage": 0.0029804689327479926,
+            "best_coverage": 0.9418990938831372,
+            "peak_reward": 0.9914727210998535,
+            "success": false,
+            "outside_action_space": 1
+          },
+          {
+            "seed": 87350103,
+            "steps": 300,
+            "initial_coverage": 0.1924061934112997,
+            "best_coverage": 0.20257814861390203,
+            "peak_reward": 0.21324016153812408,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350104,
+            "steps": 300,
+            "initial_coverage": 0.003965146175685128,
+            "best_coverage": 0.9354553968856144,
+            "peak_reward": 0.9846898913383484,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350105,
+            "steps": 300,
+            "initial_coverage": 0.0005963839736196207,
+            "best_coverage": 0.9456493315911624,
+            "peak_reward": 0.9954203367233276,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350106,
+            "steps": 300,
+            "initial_coverage": 0.3152636598341772,
+            "best_coverage": 0.5500664260320777,
+            "peak_reward": 0.5790172815322876,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350107,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.10428321104973022,
+            "peak_reward": 0.10977180302143097,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350108,
+            "steps": 230,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9716807094337929,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350109,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350110,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.12976522902299828,
+            "peak_reward": 0.1365949809551239,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350111,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9149170568721592,
+            "peak_reward": 0.9630705714225769,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350112,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.8808760101336671,
+            "peak_reward": 0.9272379279136658,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350113,
+            "steps": 300,
+            "initial_coverage": 0.11699543985661778,
+            "best_coverage": 0.9297717770459363,
+            "peak_reward": 0.9787071347236633,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350114,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.845627943795824,
+            "peak_reward": 0.8901346921920776,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350115,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.35995389132220135,
+            "peak_reward": 0.37889882922172546,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350116,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350117,
+            "steps": 300,
+            "initial_coverage": 0.019819327562634537,
+            "best_coverage": 0.3981527122366949,
+            "peak_reward": 0.419108122587204,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350118,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9360170150772814,
+            "peak_reward": 0.9852810502052307,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350119,
+            "steps": 300,
+            "initial_coverage": 0.006247487166551202,
+            "best_coverage": 0.4987672596409267,
+            "peak_reward": 0.5250181555747986,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350120,
+            "steps": 300,
+            "initial_coverage": 0.08180122234853549,
+            "best_coverage": 0.9260424238702165,
+            "peak_reward": 0.9747815132141113,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350121,
+            "steps": 300,
+            "initial_coverage": 0.20574177478583833,
+            "best_coverage": 0.20574177478583833,
+            "peak_reward": 0.21657028794288635,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350122,
+            "steps": 300,
+            "initial_coverage": 0.32737202660278375,
+            "best_coverage": 0.32737202660278375,
+            "peak_reward": 0.34460213780403137,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350123,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.34780631595080175,
+            "peak_reward": 0.3661119043827057,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350124,
+            "steps": 300,
+            "initial_coverage": 0.015141791172668628,
+            "best_coverage": 0.9274139093436572,
+            "peak_reward": 0.9762251973152161,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350125,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9121433651038253,
+            "peak_reward": 0.9601508975028992,
+            "success": false,
+            "outside_action_space": 20
+          }
+        ]
+      },
+      {
+        "report_sha256": "7510b4ae5da93e23a8f1bd4cd7c1dbfbb1975f069efba56884aa95a8aeca7339",
+        "numeric_sha256": [
+          "2d98bf58f5bd4c993af43686471b278a51e02ff29fadd1d65072e9d02fd08dec"
+        ],
+        "verified_steps": 7005,
+        "outside_action_space": 7,
+        "successes": 3,
+        "false_positives_if_reward_above_0_95": 11,
+        "by_step_150": 0,
+        "trials": [
+          {
+            "seed": 87350102,
+            "steps": 300,
+            "initial_coverage": 0.0029804689327479926,
+            "best_coverage": 0.5640666908676345,
+            "peak_reward": 0.5937544107437134,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350103,
+            "steps": 300,
+            "initial_coverage": 0.1924061934112997,
+            "best_coverage": 0.9355415794160477,
+            "peak_reward": 0.9847806096076965,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350104,
+            "steps": 300,
+            "initial_coverage": 0.003965146175685128,
+            "best_coverage": 0.8684247157250363,
+            "peak_reward": 0.9141312837600708,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350105,
+            "steps": 300,
+            "initial_coverage": 0.0005963839736196207,
+            "best_coverage": 0.4150590875025675,
+            "peak_reward": 0.43690431118011475,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350106,
+            "steps": 300,
+            "initial_coverage": 0.3152636598341772,
+            "best_coverage": 0.423651371229445,
+            "peak_reward": 0.4459488093852997,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350107,
+            "steps": 253,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9562581042176949,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350108,
+            "steps": 182,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9557595596376768,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350109,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350110,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9439458917292285,
+            "peak_reward": 0.9936272501945496,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350111,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9393029989479341,
+            "peak_reward": 0.9887400269508362,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350112,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9003638383355295,
+            "peak_reward": 0.9477514028549194,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350113,
+            "steps": 300,
+            "initial_coverage": 0.11699543985661778,
+            "best_coverage": 0.9357239584663832,
+            "peak_reward": 0.9849725961685181,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350114,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9340031612429249,
+            "peak_reward": 0.983161211013794,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350115,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.8640840953777061,
+            "peak_reward": 0.9095622301101685,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350116,
+            "steps": 270,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9768114845188085,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350117,
+            "steps": 300,
+            "initial_coverage": 0.019819327562634537,
+            "best_coverage": 0.9494577238006772,
+            "peak_reward": 0.9994291663169861,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350118,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9036814965632515,
+            "peak_reward": 0.9512436985969543,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350119,
+            "steps": 300,
+            "initial_coverage": 0.006247487166551202,
+            "best_coverage": 0.9495765501801159,
+            "peak_reward": 0.9995542764663696,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350120,
+            "steps": 300,
+            "initial_coverage": 0.08180122234853549,
+            "best_coverage": 0.39453512438137067,
+            "peak_reward": 0.4153001308441162,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350121,
+            "steps": 300,
+            "initial_coverage": 0.20574177478583833,
+            "best_coverage": 0.7560769832005708,
+            "peak_reward": 0.7958704829216003,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350122,
+            "steps": 300,
+            "initial_coverage": 0.32737202660278375,
+            "best_coverage": 0.9379301235998355,
+            "peak_reward": 0.9872948527336121,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350123,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.5157638058023888,
+            "peak_reward": 0.5429092645645142,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350124,
+            "steps": 300,
+            "initial_coverage": 0.015141791172668628,
+            "best_coverage": 0.9423025411275098,
+            "peak_reward": 0.9918974041938782,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350125,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9262408310770558,
+            "peak_reward": 0.9749903678894043,
+            "success": false,
+            "outside_action_space": 7
+          }
+        ]
+      },
+      {
+        "report_sha256": "abfdad1eabfc1742d9888ad0fecc57a3ac8b1e2d091497ef478f54e356af000c",
+        "numeric_sha256": [
+          "5a80f95c4a232336aa86718f794762a825ab951c78f5a0319c121557ac076fe5"
+        ],
+        "verified_steps": 5795,
+        "outside_action_space": 0,
+        "successes": 13,
+        "false_positives_if_reward_above_0_95": 2,
+        "by_step_150": 3,
+        "trials": [
+          {
+            "seed": 87350102,
+            "steps": 300,
+            "initial_coverage": 0.0029804689327479926,
+            "best_coverage": 0.5933010855779676,
+            "peak_reward": 0.6245274543762207,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350103,
+            "steps": 213,
+            "initial_coverage": 0.1924061934112997,
+            "best_coverage": 0.9585250697513017,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350104,
+            "steps": 300,
+            "initial_coverage": 0.003965146175685128,
+            "best_coverage": 0.47111456742292274,
+            "peak_reward": 0.49591007828712463,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350105,
+            "steps": 111,
+            "initial_coverage": 0.0005963839736196207,
+            "best_coverage": 0.9528727059731756,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350106,
+            "steps": 131,
+            "initial_coverage": 0.3152636598341772,
+            "best_coverage": 0.9521336577089907,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350107,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.8423051778955482,
+            "peak_reward": 0.8866370320320129,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350108,
+            "steps": 205,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.957810199713856,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350109,
+            "steps": 286,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9596383937187202,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350110,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.5042776468417866,
+            "peak_reward": 0.5308185815811157,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350111,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.5517699394992559,
+            "peak_reward": 0.5808104872703552,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350112,
+            "steps": 203,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9597790827308164,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350113,
+            "steps": 177,
+            "initial_coverage": 0.11699543985661778,
+            "best_coverage": 0.9778356872976502,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350114,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.1142221971338146,
+            "peak_reward": 0.12023389339447021,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350115,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.664372495989627,
+            "peak_reward": 0.6993394494056702,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350116,
+            "steps": 202,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9531907244198636,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350117,
+            "steps": 176,
+            "initial_coverage": 0.019819327562634537,
+            "best_coverage": 0.953056630043402,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350118,
+            "steps": 176,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.955516706355997,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350119,
+            "steps": 300,
+            "initial_coverage": 0.006247487166551202,
+            "best_coverage": 0.9495130904596875,
+            "peak_reward": 0.9994874596595764,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350120,
+            "steps": 201,
+            "initial_coverage": 0.08180122234853549,
+            "best_coverage": 0.9561929481047344,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350121,
+            "steps": 300,
+            "initial_coverage": 0.20574177478583833,
+            "best_coverage": 0.20574177478583833,
+            "peak_reward": 0.21657028794288635,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350122,
+            "steps": 300,
+            "initial_coverage": 0.32737202660278375,
+            "best_coverage": 0.4854535439265556,
+            "peak_reward": 0.5110037326812744,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350123,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9557560456513503,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350124,
+            "steps": 114,
+            "initial_coverage": 0.015141791172668628,
+            "best_coverage": 0.9568318193305219,
+            "peak_reward": 1.0,
+            "success": true,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 87350125,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9404825286365628,
+            "peak_reward": 0.9899815917015076,
+            "success": false,
+            "outside_action_space": 0
+          }
+        ]
+      }
+    ]
+  },
+  "known_starts_original_act": {
+    "basis": "simulation",
+    "hardware": "unverified",
+    "scope": "Numeric PushT replay in argument order. Video, policy identity and training independence are unverified.",
+    "versions": {
+      "gym-pusht": "0.1.8",
+      "gymnasium": "1.4.0",
+      "numpy": "2.5.5",
+      "pymunk": "6.11.1",
+      "pyarrow": "26.0.1",
+      "shapely": "2.2.0"
+    },
+    "seeds": [
+      27100,
+      27101,
+      27102,
+      27103,
+      27104,
+      27105,
+      27106,
+      27107,
+      27108,
+      27109,
+      27110,
+      27111,
+      27112,
+      27113,
+      27114,
+      27115,
+      27116,
+      27117,
+      27118,
+      27119,
+      27120,
+      27121,
+      27122,
+      27123,
+      27124,
+      27125,
+      27126,
+      27127,
+      27128,
+      27129
+    ],
+    "initially_solved": [],
+    "hold_successes": 0,
+    "hold_successful_seeds": [],
+    "runs": [
+      {
+        "report_sha256": "2590b354ff6190d33631c7a1ae39014f20f12c6c089bbcf555dcae7b7471da6a",
+        "numeric_sha256": [
+          "38c643e6274a289a878306773ac4de3707f50695560a442d8815ed64367f247b"
+        ],
+        "verified_steps": 9000,
+        "outside_action_space": 26,
+        "successes": 0,
+        "false_positives_if_reward_above_0_95": 1,
+        "by_step_150": 0,
+        "trials": [
+          {
+            "seed": 27100,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.6542236702498415,
+            "peak_reward": 0.6886565089225769,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27101,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27102,
+            "steps": 300,
+            "initial_coverage": 0.1943961751143833,
+            "best_coverage": 0.39332960743053974,
+            "peak_reward": 0.41403117775917053,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27103,
+            "steps": 300,
+            "initial_coverage": 0.17518491953048843,
+            "best_coverage": 0.5423275032613816,
+            "peak_reward": 0.5708710551261902,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27104,
+            "steps": 300,
+            "initial_coverage": 0.0939422198669931,
+            "best_coverage": 0.8879054578393166,
+            "peak_reward": 0.9346373081207275,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27105,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.44590270289074024,
+            "peak_reward": 0.4693712592124939,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27106,
+            "steps": 300,
+            "initial_coverage": 0.2160122504846789,
+            "best_coverage": 0.42175956893665345,
+            "peak_reward": 0.44395744800567627,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27107,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.3790383535517092,
+            "peak_reward": 0.398987740278244,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27108,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.31719971968182004,
+            "peak_reward": 0.33389443159103394,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27109,
+            "steps": 300,
+            "initial_coverage": 0.32074636453615124,
+            "best_coverage": 0.3539223116396019,
+            "peak_reward": 0.37254980206489563,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27110,
+            "steps": 300,
+            "initial_coverage": 0.028298650285904104,
+            "best_coverage": 0.16444971350493026,
+            "peak_reward": 0.17310495674610138,
+            "success": false,
+            "outside_action_space": 11
+          },
+          {
+            "seed": 27111,
+            "steps": 300,
+            "initial_coverage": 0.043360978223562816,
+            "best_coverage": 0.1504629187750274,
+            "peak_reward": 0.15838201344013214,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27112,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.5634092493320975,
+            "peak_reward": 0.5930623412132263,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27113,
+            "steps": 300,
+            "initial_coverage": 0.07933731131072014,
+            "best_coverage": 0.784737775093923,
+            "peak_reward": 0.8260397911071777,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27114,
+            "steps": 300,
+            "initial_coverage": 0.2786517536582584,
+            "best_coverage": 0.8797532654100535,
+            "peak_reward": 0.9260560870170593,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27115,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.9052306721576017,
+            "peak_reward": 0.9528743624687195,
+            "success": false,
+            "outside_action_space": 7
+          },
+          {
+            "seed": 27116,
+            "steps": 300,
+            "initial_coverage": 0.020264434033457162,
+            "best_coverage": 0.29547411323195855,
+            "peak_reward": 0.31102538108825684,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27117,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.25242980838171175,
+            "peak_reward": 0.2657155990600586,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27118,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.4130266916485301,
+            "peak_reward": 0.43476495146751404,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27119,
+            "steps": 300,
+            "initial_coverage": 0.38866375835813116,
+            "best_coverage": 0.38866375835813116,
+            "peak_reward": 0.40911975502967834,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27120,
+            "steps": 300,
+            "initial_coverage": 0.3799722134949956,
+            "best_coverage": 0.8315065115059903,
+            "peak_reward": 0.8752700090408325,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27121,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.8344571436762672,
+            "peak_reward": 0.8783759474754333,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27122,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27123,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.37933332417097543,
+            "peak_reward": 0.3992982506752014,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27124,
+            "steps": 300,
+            "initial_coverage": 0.07937017071178092,
+            "best_coverage": 0.26123937999154334,
+            "peak_reward": 0.2749888300895691,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27125,
+            "steps": 300,
+            "initial_coverage": 0.19603952085574772,
+            "best_coverage": 0.2798034936130899,
+            "peak_reward": 0.2945300042629242,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27126,
+            "steps": 300,
+            "initial_coverage": 0.1966127263067275,
+            "best_coverage": 0.5621928624265007,
+            "peak_reward": 0.5917819738388062,
+            "success": false,
+            "outside_action_space": 8
+          },
+          {
+            "seed": 27127,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.0,
+            "peak_reward": 0.0,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27128,
+            "steps": 300,
+            "initial_coverage": 0.21387047059283046,
+            "best_coverage": 0.4541462643903202,
+            "peak_reward": 0.478048712015152,
+            "success": false,
+            "outside_action_space": 0
+          },
+          {
+            "seed": 27129,
+            "steps": 300,
+            "initial_coverage": 0.0,
+            "best_coverage": 0.8896311545113019,
+            "peak_reward": 0.9364538192749023,
+            "success": false,
+            "outside_action_space": 0
+          }
+        ]
+      }
+    ]
+  },
+  "compatibility": {
+    "stock_0_7_1_sequential": "Two episodes with batch size 1 and the alternate checkpoint stopped at FileExistsError before eval_info.json. The partial directory is ineligible.",
+    "same_two_starts": "Alternate ACT, first with stock 0.7.1 batch 2 and then the upstream fix batch 1.",
+    "stock_and_fixed": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "scope": "Numeric PushT replay in argument order. Video, policy identity and training independence are unverified.",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "gymnasium": "1.4.0",
+        "numpy": "2.5.5",
+        "pymunk": "6.11.1",
+        "pyarrow": "26.0.1",
+        "shapely": "2.2.0"
+      },
+      "seeds": [
+        4129204,
+        4129205
+      ],
+      "initially_solved": [],
+      "hold_successes": 0,
+      "hold_successful_seeds": [],
+      "runs": [
+        {
+          "report_sha256": "4e9435183fa51a68e64200e8acf43a4c14a8448edc2175231b571d37adae1485",
+          "numeric_sha256": [
+            "df22428a2ca30872d1c5cbb0931bd790add918c470b5949683dea09ed7dbdb3c",
+            "8858aa4a3377deafc9352520090b897afcd1b140ccfbcc6f052bf53ef1b0e951"
+          ],
+          "verified_steps": 375,
+          "outside_action_space": 0,
+          "successes": 2,
+          "false_positives_if_reward_above_0_95": 0,
+          "by_step_150": 1,
+          "trials": [
+            {
+              "seed": 4129204,
+              "steps": 257,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9633171470029347,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 4129205,
+              "steps": 118,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9596788312705326,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            }
+          ]
+        },
+        {
+          "report_sha256": "b052e2458478258a1302ed25c4e9613cfb0ad160e2bc0fd81eecf98fa4b4aee8",
+          "numeric_sha256": [
+            "d7176e5aa98942ca48ead93bf6a85de4f94424d821c2857166551f7c837bd49f"
+          ],
+          "verified_steps": 375,
+          "outside_action_space": 0,
+          "successes": 2,
+          "false_positives_if_reward_above_0_95": 0,
+          "by_step_150": 1,
+          "trials": [
+            {
+              "seed": 4129204,
+              "steps": 257,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9633171470029347,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 4129205,
+              "steps": 118,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9596788312705326,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            }
+          ]
+        }
+      ]
+    },
+    "uneven_last_batch": "Upstream fix, first original then alternate ACT. Five episodes with batch size two, workers recorded three and two episodes.",
+    "uneven": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "scope": "Numeric PushT replay in argument order. Video, policy identity and training independence are unverified.",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "gymnasium": "1.4.0",
+        "numpy": "2.5.5",
+        "pymunk": "6.11.1",
+        "pyarrow": "26.0.1",
+        "shapely": "2.2.0"
+      },
+      "seeds": [
+        27100,
+        27101,
+        27102,
+        27103,
+        27104
+      ],
+      "initially_solved": [],
+      "hold_successes": 0,
+      "hold_successful_seeds": [],
+      "runs": [
+        {
+          "report_sha256": "4248b20e3917f632d2c7883699b7b028c3b4305643fba226e42dccc0c604af36",
+          "numeric_sha256": [
+            "1f46290824a29c1aa903bce62173c12c32303ee734b335aa10591f62047d3d3c",
+            "18032750efc558de40234db836edcbd83e0c597b7c8f7592ed35df1afbdc6940"
+          ],
+          "verified_steps": 1500,
+          "outside_action_space": 0,
+          "successes": 0,
+          "false_positives_if_reward_above_0_95": 0,
+          "by_step_150": 0,
+          "trials": [
+            {
+              "seed": 27100,
+              "steps": 300,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.6542236702498415,
+              "peak_reward": 0.6886565089225769,
+              "success": false,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27101,
+              "steps": 300,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.0,
+              "peak_reward": 0.0,
+              "success": false,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27102,
+              "steps": 300,
+              "initial_coverage": 0.1943961751143833,
+              "best_coverage": 0.39332960743053974,
+              "peak_reward": 0.41403117775917053,
+              "success": false,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27103,
+              "steps": 300,
+              "initial_coverage": 0.17518491953048843,
+              "best_coverage": 0.5423275032613816,
+              "peak_reward": 0.5708710551261902,
+              "success": false,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27104,
+              "steps": 300,
+              "initial_coverage": 0.0939422198669931,
+              "best_coverage": 0.8879054578393166,
+              "peak_reward": 0.9346373081207275,
+              "success": false,
+              "outside_action_space": 0
+            }
+          ]
+        },
+        {
+          "report_sha256": "e679721835a2adc0fa16cb161e67c91e89e5432537ecf59c0cc69be9ba2ac020",
+          "numeric_sha256": [
+            "e8a66127f16f7a2dd8c35b87e30b8e3c8eca12949f68b8333c69f7a3203aeee4",
+            "ac2a04f6c5d40ce4a05d8a08cb6cb331531a91eb182a7ceccec0b49b7b9fb827"
+          ],
+          "verified_steps": 1046,
+          "outside_action_space": 0,
+          "successes": 3,
+          "false_positives_if_reward_above_0_95": 1,
+          "by_step_150": 1,
+          "trials": [
+            {
+              "seed": 27100,
+              "steps": 90,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9703219485126654,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27101,
+              "steps": 185,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9649642907935173,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27102,
+              "steps": 300,
+              "initial_coverage": 0.1943961751143833,
+              "best_coverage": 0.9262158202253908,
+              "peak_reward": 0.9749640226364136,
+              "success": false,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27103,
+              "steps": 171,
+              "initial_coverage": 0.17518491953048843,
+              "best_coverage": 0.9547053166985753,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27104,
+              "steps": 300,
+              "initial_coverage": 0.0939422198669931,
+              "best_coverage": 0.9018986231082828,
+              "peak_reward": 0.9493669867515564,
+              "success": false,
+              "outside_action_space": 0
+            }
+          ]
+        }
+      ]
+    },
+    "clean_install": "Stock 0.7.1, batch size two, VQ-BeT. The separate replay environment has neither LeRobot nor PyTorch.",
+    "stock": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "scope": "Numeric PushT replay in argument order. Video, policy identity and training independence are unverified.",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "gymnasium": "1.4.0",
+        "numpy": "2.5.5",
+        "pymunk": "6.11.1",
+        "pyarrow": "26.0.1",
+        "shapely": "2.2.0"
+      },
+      "seeds": [
+        27100,
+        27101
+      ],
+      "initially_solved": [],
+      "hold_successes": 0,
+      "hold_successful_seeds": [],
+      "runs": [
+        {
+          "report_sha256": "0edd6cc2db27059f5b089d07dcc5adf02ef85d87f9c1aad5243d1d4affa18881",
+          "numeric_sha256": [
+            "afd0a7eebdb680b9901b70e8f8b8c42a4ecf3bc039580ff846cd83f1e043bc95",
+            "f50f20fd2140c58c9996eba54981115c1ef552922ac3618cc3b02ab6782b75c8"
+          ],
+          "verified_steps": 388,
+          "outside_action_space": 0,
+          "successes": 1,
+          "false_positives_if_reward_above_0_95": 0,
+          "by_step_150": 1,
+          "trials": [
+            {
+              "seed": 27100,
+              "steps": 88,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.9518024388558367,
+              "peak_reward": 1.0,
+              "success": true,
+              "outside_action_space": 0
+            },
+            {
+              "seed": 27101,
+              "steps": 300,
+              "initial_coverage": 0.0,
+              "best_coverage": 0.6486210866733075,
+              "peak_reward": 0.6827590465545654,
+              "success": false,
+              "outside_action_space": 0
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "limits": "The numeric digests cover the local shards and associated metadata. Individual measurements are included here. Source recordings, video and model weights are not distributed. Replay does not authenticate the policy. Stochastic actions and numerical differences can change scores on rerun."
+}

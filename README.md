@@ -65,10 +65,10 @@ More starting points are in the [guide](docs/guide.md).
 <a id="try-the-recorder-without-a-robot"></a><a id="teach-and-test-a-transfer"></a>An optional companion records and replays robot data on your own computer. With [uv](https://docs.astral.sh/uv/) installed, this opens a simulated session:
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.8.0 birch demo
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.9.0 birch demo
 ```
 
-[![The local recorder with two simulated cameras and state traces](docs/recorder.png)](https://github.com/Exokern/birch/releases/download/v1.8.0/birch-recorder.mp4)
+[![The local recorder with two simulated cameras and state traces](docs/recorder.png)](https://github.com/Exokern/birch/releases/download/v1.9.0/birch-recorder.mp4)
 
 The [guide](docs/guide.md#try-the-recorder) explains the controls. The experiments in the docs run from a [source checkout](docs/install.md#source-checkout).
 

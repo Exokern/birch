@@ -621,9 +621,14 @@ def parser():
     curate.add_argument("project", type=Path)
     curate.add_argument("--policy", choices=POLICIES, required=True)
     verify = subs.add_parser(
-        "verify-pusht", help="replay and cross-check all stored actions, states, images and results"
+        "verify-pusht", help="replay simulation actions and cross-check recorded states and results"
     )
     verify.add_argument("results", type=Path, nargs="+")
+    verify.add_argument(
+        "--lerobot",
+        action="store_true",
+        help="read local lerobot-eval output directories with --eval.recording=true (numeric replay only)",
+    )
     compare.add_argument(
         "--fetch",
         action="store_true",
@@ -977,6 +982,10 @@ def main():
 
             return show(curate(args.results, args.project, args.policy))
         if args.command == "verify-pusht":
+            if args.lerobot:
+                from .lerobot_eval import verify_evaluations
+
+                return show(verify_evaluations(args.results))
             from .candidates import verify_runs
 
             return show(verify_runs(args.results))

@@ -28,7 +28,7 @@ Use a fixed model and timestep. Sample 0 is the reset. `complete` describes samp
 
 ## Reproducible simulation check
 
-With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.8.0/docs/validation.md) for versions and scope.
+With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md) for versions and scope.
 
 ```sh
 birch compare-pusht MODELS RESULTS --steps 300 --seeds 17860 17861 17862
@@ -39,6 +39,19 @@ birch simulate-pusht PUSHT_DATASET ACT_RUN --steps 300 --seeds 17860 17861 17862
 The matched task is peak T-block overlap strictly above 95% in the Gymnasium environment. The full horizon and performance by step 150 are reported separately. Use the comparison's MCAP recordings for diagnosis. Its saved images are the inputs to each decision. Terminal success comes from the environment measurement after the step. A successful synthetic episode proves neither generalization nor physical reliability.
 
 `verify-pusht` replays saved actions with new environment resets. Compare the recorded images, state and outcome for every step. It cannot authenticate the model behind an action or reproduce inference latency. Use separate seeds and `--purpose demonstrations` when collecting training examples. Keep evaluation episodes out of the training set.
+
+## Replay a LeRobot evaluation
+
+If a project contains `eval_info.json` and `recordings/PushT-v0_0`, keep the original files. Use the existing checkpoint's evaluation even if the model is outside the BIRCH catalog. In a [locked source checkout](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md#native-lerobot-recordings), select the small replay group. No model or training packages are required.
+
+```sh
+UV_PROJECT_ENVIRONMENT=.venv-replay uv sync --locked --no-editable --python 3.13 --group pusht-replay
+.venv-replay/bin/birch verify-pusht --lerobot EVAL_DIR
+```
+
+Append other directories with the same seeds in the same order to compare them. Keep the matching checkpoint revisions, evaluation command and preprocessing settings separately. With only a summary or video, leave the result unverified. To record, use `lerobot-eval --eval.recording=true` with explicit seeds and a fresh output directory. On LeRobot 0.7.1 use one batch within memory limits or review the [upstream recording fix](https://github.com/huggingface/lerobot/pull/4538).
+
+A completed replay can have zero successes. Inspect `initially_solved`, the stationary control, the peak geometric coverage and targets outside the action space. A reward of 0.99 can still miss the target. Keep the videos and checkpoint identity separate from this numeric check. For another simulator, use its reset, recording contract and independent outcome measure.
 
 ## Test an idea from a paper
 

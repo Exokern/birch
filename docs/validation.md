@@ -185,6 +185,44 @@ birch verify-pusht ../act-prefix
 
 [Replaying the ACT and stationary runs](evidence/sources.json) checked 72 captures with 20,793 steps. All saved observations and applied actions matched the original experiment. These are the same trials repeated, with no additional independent observations. The effect is specific to the model, simulator and initial states. The training data membership of these starts is unknown.
 
+### Native LeRobot recordings
+
+An existing `lerobot-eval` result used to fail the BIRCH replay check because it had no BIRCH capture. The [new option](../skills/birch-robotics-engineer/references/evaluation.md#replay-a-lerobot-evaluation) reads the original LeRobot v3 numeric recordings. Keep the evaluation directory, including `eval_info.json` and `recordings`. One directory checks a run. Multiple directories compare the same ordered seeds. This path covers Gym PushT at 10 Hz with the default 300-step limit.
+
+```sh
+UV_PROJECT_ENVIRONMENT=.venv-replay uv sync --locked --no-editable --python 3.13 --group pusht-replay
+.venv-replay/bin/birch verify-pusht --lerobot ../native-eval
+```
+
+Without a recording, use the local, reviewed [checkpoint](https://huggingface.co/lerobot/vqbet_pusht/tree/7ce0176df21f24097fec4f1d3ffbb95573eaffc3) from the [comparison](#matched-pusht-comparison) in a separate environment. Pick a new output directory. These two starts are for checking the installation.
+
+```sh
+UV_PROJECT_ENVIRONMENT=.venv-policy uv sync --locked --no-editable --python 3.13 --extra learning --extra pusht
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
+  .venv-policy/bin/lerobot-eval --env.type=pusht --policy.path=../weights/vqbet_pusht \
+  --policy.device=cpu --policy.pretrained_backbone_weights=null --policy.push_to_hub=false \
+  --policy.use_amp=false --eval.n_episodes=2 --eval.batch_size=2 --eval.use_async_envs=false \
+  --seed=27100 --eval.recording=true --output_dir=../native-eval
+.venv-replay/bin/birch verify-pusht --lerobot ../native-eval
+```
+
+We reproduced [LeRobot issue 4530](https://github.com/huggingface/lerobot/issues/4530) on 0.7.1. Two episodes in sequential batches stopped with `FileExistsError`. BIRCH rejected the partial output. One batch worked. With the [upstream fix](https://github.com/huggingface/lerobot/pull/4538) the same two starts with an alternate ACT produced identical trial measurements in sequential batches. Five episodes on two workers also replayed correctly. For the measurements below we used the [fixed evaluator script](https://github.com/huggingface/lerobot/blob/8912ef53d00283fb39fcceeeda51c014ad547f6a/src/lerobot/scripts/lerobot_eval.py) in the 0.7.1 environment with one worker, two CPU threads and seeds 87350102 through 87350125. The alternate checkpoint came from an earlier comparison on separate starts.
+
+| Recorded policy | Solved by step 150 | Solved by step 300 | Steps replayed | Targets outside action bounds | False positives if reward > 0.95 meant success |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [ACT](https://huggingface.co/aadarshram/act_pusht/tree/6d403b142934aaef61fc07f5eec1515c4325751f), 100 actions | 0/24 | 0/24 | 7,200 | 46 | 1 |
+| Same ACT, `--policy.n_action_steps=10` | 0/24 | 1/24 | 7,130 | 21 | 9 |
+| [Alternate ACT](https://huggingface.co/LDD11/pusht_act_chunk50_action16_lr25e05_amp1_60000_save5000/tree/51ea580706ede10099f317ff4a16626a7834e2f9), 16 actions | 0/24 | 3/24 | 7,005 | 7 | 11 |
+| VQ-BeT | 3/24 | 13/24 | 5,795 | 0 | 2 |
+
+[Measurements by seed, versions and digests](evidence/lerobot-eval.json) · [Recompute the counts](../tests/test_lerobot_eval.py)
+
+None of the starts were already solved. A stationary control solved 0/24. BIRCH replayed all 27,130 recorded steps without clipping, checked positions, rewards, terminal and success flags, and reconstructed geometric overlap from the T pose. For seed 87350119 the alternate ACT reached a reward of 0.999554 at **94.958% coverage**. [Gym PushT scales reward by the threshold](https://github.com/huggingface/gym-pusht/blob/e49cf07fd32ad6e69443af2921dd8343b0f9ad7d/gym_pusht/envs/pusht.py#L255-L259). Using a reward above 0.95 as the success criterion would have counted 23 failures as successes. LeRobot's actual success flags agreed with the geometry.
+
+On the earlier 30 starts, the original ACT again solved 0/30. The two ACT settings first diverged at action 11 on all 24 new starts. The shorter queue helped little here. These trials use different starts and handling of out-of-range targets from the [earlier comparison](#how-often-should-act-use-a-new-observation). Neither comparison isolates the effect of clipping.
+
+A fresh environment with no LeRobot or PyTorch reproduced the numeric results. Separate changes to the state, action, reward, success and episode end were each detected in test copies. Replay cannot establish video alignment, checkpoint identity, training-set independence, a benefit to an agent or physical performance.
+
 ### Replaying a sampled policy
 
 Can a [LeRobot VQ-BeT checkpoint](https://huggingface.co/lerobot/vqbet_pusht/tree/7ce0176df21f24097fec4f1d3ffbb95573eaffc3) reproduce its actions after removing LeRobot? We used the [nine simulated demonstrations](learning.md#collect-teach-and-test-in-pusht) for numerical replay. A fresh CPU environment with PyTorch 2.15.0, NumPy 2.5.5 and their dependencies reproduced **1,611/1,611 raw actions** byte for byte. The table below measures the separate task outcome.

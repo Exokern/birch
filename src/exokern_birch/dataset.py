@@ -18,6 +18,7 @@ class Take:
     group: str
     state: np.ndarray
     action: np.ndarray
+    outcomes: dict[str, np.ndarray] | None = None
 
 
 @dataclass(frozen=True)
@@ -164,7 +165,9 @@ def timing(path, ex, episodes):
     return (None if minimum is None else minimum / 1e6), statuses.pop()
 
 
-def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000_000):
+def read_numeric(
+    root: Path, *, groups=None, declared_only=False, max_rows=2_000_000, outcomes=False
+):
     try:
         from pyarrow import ArrowInvalid
         from pyarrow.parquet import ParquetFile
@@ -275,6 +278,9 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
         if ex is not None
         else (None, "unverified")
     )
+    extra = (
+        {"next.done": "bool", "next.success": "bool", "next.reward": "float32"} if outcomes else {}
+    )
     traces = {}
     ignored = 0
     physical_count = 0
@@ -295,8 +301,15 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
                 "timestamp",
                 "observation.state",
                 "action",
+                *extra,
             ]
         )
+        signals = {}
+        for key, dtype in extra.items():
+            require(key in table.column_names, f"missing {key} in evaluation")
+            values = table[key].to_numpy()
+            require(values.dtype == np.dtype(dtype) and np.isfinite(values).all(), f"invalid {key}")
+            signals[key] = values
         idx = table["episode_index"].to_numpy()
         frames = table["frame_index"].to_numpy()
         row_ids = table["index"].to_numpy()
@@ -342,7 +355,8 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
                 fingerprints.setdefault(fingerprint, group) == group,
                 "duplicate observations and actions across groups",
             )
-            traces[i] = Take(i, group, q, u)
+            result = {k: v[where] for k, v in signals.items()} if signals else None
+            traces[i] = Take(i, group, q, u, result)
     require(
         len(traces) == n and physical_count - ignored == total,
         "missing or inconsistent data shards",
@@ -363,6 +377,8 @@ def read_numeric(root: Path, *, groups=None, declared_only=False, max_rows=2_000
         "action_names": actions,
         "min_next_action_lead_ms": lead,
         "clock_alignment": alignment,
-        "scope": "State and action vectors only. Session, task, units and environment independence require separate checks.",
+        "scope": "State, action and recorded outcomes only."
+        if outcomes
+        else "State and action vectors only. Session, task, units and environment independence require separate checks.",
     }
     return Numeric([traces[i] for i in range(n)], report)

@@ -14,7 +14,7 @@
     "kind": "engineering",
     "summary": "Choose tools and guide a robotics project from setup to evaluation.",
     "repo": "Exokern/birch",
-    "ref": "v1.8.0",
+    "ref": "v1.9.0",
     "path": "skills/birch-robotics-engineer/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -23,7 +23,7 @@
     "kind": "engineering",
     "summary": "Check recorded input delivery and identify affected capabilities.",
     "repo": "Exokern/birch",
-    "ref": "v1.8.0",
+    "ref": "v1.9.0",
     "path": "skills/robot-check/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -32,7 +32,7 @@
     "kind": "engineering",
     "summary": "Compare policy replays for deployment and offline edge inference.",
     "repo": "Exokern/birch",
-    "ref": "v1.8.0",
+    "ref": "v1.9.0",
     "path": "skills/robot-policy-deployment/SKILL.md",
     "license_hint": "Apache-2.0"
   },
@@ -41,7 +41,7 @@
     "kind": "engineering",
     "summary": "Test task outcomes independently of control software.",
     "repo": "Exokern/birch",
-    "ref": "v1.8.0",
+    "ref": "v1.9.0",
     "path": "skills/robot-task-verification/SKILL.md",
     "license_hint": "Apache-2.0"
   },

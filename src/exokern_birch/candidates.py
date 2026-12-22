@@ -340,9 +340,7 @@ def verify_actions(env, path, profile, seed, budget, record, station=None):
     return result
 
 
-def verify_runs(folders):
-    """Replay matched simulation batches without loading the policy or using the network."""
-    require(1 <= len(folders) <= 128, "supply one or more compatible comparison directories")
+def replay_environment(*, pixels=True):
     os.environ.update(
         SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PYGAME_HIDE_SUPPORT_PROMPT="1"
     )
@@ -350,8 +348,16 @@ def verify_runs(folders):
         import gym_pusht  # noqa: F401
         import gymnasium as gym
     except ImportError as exc:
-        raise ValueError("install the pusht extra for simulator replay") from exc
-    env = gym.make("gym_pusht/PushT-v0", obs_type="pixels_agent_pos", render_mode="rgb_array")
+        hint = "the pusht extra" if pixels else "the pusht-replay group from the locked checkout"
+        raise ValueError(f"install {hint} for simulator replay") from exc
+    observations = "pixels_agent_pos" if pixels else "environment_state_agent_pos"
+    return gym.make("gym_pusht/PushT-v0", obs_type=observations, render_mode="rgb_array")
+
+
+def verify_runs(folders):
+    """Replay matched simulation batches without loading the policy or using the network."""
+    require(1 <= len(folders) <= 128, "supply one or more compatible comparison directories")
+    env = replay_environment()
     runs = {}
     catalog = read_json(CATALOG.read_bytes())
     shared = None

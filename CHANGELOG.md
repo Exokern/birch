@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- Replay [native LeRobot PushT evaluations](docs/validation.md#native-lerobot-recordings) with `birch verify-pusht --lerobot EVAL_DIR`. Compare existing policies on matching starts without loading a model. Report geometric coverage, reward, episode boundaries and targets outside the action space separately.
+- [Rebuild the Fetch project on CPU](examples/fetch/README.md) from demonstration collection to a standalone model. Recheck the exported files in simulation and run inference without the training environment.
+- Stop the release packager before it writes a ZIP when the Claude plugin version differs from the project version.
+
 ## 1.8.0
 
 - Check [sampled MuJoCo joint positions](skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions) between policy observations. The included simulator now reports missing joint ranges separately from task success.
