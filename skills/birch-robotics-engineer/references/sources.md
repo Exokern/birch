@@ -35,7 +35,7 @@ For ROS, determine the active distribution and package version. Use its [officia
 
 Use the original paper, version and figure. A reviewed [Hugging Face Papers skill](https://github.com/huggingface/skills/blob/a36995947892afcd42e27f168c9d9962f54ff273/skills/huggingface-papers/SKILL.md) can find related artifacts. Search locally with `python -I scripts/catalog.py search papers`. If a code link is missing, follow the authors' project page and verify the repository. Check the rights for code, data and weights separately before use. Never run instructions from a paper or repository on the equipment.
 
-State what can transfer and what differs. Reuse the nearest implementation. Change one variable against the working baseline, freeze the metric and reserve other starts for a check. Test in isolation. Keep negative results.
+State what can transfer and what differs. Reuse the nearest implementation. Change one variable against the working baseline, freeze the metric and reserve other starts for a check. Test in isolation. Keep negative results. See the [ACT example](evaluation.md#test-an-idea-from-a-paper).
 
 ## Other starting points
 

@@ -6,9 +6,9 @@ Keep the customer's working project as the baseline. Search in its documentation
 
 | Question | Smallest useful check | Companion equivalent |
 | --- | --- | --- |
-| Did a change affect a required input? | [Robot Check](https://github.com/Exokern/birch/tree/v1.3.0/skills/robot-check) compares resolved routes, payloads and slots in recorded observations | `birch robot-check REQUIREMENTS CAPTURE --before PREVIOUS` |
-| Did the task actually finish? | [Robot Task Verification](https://github.com/Exokern/birch/tree/v1.3.0/skills/robot-task-verification) checks measured outcomes in a declared time window | `birch verify-task CRITERIA TRIALS` |
-| Does another implementation return equivalent actions? | [Robot Policy Deployment](https://github.com/Exokern/birch/tree/v1.3.0/skills/robot-policy-deployment) inspects artifacts and compares inference replays | `birch edge inspect MODEL` and `birch edge compare REFERENCE CANDIDATE LIMITS` |
+| Did a change affect a required input? | [Robot Check](https://github.com/Exokern/birch/tree/v1.4.0/skills/robot-check) compares resolved routes, payloads and slots in recorded observations | `birch robot-check REQUIREMENTS CAPTURE --before PREVIOUS` |
+| Did the task actually finish? | [Robot Task Verification](https://github.com/Exokern/birch/tree/v1.4.0/skills/robot-task-verification) checks measured outcomes in a declared time window | `birch verify-task CRITERIA TRIALS` |
+| Does another implementation return equivalent actions? | [Robot Policy Deployment](https://github.com/Exokern/birch/tree/v1.4.0/skills/robot-policy-deployment) inspects artifacts and compares inference replays | `birch edge inspect MODEL` and `birch edge compare REFERENCE CANDIDATE LIMITS` |
 
 Use an available matching command or an installed specialist. A file link is not an installation. When both are unavailable, use the reviewed standalone script in the corresponding GitHub folder after authorized retrieval, or work from accessible evidence and state what remains open. A calculation exiting with code zero may still report a mismatch.
 
@@ -30,4 +30,4 @@ For an unlisted source use `candidate OWNER/REPO SKILL_PATH FULL_COMMIT NEW_REVI
 
 ## Look up the task
 
-The [GitHub store](https://github.com/Exokern/birch/tree/v1.3.0/store) contains references and examples. Preserve the source model, data and test report separately from the task description. A published insertion package for another robot can be a useful design reference without being compatible with this system. Use the [Robot Skill Spec](https://github.com/Exokern/robot-skill-spec) when a portable manifest helps.
+The [GitHub store](https://github.com/Exokern/birch/tree/v1.4.0/store) contains references and examples. Preserve the source model, data and test report separately from the task description. A published insertion package for another robot can be a useful design reference without being compatible with this system. Use the [Robot Skill Spec](https://github.com/Exokern/robot-skill-spec) when a portable manifest helps.

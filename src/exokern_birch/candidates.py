@@ -170,6 +170,23 @@ def timed_trial(env, policy, seed, steps, record):
     return result
 
 
+# The pinned ACT checkpoint forecasts 100 actions. Vary only when to reobserve.
+ACT_CHUNK = 100
+
+
+def act_variant(keys, purpose, steps, execute):
+    if execute is None:
+        return None
+    require(
+        type(execute) is int
+        and 1 <= execute < min(ACT_CHUNK, steps)
+        and "act_pusht" in keys
+        and purpose == "evaluation",
+        "ACT comparison needs act_pusht, evaluation and a prefix shorter than the chunk and trial",
+    )
+    return f"act_pusht_first_{execute}"
+
+
 def compare(
     root,
     destination,
@@ -180,6 +197,7 @@ def compare(
     threads=2,
     purpose="evaluation",
     policies=DEFAULT,
+    act_execute=None,
 ):
     keys = list(policies)
     require(
@@ -194,6 +212,7 @@ def compare(
         "use distinct simulator seeds",
     )
     require(2 <= steps <= 300 and 1 <= threads <= 16, "use 2 to 300 steps and up to 16 threads")
+    variant = act_variant(keys, purpose, steps, act_execute)
     require(not destination.exists(), "output already exists")
     os.environ.update(
         SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", PYGAME_HIDE_SUPPORT_PROMPT="1"
@@ -210,6 +229,14 @@ def compare(
             raise ValueError("install the optional diffusion extra for this comparison") from exc
     verify = {k: prepare(root, k, fetch) for k in keys}
     policies = {"hold": None, **{k: Published(verify[k], k, threads) for k in keys}}
+    if variant:
+        cfg = policies["act_pusht"].model.config
+        require(
+            cfg.chunk_size == cfg.n_action_steps == ACT_CHUNK
+            and cfg.temporal_ensemble_coeff is None,
+            "pinned ACT chunk or execution settings changed",
+        )
+        policies[variant] = policies["act_pusht"]
     results = []
     with output_folder(destination) as stage:
         stage.mkdir()
@@ -219,6 +246,11 @@ def compare(
             for seed in seeds:
                 row = {"seed": seed}
                 for key, policy in policies.items():
+                    if variant and key in ("act_pusht", variant):
+                        # reset() rebuilds LeRobot's queue using this execution horizon.
+                        policy.model.config.n_action_steps = (
+                            act_execute if key == variant else ACT_CHUNK
+                        )
                     if policy:
                         policy.reset(seed)
                     origin = {
@@ -251,6 +283,8 @@ def compare(
             "trials": results,
             "successes": {k: sum(r[k]["success"] for r in results) for k in policies},
         }
+        if variant:
+            report["act_execute"] = act_execute
         append(stage / "results.json", report)
     return report
 
@@ -356,11 +390,18 @@ def verify_runs(folders):
                 "unexpected or changed policy references",
             )
             keys = ["hold", *selected]
+            variant = act_variant(keys, purpose, budget, report.get("act_execute"))
+            if variant:
+                keys.append(variant)
             trials = report["trials"]
             require(type(trials) is list and 1 <= len(trials) <= 128, "invalid trial count")
             seen = set()
             successes = dict.fromkeys(keys, 0)
             for row in trials:
+                require(
+                    set(row) == {"seed", *keys},
+                    "recorded policies differ from requested comparison",
+                )
                 seed = row["seed"]
                 require(
                     type(seed) is int and 0 <= seed < 2**31 and seed not in seen, "unexpected seed"

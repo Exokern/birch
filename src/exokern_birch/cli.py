@@ -577,6 +577,12 @@ def parser():
     compare.add_argument("--steps", type=int, default=300)
     compare.add_argument("--threads", type=int, default=2)
     compare.add_argument(
+        "--act-execute",
+        type=int,
+        metavar="N",
+        help="also test the same ACT checkpoint with a new observation after N actions (evaluation only)",
+    )
+    compare.add_argument(
         "--policies",
         nargs="+",
         choices=POLICIES,
@@ -930,6 +936,7 @@ def main():
                     threads=args.threads,
                     purpose=args.purpose,
                     policies=args.policies,
+                    act_execute=args.act_execute,
                 )
             )
         if args.command == "curate-pusht":

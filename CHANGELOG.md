@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- Compare a shorter ACT execution interval against the original checkpoint and a stationary control on the same PushT starts. Use `birch compare-pusht --act-execute N` for evaluation and `birch verify-pusht` to check the recorded actions.
+- Publish [development and reserved results](docs/validation.md#how-often-should-act-use-a-new-observation), including settings that did not help. The pinned weights and training procedure are unchanged.
+
 ## 1.3.0
 
 - Look up local manual passages and public SDK versions. Check document identity and distinguish an ambiguous or incomplete search from a usable lead. See [reference checks and limits](docs/validation.md#versioned-reference-checks).

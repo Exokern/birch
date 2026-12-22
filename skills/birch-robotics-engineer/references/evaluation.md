@@ -10,7 +10,7 @@ Specify the unit of evaluation, success event, independent sensor or oracle, tim
 
 ## Reproducible simulation check
 
-With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.3.0/docs/validation.md) for versions and scope.
+With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.4.0/docs/validation.md) for versions and scope.
 
 ```sh
 birch compare-pusht MODELS RESULTS --steps 300 --seeds 17860 17861 17862
@@ -21,6 +21,17 @@ birch simulate-pusht PUSHT_DATASET ACT_RUN --steps 300 --seeds 17860 17861 17862
 The matched task is peak T-block overlap strictly above 95% in the Gymnasium environment. The full horizon and performance by step 150 are reported separately. Use the comparison's MCAP recordings for diagnosis. Its saved images are the inputs to each decision. Terminal success comes from the environment measurement after the step. A successful synthetic episode proves neither generalization nor physical reliability.
 
 `verify-pusht` replays saved actions with new environment resets. Compare the recorded images, state and outcome for every step. It cannot authenticate the model behind an action or reproduce inference latency. Use separate seeds and `--purpose demonstrations` when collecting training examples. Keep evaluation episodes out of the training set.
+
+## Test an idea from a paper
+
+The [ACT paper, Fig. 8a](https://arxiv.org/pdf/2304.13705#page=10) compares different trained chunk sizes. For an existing policy ask a narrower question. With its weights and 100 predictions fixed, does reobserving earlier improve task success? [LeRobot's queue](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/policies/act/modeling_act.py#L97-L126) permits that change.
+
+```sh
+birch compare-pusht MODELS NEW_RESULTS --policies act_pusht --act-execute 10 --seeds 17860 17861 17862
+birch verify-pusht NEW_RESULTS
+```
+
+Use the simulation installation and reviewed weights above. `--act-execute N` adds a matched evaluation of the first N actions per prediction. The original policy and stationary control remain in the run. Check clipping, contact and latency alongside success. Choose N on development starts. Test that choice on unseen starts before recommending it. This tests an inference setting in simulation. It does not replicate training or qualify a robot.
 
 ## Evaluate the assistant too
 

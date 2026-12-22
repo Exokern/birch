@@ -127,6 +127,22 @@ birch verify-pusht ../pair ../diff-{27100,27105,27110,27115,27120,27125}
 
 The release check reset the simulation and replayed **150 MCAP captures and 40,781 steps**, comparing every stored state, image and task decision. Hold controls occurred in both collections and counted once per seed. Diffusion captures originated in the pre-rename build. Their replay used BIRCH. Replay checks outcomes from recorded actions. It cannot prove which model generated an action or reproduce inference times. Keep these evaluation recordings separate from demonstration collection.
 
+### How often should ACT use a new observation?
+
+The [ACT paper, Figure 8a](https://arxiv.org/pdf/2304.13705#page=10) varies the chunk size across trained models. The [Hub record](https://huggingface.co/papers/2304.13705) lacked a GitHub field in our API response. The [authors' site](https://tonyzhaozh.github.io/aloha/) linked to the [original MIT-licensed implementation](https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/LICENSE). We used the [LeRobot 0.7.1 implementation](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/policies/act/modeling_act.py#L97-L126) and [a public checkpoint](https://huggingface.co/aadarshram/act_pusht/tree/6d403b142934aaef61fc07f5eec1515c4325751f). The implementation and checkpoint card indicate Apache-2.0. Review data and model terms for your use.
+
+We tested a related inference question. Keep 100 predicted actions and change how many execute before reobserving. On 12 development starts the best prefix tried was 10 actions with three successes. Replanning after every action gave zero. The [per-start data](evidence/act-prefix.json) include all seven development variants, including the unsuccessful temporal ensemble. On 24 reserved starts the original policy and stationary control each reached 0/24 and the shorter prefix reached 7/24. VQ-BeT reached 17/24 in the earlier comparison on those same starts. The simulator wrapper clipped 24 ACT actions at the original setting and five at the shorter one. These results apply to peak overlap in this simulator. They do not imply that the block stayed in place.
+
+With the simulation environment and pinned weights above, repeat the ACT comparison in a new directory.
+
+```sh
+birch compare-pusht ../weights ../act-prefix --policies act_pusht --act-execute 10 \
+  --threads 2 --seeds $(python -c 'print(*range(3709151, 3718283, 397))')
+birch verify-pusht ../act-prefix
+```
+
+[Replaying the ACT and stationary runs](evidence/sources.json) checked 72 captures with 20,793 steps. All saved observations and applied actions matched the original experiment. These are the same trials repeated, with no additional independent observations. The effect is specific to the model, simulator and initial states. The training data membership of these starts is unknown.
+
 ## Assistant behavior
 
 ### Matched project runs

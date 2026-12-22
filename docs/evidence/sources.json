@@ -1,5 +1,5 @@
 {
-  "scope": "Source locations and an offline library check only. No equipment identification, authorization or causal claim about agent performance.",
+  "scope": "Source locations and simulation checks only. No equipment identification, authorization or causal claim about agent performance.",
   "ur_manual": {
     "url": "https://www.universal-robots.com/manuals/EN/PDF/SW5_23/user-manual-UR5e-PDF_online/710-965-00_UR5e_User_Manual_en_Global.pdf",
     "bytes": 21189293,
@@ -247,6 +247,104 @@
           "OK"
         ]
       ]
+    }
+  },
+  "act_paper": {
+    "url": "https://arxiv.org/pdf/2304.13705",
+    "bytes": 5353485,
+    "sha256": "2e2fe25860f5f9cee9e655a2714e9f2264a7a5078bcd267c16d3f39af461345a",
+    "pdf_page": 10,
+    "figure": "8a",
+    "hub_record": "https://huggingface.co/api/papers/2304.13705",
+    "github_repository_in_hub_record": false,
+    "author_site": "https://tonyzhaozh.github.io/aloha/",
+    "author_source_license": "https://github.com/tonyzhaozh/act/blob/742c753c0d4a5d87076c8f69e5628c79a8cc5488/LICENSE",
+    "implementation": "https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/policies/act/modeling_act.py#L97-L126",
+    "implementation_license": "https://github.com/huggingface/lerobot/blob/v0.7.1/LICENSE",
+    "checkpoint_card": "https://huggingface.co/aadarshram/act_pusht/tree/6d403b142934aaef61fc07f5eec1515c4325751f",
+    "checkpoint_license_label": "apache-2.0"
+  },
+  "act_test": {
+    "environment": "gym_pusht/PushT-v0",
+    "versions": {
+      "gym-pusht": "0.1.8",
+      "lerobot": "0.7.1",
+      "torch": "2.15.0",
+      "pymunk": "6.11.1",
+      "numpy": "2.5.5"
+    },
+    "checkpoint": "6d403b142934aaef61fc07f5eec1515c4325751f",
+    "threads": 2,
+    "prediction_steps": 100,
+    "alternative_execution_steps": 10,
+    "acceptance": "Peak block overlap strictly over 0.95",
+    "clipped_actions": {
+      "act_pusht": 24,
+      "act_pusht_first_10": 5,
+      "hold": 0
+    },
+    "replay": {
+      "basis": "simulation",
+      "hardware": "unverified",
+      "purpose": "evaluation",
+      "versions": {
+        "gym-pusht": "0.1.8",
+        "pymunk": "6.11.1",
+        "numpy": "2.5.5"
+      },
+      "steps_per_trial": 300,
+      "seeds": [
+        3709151,
+        3709548,
+        3709945,
+        3710342,
+        3710739,
+        3711136,
+        3711533,
+        3711930,
+        3712327,
+        3712724,
+        3713121,
+        3713518,
+        3713915,
+        3714312,
+        3714709,
+        3715106,
+        3715503,
+        3715900,
+        3716297,
+        3716694,
+        3717091,
+        3717488,
+        3717885,
+        3718282
+      ],
+      "successes": {
+        "act_pusht": 0,
+        "act_pusht_first_10": 7,
+        "hold": 0
+      },
+      "by_step_150": {
+        "act_pusht": 0,
+        "act_pusht_first_10": 2,
+        "hold": 0
+      },
+      "successful_seeds": {
+        "act_pusht": [],
+        "act_pusht_first_10": [
+          3709548,
+          3709945,
+          3712724,
+          3713121,
+          3715106,
+          3716297,
+          3716694
+        ],
+        "hold": []
+      },
+      "verified_captures": 72,
+      "verified_steps": 20793,
+      "scope": "Replayed recorded actions against every stored state, image and task decision. Repeated hold controls count once per starting seed. Model identity and inference latency are outside this check."
     }
   }
 }

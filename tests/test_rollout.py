@@ -159,6 +159,92 @@ class Upstream(unittest.TestCase):
                 candidates.curate(dest, project.parent / "tampered", "vqbet_pusht")
             self.assertFalse((project.parent / "tampered").exists())
 
+    def test_act_prefix_needs_a_matched_evaluation_and_another_decision(self):
+        from exokern_birch.candidates import compare
+        from exokern_birch.cli import arguments
+
+        args = arguments(["compare-pusht", "a", "b", "--seeds", "17", "--act-execute", "5"])
+        self.assertEqual(args.act_execute, 5)
+        for extra in (
+            {"policies": ["vqbet_pusht"]},
+            {"purpose": "demonstrations"},
+            {"act_execute": 0},
+            {"act_execute": True},
+            {"act_execute": 100},
+            {"steps": 5},
+        ):
+            options = {"seeds": [17], "steps": 300, "act_execute": 5, **extra}
+            with self.assertRaisesRegex(ValueError, "ACT"):
+                compare(Path("unused"), Path("unused2"), **options)
+
+    @unittest.skipUnless(os.environ.get("PUSHT_MODELS"), "optional pinned checkpoints")
+    def test_act_prefix_retains_baseline_resets_and_changes_the_next_decision(self):
+        import json
+        from tempfile import TemporaryDirectory
+
+        import numpy as np
+
+        from exokern_birch import candidates
+        from exokern_birch.streams import Profile, samples
+
+        with TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "result"
+            report = candidates.compare(
+                Path(os.environ["PUSHT_MODELS"]),
+                dest,
+                policies=["act_pusht"],
+                seeds=[712, 713],
+                steps=12,
+                act_execute=4,
+            )
+            profile = Profile.load(dest / "profile.json")
+            self.assertEqual(report["act_execute"], 4)
+            variant = "act_pusht_first_4"
+            self.assertEqual(set(report["successes"]), {"hold", "act_pusht", variant})
+
+            def actions(seed, key):
+                take = dest / f"{seed}-{key}.mcap"
+                return np.asarray([s.data for s in samples(take, profile) if s.stream == "action"])
+
+            for row in report["trials"]:
+                base, alternate = actions(row["seed"], "act_pusht"), actions(row["seed"], variant)
+                self.assertTrue(np.array_equal(base[:4], alternate[:4]))
+                self.assertFalse(np.allclose(base[4], alternate[4]))
+                self.assertEqual(row[variant]["initial"], row["act_pusht"]["initial"])
+            checked = candidates.verify_runs([dest])
+            self.assertEqual(checked["verified_captures"], 6)
+            self.assertEqual(checked["successes"], report["successes"])
+            report["act_execute"] = 3
+            (dest / "results.json").write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "policies"):
+                candidates.verify_runs([dest])
+
+    def test_published_execution_intervals_use_matched_and_reserved_starts(self):
+        from support import ROOT, load
+
+        evidence = ROOT / "docs/evidence"
+        data = load(evidence / "act-prefix.json")
+        replay = load(evidence / "sources.json")["act_test"]["replay"]
+        groups = {}
+        for values in data["rows"]:
+            row = dict(zip(data["columns"], values, strict=True))
+            trials = groups.setdefault((row["partition"], row["variant"]), {})
+            self.assertNotIn(row["seed"], trials)
+            self.assertIs(row["success"], row["best_coverage"] > 0.95)
+            trials[row["seed"]] = row
+        dev = set(groups["dev", "100"])
+        reserved = replay["seeds"]
+        self.assertEqual((len(dev), len(set(reserved))), (12, 24))
+        self.assertTrue(dev.isdisjoint(reserved))
+        for (split, _), trials in groups.items():
+            self.assertEqual(set(trials), dev if split == "dev" else set(reserved))
+        for name, key in (("hold", "hold"), ("100", "act_pusht"), ("10", "act_pusht_first_10")):
+            trials = groups["fresh", name]
+            passed = [s for s in reserved if trials[s]["success"]]
+            self.assertEqual(passed, replay["successful_seeds"][key])
+        for split, name, count in (("dev", "10", 3), ("dev", "1", 0), ("fresh", "vqbet", 17)):
+            self.assertEqual(sum(r["success"] for r in groups[split, name].values()), count)
+
     def test_confirmation_is_the_default(self):
         from exokern_birch.cli import arguments
 
