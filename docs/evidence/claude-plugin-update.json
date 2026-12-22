@@ -1,0 +1,38 @@
+{
+  "host": "Claude Code 2.1.354",
+  "date": "2026-12-22",
+  "scope": "local",
+  "basis": "CLI plugin installation and update in two isolated homes using a local Git mirror. No agent or hardware run.",
+  "plugin": "birch@exokern",
+  "validated_skills": [
+    "birch:birch-robotics-engineer",
+    "birch:robot-check",
+    "birch:robot-policy-deployment",
+    "birch:robot-task-verification"
+  ],
+  "original": "v1.5.0",
+  "candidate": "v1.6.0",
+  "altered_file_in_control": "skills/.claude-plugin/plugin.json",
+  "runs": [
+    {
+      "manifest_version": "1.6.0",
+      "oldVersion": "1.5.0",
+      "newVersion": "1.6.0",
+      "updateOutcome": "updated",
+      "matches_release": "v1.6.0",
+      "files_compared": 86,
+      "differences": 0,
+      "installed_skill_tree": "79c2de94f53476e0ffbc0841ba290c20c41a422a"
+    },
+    {
+      "manifest_version": "1.5.0",
+      "oldVersion": "1.5.0",
+      "newVersion": "1.5.0",
+      "updateOutcome": "up_to_date",
+      "matches_release": "v1.5.0",
+      "files_compared": 86,
+      "differences": 0,
+      "installed_skill_tree": "9f314ce945b4bac9584289fb5b6874cd28489ab4"
+    }
+  ]
+}

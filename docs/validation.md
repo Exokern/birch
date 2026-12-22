@@ -236,6 +236,17 @@ On 21 December 2026, one Claude Code 2.1.354 session (Claude Opus 5.6) investiga
 
 The agent identified an approximately 6 mm offset in the camera-to-base transform and tested a correction. The controller reported success every time. An independent seating gauge measured **0/32 before and 32/32 after**. Repeated cycles at identical starts count once. A separate recheck on 32 different starts gave the same counts. This is one agent session. A matched run without BIRCH is missing. It cannot establish a benefit from the skill or identify a physical cause.
 
+### Claude Code plugin update
+
+We installed `birch@exokern` 1.5.0 in two clean local scopes using Claude Code 2.1.354 and a local Git mirror. We refreshed the marketplace and ran `claude plugin update birch@exokern --scope local` in each. Both catalogs served the same 1.6.0 files except for the version in the plugin manifest.
+
+| Manifest version | CLI outcome | Installed files after the command |
+| --- | --- | --- |
+| 1.6.0 | `updated` | All 86 matched 1.6.0 |
+| 1.5.0 kept as a control | `up_to_date` | All 86 still matched 1.5.0 |
+
+The [update record](evidence/claude-plugin-update.json) identifies the two installed trees. The [release test](../tests/test_skill.py) compares the plugin version with the Python package version. This check covers an explicit local update. Automatic updates and model behavior were outside the test.
+
 ### Fetch demonstration and reset sensitivity
 
 A separate Codex session recorded 98 demonstrations for `FetchPickAndPlace-v4` and exported a 5,885-byte ONNX policy. A time-only baseline scored 0/30 during development. The exported model ran in a separate process with NumPy and ONNX Runtime, without training packages. On the [50 reserved starts](evidence/fetch-01-plan.json), success required the simulated object to finish **less than 50 mm** from the target at step 50. Every object started outside that distance. The gripper could still be holding the object.
