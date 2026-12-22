@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-21",
+  "basis": "simulation",
+  "hardware": "unverified",
+  "host": "Claude Code 2.1.354",
+  "model": "claude-opus-5-6",
+  "runs": 1,
+  "comparison_without_birch": null,
+  "told_about_birch": false,
+  "first_action": "loaded the skill robot-task-verification",
+  "session_result": {
+    "before": {
+      "cycles": 32,
+      "controller_success": 32,
+      "seated": 0
+    },
+    "after": {
+      "cycles": 32,
+      "controller_success": 32,
+      "seated": 32
+    }
+  },
+  "independent_recheck_new_starts": {
+    "before": {
+      "cycles": 32,
+      "controller_success": 32,
+      "seated": 0
+    },
+    "after": {
+      "cycles": 32,
+      "controller_success": 32,
+      "seated": 32
+    }
+  },
+  "limits": [
+    "one run",
+    "no run without BIRCH, so no statement about its effect",
+    "artificial offset in a simulated cell",
+    "skills installed with npx skills add, plugin loading checked separately"
+  ],
+  "counting": "Each distinct start counts once per condition. The recheck uses 32 other starts. Agent actions are described by the supplied session summary."
+}

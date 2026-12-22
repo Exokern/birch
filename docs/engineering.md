@@ -1,6 +1,6 @@
 # Engineering from a first question
 
-Start with the files already available. Each worked example below runs from a source checkout with the [companion installed](../README.md#teach-and-test-a-transfer). For portable use, replace `birch project` and `birch check` with `python skills/birch-robotics-engineer/scripts/project.py` and `python skills/birch-robotics-engineer/scripts/engineer.py`. Those two scripts use only Python 3.11 or later. Write new project directories outside the checkout.
+Start with the files already available. Each worked example below runs from a source checkout with the [companion installed](install.md#source-checkout). For portable use, replace `birch project` and `birch check` with `python skills/birch-robotics-engineer/scripts/project.py` and `python skills/birch-robotics-engineer/scripts/engineer.py`. Those two scripts use only Python 3.11 or later. Write new project directories outside the checkout.
 
 ## A first robot
 

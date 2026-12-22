@@ -1,6 +1,6 @@
 # Recording and review
 
-An episode is one attempt, including the approach, action and outcome. Use the site's approved recorder when it preserves all required signals. The BIRCH companion offers a local browser interface, native MCAP and adapters for selected ROS 2 or JSON Lines observations. It never instructs a controller. Start with [the demo](../README.md#try-the-recorder-without-a-robot) to learn the controls.
+An episode is one attempt, including the approach, action and outcome. Use the site's approved recorder when it preserves all required signals. The BIRCH companion offers a local browser interface, native MCAP and adapters for selected ROS 2 or JSON Lines observations. It never instructs a controller. Start with [the demo](guide.md#try-the-recorder) to learn the controls.
 
 ## Decide whether a series is possible
 

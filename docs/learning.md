@@ -4,7 +4,7 @@ Choose an acceptance test and the strongest existing procedure first. Keep indep
 
 ## First exercise with no hardware
 
-From a [source checkout](../README.md#teach-and-test-a-transfer), activate the environment and install the simulation extra. Choose a new output directory.
+From a [source checkout](install.md#source-checkout), activate the environment and install the simulation extra. Choose a new output directory.
 
 ```sh
 uv pip install --python .venv ".[simulation]"

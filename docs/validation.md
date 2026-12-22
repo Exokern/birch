@@ -141,11 +141,28 @@ The same Codex configuration received a single request in each fresh workspace. 
 
 The two discovery rows share one control group. A more descriptive name improved discovery in this sample and took longer. Revisions included a shorter skill, checks before recording and an executable verification path for exported models. On Franka Kitchen 4 the mean time moved in the opposite direction from the median, from 201.35 s to 210.63 s. These runs do not isolate the effect of individual edits. Three attempts give little precision about future projects.
 
-- [Fetch](https://robotics.farama.org/envs/fetch/pick_and_place/) and [Franka Kitchen](https://robotics.farama.org/envs/franka_kitchen/) used closed-loop simulation with the submitted ONNX model, held-out starts and stationary controls. In the first separate Fetch demonstration a time-only baseline succeeded 0/30 times. The fitted model used observations and worked without training packages on 50 additional starts. The simulated goal concerns object position. Physical grasp, release and safety remain unverified.
+- [Fetch](https://robotics.farama.org/envs/fetch/pick_and_place/) and [Franka Kitchen](https://robotics.farama.org/envs/franka_kitchen/) used closed-loop simulation with the submitted ONNX model, held-out starts and stationary controls. See the [separate Fetch demonstration and reset sensitivity check](#fetch-demonstration-and-reset-sensitivity).
 - [PushT](https://huggingface.co/datasets/lerobot/pusht) and [SO-101](https://huggingface.co/datasets/trivien/so101-pick-place_20260716_114356/tree/9b41371790b5ad21078c40df57d89601d705a756) used recorded observations and separate CPU environments. Each SO-101 port ran 24 image pairs, 100 predicted steps and six axes against the [native model](https://huggingface.co/trivien/my_so101_policy/tree/fcd2fbc34b03a366e193aad01b6ba6b3c3572ad4) with an absolute tolerance of 0.001 per axis. A fresh process repeated the first input at the end. The second series used different frames. Both groups had the same local CLI. Only the treatment received the portable skill. Numerical agreement does not measure task success.
 - A timestamp, an agent statement and a file name are insufficient evidence of a result. We inspected delivered artifacts and kept sessions with unsuccessful intermediate attempts. Tool traces, account metadata, host paths, third-party weights and private working files are excluded from the published measurements. A question mark in an agent message is only a rough proxy for a question. An absent measurement is stored as null.
 
-Claude Code registered the skill in a fresh project. No authenticated Claude Code task run was available for a matched comparison. These measurements apply to Codex only.
+### Claude Code session
+
+On 21 December 2026, one Claude Code 2.1.354 session (Claude Opus 5.6) investigated a simulated connector that missed its fixture despite a success signal. The [session record](evidence/claude-code-run.json) says the agent opened `robot-task-verification` first, without a prompt naming BIRCH. The operator had installed the skills with `npx skills add`. Plugin loading was checked separately.
+
+The agent identified an approximately 6 mm offset in the camera-to-base transform and tested a correction. The controller reported success every time. An independent seating gauge measured **0/32 before and 32/32 after**. Repeated cycles at identical starts count once. A separate recheck on 32 different starts gave the same counts. This is one agent session. A matched run without BIRCH is missing. It cannot establish a benefit from the skill or identify a physical cause.
+
+### Fetch demonstration and reset sensitivity
+
+A separate Codex session recorded 98 demonstrations for `FetchPickAndPlace-v4` and exported a 5,885-byte ONNX policy. A time-only baseline scored 0/30 during development. The exported model ran in a separate process with NumPy and ONNX Runtime, without training packages. On the [50 reserved starts](evidence/fetch-01-plan.json), success required the simulated object to finish **less than 50 mm** from the target at step 50. Every object started outside that distance. The gripper could still be holding the object.
+
+| Initial condition and raw measurements | Policy | Zero actions | Median final error, policy |
+| --- | ---: | ---: | ---: |
+| [Original simulator reset](evidence/fetch-01.json) | 50/50 | 0/50 | 2.054 mm |
+| [Raised torso and hand target](evidence/fetch-01-lift.json) | 0/50 | 0/50 | 243.147 mm |
+
+**The original reset put the torso lift 37.33 mm below its model limit.** Raising the lift and its motion-capture target by 38.33 mm started the lift 1 mm inside the limit. The model, seeds, object positions and goals stayed the same. The result did not transfer to this change in initial state. Some joints also exceeded their limits during the second trial. Neither result establishes a feasible physical trajectory.
+
+The [evidence test](../tests/test_fetch_evidence.py) recomputes the counts and errors from those files. A fresh replay of both conditions reproduced both measurement files byte for byte on the original host with Gymnasium Robotics 1.4.3, MuJoCo 4.2.0 and ONNX Runtime 1.32.0. The files contain per-start measurements. Weights and trajectories are outside this evidence set.
 
 ### Earlier checks
 
