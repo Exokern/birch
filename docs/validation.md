@@ -204,6 +204,28 @@ A separate Codex session recorded 98 demonstrations for `FetchPickAndPlace-v4` a
 
 The [evidence test](../tests/test_fetch_evidence.py) recomputes the counts and errors from those files. A fresh replay of both conditions reproduced both measurement files byte for byte on the original host with Gymnasium Robotics 1.4.3, MuJoCo 4.2.0 and ONNX Runtime 1.32.0. The files contain per-start measurements. Weights and trajectories are outside this evidence set.
 
+### Published project starter
+
+We used the [1.2.0 project ZIP](https://github.com/Exokern/birch/releases/download/v1.2.0/birch-project-1.2.0.zip) for the installation group. Each fresh Codex process received a single prompt, the same prepared CPU libraries and 30 minutes. No further user answers were supplied. The ZIP contains project instructions and the skill. All six sessions with the ZIP opened the skill. The [individual measurements](evidence/fetch-starter.json) include the prompt, policy digests, training start checks and all 1,800 final distances and peak lifts. The [evidence test](../tests/test_fetch_evidence.py) recomputes the decisions.
+
+| FetchPickAndPlace-v4 | 6.3 without | 6.3 with | 6.2 without | 6.2 with |
+| --- | ---: | ---: | ---: | ---: |
+| Projects passing the original task | 3/3 | 3/3 | 3/3 | 3/3 |
+| Passing at all three reset heights | 2/3 | 3/3 | 2/3 | 3/3 |
+| Training starts within torso limits, by session (post hoc) | 0/3 | 3/3 | 0/3 | 3/3 |
+| Median time | 163.54 s | 161.20 s | 82.37 s | 103.33 s |
+| Mean time | 158.78 s | 162.02 s | 78.95 s | 102.02 s |
+
+Each submission ran its exported ONNX policy without training packages. A separate adapter used the submission's input and output conventions. The original test required success on at least 40 of 50 held-out starts and at least 70% of the 24 higher goals. The object had to rise by any positive amount and finish less than 50 mm from the target after 50 actions. We measured position independently and checked simulator agreement. No held-out starts were already solved. The zero-action control succeeded 0/50 times at every height. The task does not require release.
+
+We also set the initial torso height to 39.6 and 72.6 mm, moving the hand reference by the same amount. We knew the reset issue from development and specified these tests before the comparison. One control per model passed the original task and missed the threshold at 72.6 mm. For 6.3 the count fell from 50/50 to 0/50. For 6.2 it fell from 48/50 to 17/50. We replayed all twelve submissions from the saved files.
+
+**Training starts, checked after scoring.** All six control sessions used the default torso position of 1.27 mm, 37.33 mm below its model minimum. All six starter sessions adjusted it to between 49.99 and 79.99 mm. We reconstructed the observations at 2,039 retained training starts with a maximum absolute difference below 0.00000006. The torso limits in the simulator were 38.6 to 386.1 mm. Another training difference was the number of cubes already within 50 mm of the goal at reset. This occurred in 39 of 1,330 retained demonstrations without the starter and 0 of 709 with it.
+
+In one 6.2 session a finger fell 0.0002 mm outside its range after settling. This failed an exact bound check while falling within the submitted tolerance of 0.01 mm.
+
+The CLI used `gpt-6.3-astra`, then `gpt-6.2-astra`, both at medium effort. This comparison measures the whole starter package. The independent units are the three sessions per group. The same scenes recur across heights. Background work and service latency vary. Four of the six controls passed at every height despite the out-of-range starts. We cannot isolate the effect of adjusting the torso or establish a general speed advantage. These results give no clear reason to prefer one model.
+
 ### Independent task verifiers in Docker
 
 [Upstream RLE-Bench revision](https://github.com/RLE-Bench/RLE-Bench/tree/c6bf572283b5453c0ee76eaa3054f23d691e433d) · [Individual scores, task digests and times](evidence/rle-bench.json)
