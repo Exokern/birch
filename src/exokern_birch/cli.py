@@ -237,6 +237,18 @@ def parser():
         vq.add_argument(name, type=Path)
     vq.add_argument("--verify-on", type=Path, required=True, metavar="DATASET")
     vq.add_argument("--runtime-python", type=Path, required=True)
+    vq.add_argument(
+        "--save-replay",
+        type=Path,
+        metavar="PRIVATE_DIR",
+        help="retain all private RGB frames, states and targets separately for CPU transfer",
+    )
+    vq.add_argument(
+        "--max-error",
+        type=float,
+        nargs="+",
+        help="with --save-replay, maximum target error per action axis in order",
+    )
     export_onnx = subs.add_parser(
         "export-onnx", help="export a reviewed ACT checkpoint for CPU replay"
     )
@@ -644,7 +656,13 @@ def main():
 
             return show(
                 export(
-                    args.checkpoint, args.mapping, args.output, args.verify_on, args.runtime_python
+                    args.checkpoint,
+                    args.mapping,
+                    args.output,
+                    args.verify_on,
+                    args.runtime_python,
+                    save_replay=args.save_replay,
+                    max_error=args.max_error,
                 )
             )
         if args.command == "export-onnx":

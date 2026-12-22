@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0
+
+- [Check a VQ-BeT export on another CPU](docs/edge.md#check-another-cpu) without installing LeRobot there. Set limits per action axis at export time. Private frames and targets are retained separately only with `--save-replay`.
+- Keep the original bundle intact. Create the target bundle only if the trusted model, runner, recordings and predictions pass the check. A failed numerical check identifies the first episode, frame and action axis outside the limit.
+- Preserve PushT trial results on a trajectory mismatch. Report changes in task outcome separately. See the [Mac and Linux measurements](docs/validation.md#transferring-a-policy-between-macos-and-linux).
+
 ## 1.6.0
 
 - Export a single-camera LeRobot VQ-BeT checkpoint for [offline CPU replay](docs/edge.md#single-camera-vq-bet) using NumPy and PyTorch. Verify the complete recording in a separate interpreter before handing over the package.

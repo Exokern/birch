@@ -8,14 +8,13 @@ from importlib.util import find_spec
 from pathlib import Path
 from time import perf_counter_ns
 
-import gym_pusht  # noqa: F401
-import gymnasium as gym
 import numpy as np
-from shapely.geometry import Polygon
 
 
 def outline(pose):
     """Reconstruct the occupied T from its pose, independently of the success flag."""
+    from shapely.geometry import Polygon
+
     x, y, r = pose
     corners = np.array(
         [[-60, 0], [60, 0], [60, 30], [15, 30], [15, 120], [-15, 120], [-15, 30], [-60, 30]]
@@ -95,7 +94,28 @@ def run(env, agent, seed, native):
     }, durations
 
 
+def compare_rows(reference, rows):
+    """Keep trajectory mismatches visible even when every success flag agrees."""
+    if [r["seed"] for r in reference] != [r["seed"] for r in rows]:
+        raise ValueError("use the same ordered simulation seeds as the native reference")
+    differences, outcomes = [], []
+    for a, b in zip(reference, rows, strict=True):
+        if a.keys() != b.keys():
+            raise ValueError("use the same trial fields as the native reference")
+        fields = sorted(k for k in b if a[k] != b[k])
+        if fields:
+            differences.append(
+                {"seed": b["seed"], "fields": fields, "reference": {k: a[k] for k in fields}}
+            )
+        if "success" in fields:
+            outcomes.append(b["seed"])
+    return {"matched": not differences, "differences": differences, "changed_outcomes": outcomes}
+
+
 def main():
+    import gym_pusht  # noqa: F401
+    import gymnasium as gym
+
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--native", type=Path, metavar="WEIGHTS_DIR")
@@ -111,6 +131,10 @@ def main():
         parser.error("use --bundle and --manifest-sha256 together")
     if len(set(args.seeds)) != len(args.seeds):
         parser.error("use distinct seeds")
+    if args.compare:
+        ref = json.loads(args.compare.read_bytes())
+        if ref["method"] != "native" or [r["seed"] for r in ref["rows"]] != args.seeds:
+            parser.error("use a native report with the same ordered seeds")
     agent = load(args)
     times = []
     rows = []
@@ -121,10 +145,6 @@ def main():
             row, durations = run(env, agent, seed, bool(args.native))
             rows.append(row)
             times.extend(durations)
-    if args.compare:
-        ref = json.loads(args.compare.read_bytes())
-        if ref["method"] != "native" or ref["rows"] != rows:
-            raise ValueError("the simulation differs from the native reference")
     result = {
         "method": "native" if args.native else "hold" if args.hold else "export",
         "successes": sum(row["success"] for row in rows),
@@ -133,7 +153,11 @@ def main():
         "calls_over_100ms": sum(t > 100 for t in times),
         "max_ms": max(times),
     }
+    if args.compare:
+        result["comparison"] = compare_rows(ref["rows"], rows)
     print(json.dumps(result, indent=2, allow_nan=False))
+    if args.compare and not result["comparison"]["matched"]:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

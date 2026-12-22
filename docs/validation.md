@@ -187,6 +187,28 @@ All 8,357 observed inputs and applied commands matched, including the failures. 
 
 **What failed during development.** Choosing the most likely code instead of sampling changed the task outcome from 7/12 to 6/12. The ONNX trial reached 8/12 but missed the numerical limits even when the sampled choices were held equal. At a 0.001 pixel limit per coordinate, 818 of 2,709 actions differed too much. Disabling graph optimization left 814. At a total variation limit of 0.0001, 196 of 545 sampling decisions exceeded the limit, then 197 with optimization off. In PyTorch a strided image view also changed predictions. Preserving contiguous channel-first history and the native random sequence reproduced all 2,787 development actions. We kept the numerical criteria unchanged.
 
+### Transferring a policy between macOS and Linux
+
+The 1.6.0 bundle from [Codex session six](#exporting-a-sampled-policy-with-codex) stopped before its first prediction in a Linux guest. PyTorch reported `2.15.0` on macOS and `2.15.0+cpu` on Linux. The TorchScript submission from the same pair ran immediately and met the original tolerance. We kept the build check in place and added an [explicit replay on the destination](edge.md#check-another-cpu).
+
+Both systems used ARM64 on the same physical Mac. Each exported the same public checkpoint and reproduced its own LeRobot actions exactly on nine recorded episodes. The destination received the source graph, runner and separately approved replay inputs. Tests ran without LeRobot, torchvision or BIRCH installed in the target interpreter.
+
+| Transfer of 1,611 recorded frames | Bit-identical XY pairs | Worst X / Y difference in world pixels | Frames outside the limit | New bundle |
+| --- | ---: | --- | ---: | --- |
+| Mac to Linux, 0.001 px per axis | 407 | 0.000580 / 0.000916 | 0 | Yes |
+| Linux to Mac, 0.001 px per axis | 407 | 0.000580 / 0.000916 | 0 | Yes |
+| Mac to Linux, zero tolerance | 407 | 0.000580 / 0.000916 | 1,204 | No |
+| Mac to Mac, zero tolerance | 1,611 | 0 / 0 | 0 | Yes |
+
+On the earlier eight unseen trajectories and two reset checks, both transfers also stayed within 0.001 pixels on all 1,994 additional frames. These are repeated observations. We used **36 new starts** to test the effect of the commands on the next observation.
+
+| Simulation | Native LeRobot | Local export | Incoming export | Hold position | Steps per policy |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| macOS ARM64 | 13/36 | 13/36 | 13/36 | 0/36 | 8,889 |
+| Ubuntu 24.04 ARM64 guest | 13/36 | 13/36 | 13/36 | 0/36 | 8,899 |
+
+Within each system, the original policy and both exports matched on all observations, applied commands and outcomes. Between systems, every command sequence differed. The same 13 starts crossed 95% overlap within 300 steps. Seed `668227760` took 233 steps on macOS and 243 on Linux. The simulator and numerical libraries both ran on different systems, so the traces alone cannot isolate the cause. The [recorded results and per-start digests](evidence/vqbet-cpu.json) cover one checkpoint and two software environments. Physical task performance and timing on an edge computer remain open.
+
 ## Assistant behavior
 
 ### Matched project runs

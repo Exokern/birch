@@ -1,8 +1,11 @@
 """A sampled policy must keep its observations, pending actions and RNG across calls."""
 
 import hashlib
+import json
 import os
+import runpy
 import statistics
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -98,7 +101,78 @@ class Mapping(unittest.TestCase):
                 vqbet_replay.Replay("0" * 64)
 
 
+class SimulationReport(unittest.TestCase):
+    def test_distinguish_trajectory_change_from_different_task_result(self):
+        checker = runpy.run_path(str(ROOT / "examples/policy/check_vqbet.py"))
+        rows = edge.read(ROOT / "docs/evidence/vqbet-pusht.json")["repeat"]["native"]["rows"][:2]
+        compare = checker["compare_rows"]
+        self.assertEqual(
+            compare(rows, rows), {"matched": True, "changed_outcomes": [], "differences": []}
+        )
+        same_goal = dict(rows[0], steps=rows[0]["steps"] + 1)
+        changed_goal = dict(rows[1], success=not rows[1]["success"])
+        report = compare(rows, [same_goal, changed_goal])
+        self.assertFalse(report["matched"])
+        self.assertEqual(report["changed_outcomes"], [rows[1]["seed"]])
+        self.assertEqual(
+            report["differences"][0],
+            {
+                "seed": rows[0]["seed"],
+                "fields": ["steps"],
+                "reference": {"steps": rows[0]["steps"]},
+            },
+        )
+        with self.assertRaises(ValueError):
+            compare(rows, rows[::-1])
+        with self.assertRaises(ValueError):
+            compare(rows, rows[:1])
+
+
 class Evidence(unittest.TestCase):
+    def test_cpu_handoff_keeps_each_target_distinct_from_the_source(self):
+        root = ROOT / "docs/evidence"
+        data = edge.read(root / "vqbet-cpu.json")
+        prior = edge.read(root / "vqbet-pusht.json")
+        agents = edge.read(root / "vqbet-agents.json")
+        self.assertEqual(data["source"]["model"], prior["model"])
+        self.assertEqual(data["source"]["inputs_sha256"], prior["replay"]["inputs_sha256"])
+        replay = data["replay"]
+        forward, back = replay["mac_to_linux"], replay["linux_to_mac"]
+        self.assertEqual(forward["reference_actions_sha256"], prior["replay"]["actions_sha256"])
+        for a, b in ((forward, back), (back, forward)):
+            self.assertEqual(a["reference_actions_sha256"], b["actions_sha256"])
+            self.assertEqual((a["frames"], a["episodes"], a["identical_frames"]), (1611, 9, 407))
+            self.assertEqual(a["max_error"], [0.001, 0.001])
+            self.assertTrue(0 < max(a["max_abs_error"]) <= 0.001)
+            self.assertEqual(a["outside_tolerance"], 0)
+        failure = replay["zero_mac_to_linux"]
+        self.assertEqual(failure["actions_sha256"], forward["actions_sha256"])
+        self.assertEqual(failure["max_error"], [0, 0])
+        self.assertEqual(failure["outside_tolerance"], 1611 - forward["identical_frames"])
+        self.assertNotIn("manifest_sha256", failure)
+        self.assertEqual(replay["zero_mac_to_mac"]["identical_frames"], 1611)
+        sim = data["simulation"]
+        used = set(agents["groups"]["new"]["seeds"]) | set(prior["development"]["seeds"])
+        used.update(row["seed"] for row in prior["repeat"]["native"]["rows"])
+        self.assertEqual(len(set(sim["seeds"])), 36)
+        self.assertTrue(used.isdisjoint(sim["seeds"]))
+        for platform, steps in (("mac", 8889), ("linux", 8899)):
+            report = sim[platform]
+            rows = report["rows"]
+            self.assertEqual([v["seed"] for v in rows], sim["seeds"])
+            self.assertEqual(sum(v["steps"] for v in rows), steps)
+            self.assertEqual(sum(v["peak"] > 0.95 for v in rows), 13)
+            self.assertTrue(all((v["peak"] > 0.95) == v["success"] for v in rows))
+            self.assertLessEqual(report["stationary_max_peak"], 0.95)
+            raw = json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()
+            for name in ("native", "local_export", "incoming_export"):
+                self.assertEqual(report[f"{name}_sha256"], hashlib.sha256(raw).hexdigest())
+        for field, count in sim["different_starts_by_field"].items():
+            pairs = zip(sim["mac"]["rows"], sim["linux"]["rows"], strict=True)
+            self.assertEqual(sum(a[field] != b[field] for a, b in pairs), count)
+        self.assertEqual(sim["different_starts_by_field"]["success"], 0)
+        self.assertEqual(sim["different_starts_by_field"]["steps"], 1)
+
     def test_agent_replays_use_the_published_actions_and_fresh_observations(self):
         evidence = ROOT / "docs/evidence"
         prior = edge.read(evidence / "vqbet-pusht.json")
@@ -252,7 +326,30 @@ class Transfer(unittest.TestCase):
         self.assertEqual(edge.inspect(checkpoint, family="vqbet")["status"], "layout_present")
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "model"
-            res = vqbet.export(checkpoint, MAP, out, data, Path(os.environ["VQ_RUNTIME_PYTHON"]))
+            private = Path(tmp) / "private observations"
+            cpu = os.environ["VQ_RUNTIME_PYTHON"]
+            res = json.loads(
+                subprocess.check_output(
+                    [
+                        sys.executable,
+                        "-m",
+                        "exokern_birch",
+                        "export-vqbet",
+                        checkpoint,
+                        MAP,
+                        out,
+                        "--verify-on",
+                        data,
+                        "--runtime-python",
+                        cpu,
+                        "--save-replay",
+                        private,
+                        "--max-error",
+                        "0",
+                        "0",
+                    ]
+                )
+            )
             info = edge.read(data / "meta/info.json")
             self.assertEqual(res["frames"], info["total_frames"])
             self.assertEqual(res["episodes"], info["total_episodes"])
@@ -266,6 +363,21 @@ class Transfer(unittest.TestCase):
                 {p.name for p in out.iterdir()},
                 {".gitignore", "policy.pt2", "manifest.json", "deploy.py", "verification.json"},
             )
+            check = res["target_check"]
+            script = private / "check.py"
+            self.assertEqual(check["script_sha256"], edge.digest(script))
+            target = Path(tmp) / "checked target"
+            report = json.loads(
+                subprocess.check_output(
+                    [cpu, "-I", "-B", script, out, target, "--sha256", check["sha256"]]
+                )
+            )
+            self.assertEqual(report["status"], "within_tolerance")
+            self.assertEqual(report["identical_frames"], res["frames"])
+            self.assertEqual(report["actions_sha256"], res["actions_sha256"])
+            self.assertEqual(report["manifest_sha256"], edge.digest(target / "manifest.json"))
+            self.assertEqual(report, edge.read(target / "verification.json"))
+            self.assertEqual({p.name for p in out.iterdir()}, {p.name for p in target.iterdir()})
             with zipfile.ZipFile(out / "policy.pt2") as archive:
                 for name in archive.namelist():
                     payload = archive.read(name)

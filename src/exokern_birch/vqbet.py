@@ -4,7 +4,7 @@ import hashlib
 import os
 import shutil
 import sys
-from contextlib import redirect_stdout
+from contextlib import nullcontext, redirect_stdout
 from importlib.metadata import version
 from pathlib import Path
 
@@ -15,7 +15,7 @@ from .inference import STATE, collect, episode_window, load_policy, reconcile
 from .native import local_info
 from .robot_policy_deployment.scripts import edge
 from .skill.scripts.project import encode, require
-from .verify_export import isolated
+from .verify_export import isolated, thresholds
 
 IMAGE = "observation.image"
 DEPLOY = Path(__file__).with_name("vqbet_replay.py")
@@ -175,13 +175,47 @@ def reference(dataset, info, model, before, after, keys, inputs):
     return np.stack(actions), len(episodes)
 
 
-def export(checkpoint, contract, output, dataset, python):
+def check_options(output, replay, limits, width):
+    require((replay is None) == (limits is None), "use --save-replay and --max-error together")
+    if replay is not None:
+        thresholds(limits, width)
+        a, b = output.resolve(), replay.resolve()
+        require(
+            not a.is_relative_to(b) and not b.is_relative_to(a),
+            "keep the private replay separate from the exported model",
+        )
+
+
+def save_check(folder, result, limits):
+    script = folder / "check.py"
+    script.write_bytes(Path(__file__).with_name("vqbet_target.py").read_bytes())
+    meta = folder / "check.json"
+    runner = edge.digest(script)
+    meta.write_bytes(
+        encode(
+            {
+                "reference": result,
+                "max_error": limits,
+                "script_sha256": runner,
+                "reference_file_sha256": edge.digest(folder / "actions.npy"),
+            }
+        )
+    )
+    return {
+        "sha256": edge.digest(meta),
+        "script_sha256": runner,
+        "scope": "Private replay contains recorded states, RGB images and reference actions.",
+    }
+
+
+def export(checkpoint, contract, output, dataset, python, *, save_replay=None, max_error=None):
     layout = edge.inspect(checkpoint, family="vqbet")
     require(layout["status"] == "layout_present", f"check VQ-BeT files: {layout['issues']}")
     processors(checkpoint)
     c, cfg, info = edge.read(contract), edge.read(checkpoint / "config.json"), local_info(dataset)
     keys = mapping(c, cfg, info)
     shape = cfg["input_features"][IMAGE]["shape"]
+    check_options(output, save_replay, max_error, len(c["action"]["names"]))
     preflight(python)
     for k in ("HF_HUB_OFFLINE", "HF_DATASETS_OFFLINE", "HF_HUB_DISABLE_TELEMETRY"):
         os.environ[k] = "1"
@@ -191,7 +225,13 @@ def export(checkpoint, contract, output, dataset, python):
     except ImportError as exc:
         raise ValueError("install the learning extra with Python 3.12+") from exc
     require(version("lerobot") == "0.7.1", "use the reviewed LeRobot 0.7.1 processors")
-    with output_folder(output) as stage, redirect_stdout(sys.stderr), torch.no_grad():
+    private = output_folder(save_replay) if save_replay is not None else nullcontext()
+    with (
+        private as archive,
+        output_folder(output) as stage,
+        redirect_stdout(sys.stderr),
+        torch.no_grad(),
+    ):
         stage.mkdir(mode=0o700)
         torch.set_num_threads(2)
         torch.manual_seed(0)
@@ -215,9 +255,12 @@ def export(checkpoint, contract, output, dataset, python):
         manifest = stage / "manifest.json"
         manifest.write_bytes(encode(spec))
         proof = edge.digest(manifest)
-        inputs = stage.parent / "inputs.npy"
+        if archive is not None:
+            archive.mkdir(mode=0o700)
+        work = archive if archive is not None else stage.parent
+        inputs = work / "inputs.npy"
         expected, count = reference(dataset, info, model, before, after, keys, inputs)
-        destination = stage.parent / "actions.npy"
+        destination = work / "actions.npy"
         runtime = isolated(python, proof, inputs, destination, script=deploy)
         digest = compare(expected, np.load(destination, allow_pickle=False))
         require(
@@ -243,4 +286,6 @@ def export(checkpoint, contract, output, dataset, python):
             "scope": "Recorded inputs, raw float32 actions on CPU. Task outcome and timing unverified.",
         }
         (stage / "verification.json").write_bytes(encode(result))
+        if archive is not None:
+            result["target_check"] = save_check(archive, result, max_error)
         return result

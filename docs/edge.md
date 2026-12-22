@@ -62,6 +62,41 @@ Expect `exact_replay` and the complete episode and frame counts. The exporter co
 
 Keep `../vq-check.json` separately. The [PyTorch loader](https://docs.pytorch.org/docs/main/user_guide/torch_compiler/export/api_reference.html#torch.export.load) can use pickle. Only run the package just produced from trusted local safetensors. A checksum supplied with an unknown package proves no origin. Verify the manifest against the retained digest and the interface against the manifest before importing `deploy.py`. Use the same Torch build, one CPU worker, and `torch.set_num_threads(2)`. Construct `Replay(manifest_sha256)`, call `reset(seed)` for every episode and pass **every** frame to `predict(index, state, images)`, starting at zero. Supply the float32 vector and a dictionary keyed by the recorded RGB view name with an HWC uint8 array. Reset after any failed frame. This interface returns predicted actions only.
 
+### Check another CPU
+
+Run this check before using the bundle in a different environment. Keep your source export. A matching version alone cannot establish numerical agreement [across platforms](https://docs.pytorch.org/docs/2.15/notes/numerical_accuracy.html).
+
+**On the source machine**, decide the error limit for each action axis in its declared unit. The example allows 0.001 world pixels for each of two PushT coordinates. Only use `--save-replay` with permission to retain the original RGB images, states and actions. The default export keeps these private observations out of the model folder.
+
+```sh
+birch export-vqbet ../weights/vqbet_pusht examples/policy/vqbet-pusht.json ../source-bundle \
+  --verify-on ../lessons --runtime-python "$CPU" \
+  --save-replay ../private-replay --max-error 0.001 0.001 > ../source-report.json
+```
+
+Source replay still requires an exact match. Keep the report separately. Copy `source-bundle` and `private-replay` only to an approved target. Treat the latter as private recording data. If those data cannot leave the site, use an approved local evaluation there and leave this transfer unverified.
+
+**On the target**, use an independent CPU interpreter with NumPy and PyTorch. This example ran in a local Ubuntu 24.04 ARM64 guest. The checker allows the same PyTorch version or its corresponding `+cpu` package after full replay. It has no option to change the limits.
+
+```sh
+uv venv --python 3.13.12 edge-cpu
+uv pip install --python edge-cpu/bin/python --only-binary :all: numpy==2.5.5
+uv pip install --python edge-cpu/bin/python --only-binary :all: \
+  --index https://download.pytorch.org/whl/cpu 'torch==2.15.0+cpu'
+```
+
+Use your independently retained source report to set `SCRIPT_SHA` to `target_check.script_sha256` and `CHECK_SHA` to `target_check.sha256`. Verify the script **before** running it. Only use a trusted archive you generated. A digest supplied with an unknown script cannot establish trust.
+
+```sh
+printf '%s  private-replay/check.py\n' "$SCRIPT_SHA" | sha256sum -c - &&
+  edge-cpu/bin/python -I -B private-replay/check.py source-bundle target-bundle \
+    --sha256 "$CHECK_SHA" > target-report.json
+```
+
+A pass creates a new `target-bundle` with the same graph and runner. Use `manifest_sha256` from the successful **target report** with `Replay`. The private replay stays separate. A numerical failure returns a nonzero exit code and a report with the first affected episode, frame and axis. It creates no target bundle. Check the environment, input mapping and error units before trying again. Never edit the source manifest to bypass a version mismatch.
+
+[Measurements in both directions](validation.md#transferring-a-policy-between-macos-and-linux) cover one model on ARM64. Repeat the task test below on the target. Replay does not establish safe operation or timing on a robot.
+
 ### Reproduce the PushT comparison
 
 [The simulation check](../examples/policy/check_vqbet.py) runs without a controller connection. The second interpreter now needs the simulator too. Run these `uv` commands from the checkout. Its [package exclusions](../pyproject.toml) keep pygame-ce and headless OpenCV as the sole providers of their imports. See the [environment notes](validation.md#installation-and-environments). The default 36 starts reproduce the [published comparison](validation.md#replaying-a-sampled-policy). Use new starts for scoring changes. Add the same `--seeds` to all commands for a different set.
@@ -78,7 +113,9 @@ python -I "$CHECK" --native ../weights > ../vq-native.json
 "$CPU" -I "$CHECK" --hold > ../vq-control.json
 ```
 
-The comparison checks each start, including the hashes of all observations and applied commands. Different outcomes, contact geometry or timing constraints still require a review for the intended use.
+Compare against a native run on the same platform, with the same ordered seeds. A trajectory mismatch exits with status 1 and preserves the measured rows. Check `comparison.differences` for the affected seeds and fields. `comparison.changed_outcomes` identifies changed task results. Even a matching trajectory needs a separate timing and operating review.
+
+On a minimal Ubuntu ARM64 system, Pymunk 6.11.1 built from source. A missing C compiler stopped setup before any simulation. In the test guest we installed `gcc`, `libc6-dev` and `libffi-dev` before retrying the simulation install. The target-only replay above does not require these tools.
 
 ## Train a small local ACT
 
