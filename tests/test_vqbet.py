@@ -1,0 +1,224 @@
+"""A sampled policy must keep its observations, pending actions and RNG across calls."""
+
+import hashlib
+import os
+import sys
+import tempfile
+import unittest
+import zipfile
+from importlib.util import find_spec
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+from exokern_birch.robot_policy_deployment.scripts import edge
+
+from exokern_birch import vqbet, vqbet_replay
+
+ROOT = Path(__file__).resolve().parents[1]
+MAP = ROOT / "examples/policy/vqbet-pusht.json"
+STATE, CAMERA, VIEW = "observation.state", "observation.image", "observation.images.overview"
+
+
+class Mapping(unittest.TestCase):
+    def setUp(self):
+        self.c = edge.read(MAP)
+        self.cfg = {
+            "type": "vqbet",
+            "n_obs_steps": 5,
+            "action_chunk_size": 5,
+            "n_action_pred_token": 3,
+            "input_features": {
+                STATE: {"type": "STATE", "shape": [2]},
+                CAMERA: {"type": "VISUAL", "shape": [3, 96, 96]},
+            },
+            "output_features": {"action": {"type": "ACTION", "shape": [2]}},
+        }
+        xy = {"dtype": "float32", "shape": [2], "names": ["x", "y"]}
+        self.info = {
+            "robot_type": self.c["robot"],
+            "fps": 10,
+            "features": {STATE: xy, "action": xy, VIEW: {"dtype": "image", "shape": [96, 96, 3]}},
+        }
+
+    def test_temporal_and_camera_contract(self):
+        self.assertEqual(vqbet.mapping(self.c, self.cfg, self.info), {STATE: STATE, CAMERA: VIEW})
+        for change in (
+            {"history": 4},
+            {"history": 5.0},
+            {"steps": 1},
+            {"fps": 15},
+            {"images": {CAMERA: "other"}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                vqbet.mapping(self.c | change, self.cfg, self.info)
+        for change in (
+            {"type": "act"},
+            {"action_chunk_size": True},
+            {"n_action_pred_token": 0},
+            {"input_features": {STATE: self.cfg["input_features"][STATE]}},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                vqbet.mapping(self.c, self.cfg | change, self.info)
+
+    def test_gaps_are_not_silently_played_as_uninterrupted_history(self):
+        vqbet.check_frame(7, 0, 7, 10, 0.7, 1e-4)
+        vqbet.check_frame(8, 8, 0, 10, 0.0, 1e-4)
+        for f, t in ((6, 0.7), (7, 0.8), (7, float("nan"))):
+            with self.subTest(frame=f, time=t), self.assertRaises(ValueError):
+                vqbet.check_frame(7, 0, f, 10, t, 1e-4)
+
+    def test_one_changed_decision_fails_the_transfer(self):
+        actual = np.zeros((10, 2), dtype=np.float32)
+        expected = actual.copy()
+        actual[-1, 1] = np.nextafter(np.float32(0), np.float32(1))
+        with self.assertRaisesRegex(ValueError, "frame 9"):
+            vqbet.compare(expected, actual)
+        with self.assertRaises(ValueError):
+            vqbet.compare(expected, actual[:-1])
+        actual[0] = np.nan
+        with self.assertRaises(ValueError):
+            vqbet.compare(actual, actual)
+        with self.assertRaises(ValueError):
+            vqbet.compare(expected[:0], expected[:0])
+
+    def test_training_interpreter_cannot_certify_itself(self):
+        with self.assertRaisesRegex(ValueError, "separate"):
+            vqbet.preflight(Path(sys.executable))
+
+    def test_stale_files_never_reach_torch_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "manifest.json"
+            path.write_text("{}")
+            with (
+                patch.object(vqbet_replay, "__file__", str(path.parent / "deploy.py")),
+                self.assertRaisesRegex(ValueError, "manifest"),
+            ):
+                vqbet_replay.Replay("0" * 64)
+
+
+class Evidence(unittest.TestCase):
+    def test_reserved_results_include_every_failure_and_match_the_source(self):
+        evidence = edge.read(ROOT / "docs/evidence/vqbet-pusht.json")
+        source = edge.read(ROOT / "src/exokern_birch/assets/pusht.json")["vqbet_pusht"]
+        self.assertEqual(evidence["model"]["revision"], source["revision"])
+        self.assertEqual(
+            evidence["model"]["weights_sha256"], source["files"]["model.safetensors"][0]
+        )
+        self.assertEqual(evidence["replay"]["status"], "exact_replay")
+        self.assertEqual(evidence["replay"]["frames"], 1611)
+        self.assertEqual(evidence["replay"]["episodes"], 9)
+        self.assertEqual(evidence["replay"]["source_sha256"], evidence["transfer"]["source_sha256"])
+        replay = evidence["repeat"]
+        self.assertEqual(replay["native"]["rows"], replay["export"]["rows"])
+        seeds = [8929157 + 631 * i for i in range(36)]
+        self.assertFalse(set(seeds).intersection(evidence["development"]["seeds"]))
+        for key, successes, steps in (
+            ("native", 18, 8357),
+            ("export", 18, 8357),
+            ("stationary", 0, 10800),
+        ):
+            run = replay[key]
+            self.assertEqual([r["seed"] for r in run["rows"]], seeds)
+            self.assertEqual(sum(r["steps"] for r in run["rows"]), steps)
+            self.assertEqual(sum(r["peak"] > 0.95 for r in run["rows"]), successes)
+            self.assertEqual((run["steps"], run["successes"]), (steps, successes))
+            for r in run["rows"]:
+                self.assertEqual(r["success"], r["peak"] > 0.95)
+                self.assertTrue(1 <= r["steps"] <= 300)
+                self.assertRegex(r["actions"], r"^[0-9a-f]{64}$")
+                self.assertRegex(r["observations"], r"^[0-9a-f]{64}$")
+
+
+@unittest.skipUnless(find_spec("torch"), "optional PyTorch")
+class History(unittest.TestCase):
+    def setUp(self):
+        import torch
+
+        self.calls = []
+
+        def model(states, frames):
+            self.calls.append((states.clone(), frames.clone(), frames.is_contiguous()))
+            return torch.rand(2, 2) + states[-1]
+
+        self.policy = vqbet_replay.Replay.__new__(vqbet_replay.Replay)
+        self.policy.model = model
+        self.policy.contract = edge.read(MAP) | {"history": 3, "steps": 2}
+        self.policy.shape = [3, 2, 4]
+        self.policy.reset(91)
+
+    def step(self, i):
+        return self.policy.predict(
+            i, np.full(2, i, dtype=np.float32), {VIEW: np.full((2, 4, 3), i, dtype=np.uint8)}
+        )
+
+    def test_every_observation_counts_and_reset_is_repeatable(self):
+        import torch
+
+        initial = torch.get_rng_state().clone()
+        first = self.step(0)
+        self.step(1)
+        self.step(2)
+        self.assertEqual(len(self.calls), 2)
+        self.assertEqual(self.calls[0][0][:, 0].tolist(), [0, 0, 0])
+        self.assertEqual(self.calls[1][0][:, 0].tolist(), [0, 1, 2])
+        self.assertEqual(self.calls[1][1][:, 0, 0, 0].tolist(), [0, 1, 2])
+        self.assertTrue(self.calls[1][2])
+        self.assertTrue(torch.equal(initial, torch.get_rng_state()))
+        torch.rand(5)
+        self.policy.reset(91)
+        self.assertEqual(self.step(0).tobytes(), first.tobytes())
+        self.policy.reset(92)
+        self.assertNotEqual(self.step(0).tobytes(), first.tobytes())
+
+    def test_missing_observation_cannot_drain_stale_commands(self):
+        for wrong in ({}, {VIEW: np.zeros((2, 4, 3), dtype=float)}):
+            self.policy.reset(1)
+            self.step(0)
+            with self.assertRaises(ValueError):
+                self.policy.predict(1, np.ones(2, np.float32), wrong)
+            with self.assertRaisesRegex(ValueError, "reset"):
+                self.step(1)
+        self.policy.reset(1)
+        self.step(0)
+        with self.assertRaisesRegex(ValueError, "frame"):
+            self.step(2)
+        with self.assertRaisesRegex(ValueError, "reset"):
+            self.step(1)
+
+
+@unittest.skipUnless(
+    all(os.environ.get(k) for k in ("PUSHT_MODELS", "REPLAY_DATA", "VQ_RUNTIME_PYTHON")),
+    "local VQ-BeT checkpoint, replay and isolated CPU interpreter",
+)
+class Transfer(unittest.TestCase):
+    def test_native_and_isolated_match_on_every_recorded_frame(self):
+        checkpoint = Path(os.environ["PUSHT_MODELS"]) / "vqbet_pusht"
+        data = Path(os.environ["REPLAY_DATA"])
+        self.assertEqual(edge.inspect(checkpoint)["status"], "unsupported")
+        self.assertEqual(edge.inspect(checkpoint, family="vqbet")["status"], "layout_present")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "model"
+            res = vqbet.export(checkpoint, MAP, out, data, Path(os.environ["VQ_RUNTIME_PYTHON"]))
+            info = edge.read(data / "meta/info.json")
+            self.assertEqual(res["frames"], info["total_frames"])
+            self.assertEqual(res["episodes"], info["total_episodes"])
+            self.assertEqual(res["status"], "exact_replay")
+            self.assertEqual(res["authority"], "none")
+            self.assertEqual(
+                res["manifest_sha256"],
+                hashlib.sha256((out / "manifest.json").read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                {p.name for p in out.iterdir()},
+                {".gitignore", "policy.pt2", "manifest.json", "deploy.py", "verification.json"},
+            )
+            with zipfile.ZipFile(out / "policy.pt2") as archive:
+                for name in archive.namelist():
+                    payload = archive.read(name)
+                    for p in (str(Path.home()), sys.prefix, str(ROOT), tmp):
+                        self.assertFalse(p.encode() in payload, name)
+            with patch.object(vqbet_replay, "__file__", str(out / "deploy.py")):
+                (out / "policy.pt2").write_bytes(b"changed")
+                with self.assertRaisesRegex(ValueError, "policy"):
+                    vqbet_replay.Replay(res["manifest_sha256"])

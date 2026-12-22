@@ -43,13 +43,13 @@ def child():
     print(json.dumps(trace, allow_nan=False))
 
 
-def isolated(python, *args):
+def isolated(python, *args, script=Path(__file__)):
     """Preserve venv symlinks. The caller chooses the trusted local interpreter."""
     if not python.is_file():
         raise ValueError("runtime interpreter not found")
     try:
         result = subprocess.run(
-            [python.absolute(), "-I", "-B", Path(__file__).absolute(), *args],
+            [python.absolute(), "-I", "-B", script.absolute(), *args],
             capture_output=True,
             text=True,
             check=False,

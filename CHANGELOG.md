@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Export a single-camera LeRobot VQ-BeT checkpoint for [offline CPU replay](docs/edge.md#single-camera-vq-bet) using NumPy and PyTorch. Verify the complete recording in a separate interpreter before handing over the package.
+- Reproduce the [PushT transfer](docs/validation.md#replaying-a-sampled-policy) on 36 reserved starts. Both policies reached the target 18 times and matched on all 8,357 steps. The report includes rejected conversions and a stationary control.
+
 ## 1.5.0
 
 - Reopen a recording project with `birch project status PROJECT` or the portable skill. Trace changed recordings, reviews, decisions, measurements and the practice model to affected results. See the [replay checks](docs/validation.md#reopening-a-recorded-project).

@@ -171,6 +171,22 @@ birch verify-pusht ../act-prefix
 
 [Replaying the ACT and stationary runs](evidence/sources.json) checked 72 captures with 20,793 steps. All saved observations and applied actions matched the original experiment. These are the same trials repeated, with no additional independent observations. The effect is specific to the model, simulator and initial states. The training data membership of these starts is unknown.
 
+### Replaying a sampled policy
+
+Can a [LeRobot VQ-BeT checkpoint](https://huggingface.co/lerobot/vqbet_pusht/tree/7ce0176df21f24097fec4f1d3ffbb95573eaffc3) reproduce its actions after removing LeRobot? We used the [nine simulated demonstrations](learning.md#collect-teach-and-test-in-pusht) for numerical replay. A fresh CPU environment with PyTorch 2.15.0, NumPy 2.5.5 and their dependencies reproduced **1,611/1,611 raw actions** byte for byte. The table below measures the separate task outcome.
+
+We fixed the package after 12 development starts, then ran 36 reserved starts. An independent polygon calculation checked whether overlap exceeded 95% within 300 steps. A momentary crossing counts. This does not measure sustained placement.
+
+| Simulation on identical reserved starts | Reached target | Steps | Calls over 100 ms |
+| --- | ---: | ---: | ---: |
+| Hold initial pusher position | 0/36 | 10,800 | — |
+| LeRobot 0.7.1 | 18/36 | 8,357 | 0 |
+| Export without LeRobot | 18/36 | 8,357 | 0 |
+
+All 8,357 observed inputs and applied commands matched, including the failures. The slowest export call took 80.01 ms in the first run and 54.85 ms in the repeat. This includes queued actions and excludes model loading and simulator steps. Both interpreters ran on the same Mac. Target hardware, real-time operation and agent performance remain untested by this experiment. [Per-start measurements and hashes](evidence/vqbet-pusht.json) · [Reproduction commands](edge.md#reproduce-the-pusht-comparison)
+
+**What failed during development.** Choosing the most likely code instead of sampling changed the task outcome from 7/12 to 6/12. The ONNX trial reached 8/12 but missed the numerical limits even when the sampled choices were held equal. At a 0.001 pixel limit per coordinate, 818 of 2,709 actions differed too much. Disabling graph optimization left 814. At a total variation limit of 0.0001, 196 of 545 sampling decisions exceeded the limit, then 197 with optimization off. In PyTorch a strided image view also changed predictions. Preserving contiguous channel-first history and the native random sequence reproduced all 2,787 development actions. We kept the numerical criteria unchanged.
+
 ## Assistant behavior
 
 ### Matched project runs

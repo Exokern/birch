@@ -9,10 +9,11 @@ Start with the artifact you have. For a Hub URL, [check the repository type and 
 | Hugging Face repository ID | Identify dataset versus model, exact revision, license and files. Use a permitted local copy. A Hub login on one machine tells you nothing about another |
 | LeRobot v3 data | Review a pilot, group by original recording and inspect the actual observations, actions and clocks. See [learning](learning.md) |
 | Standard LeRobot ACT directory | Inspect processors, normalization, weights and input contract. Use the checkpoint directly with the [native prediction path](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/inference/policy_runner.py) |
+| Standard LeRobot VQ-BeT with one RGB camera | [Check full episodes and the sampled action sequence](#single-camera-vq-bet) with PyTorch on CPU |
 | Compact BIRCH `train-act` run | Run `birch evaluate-act DATASET RUN` with its original preprocessing and next-step targets. The standard checkpoint adapter below has a different contract |
 | Another architecture, GPU or accelerator | Use a reviewed exporter and native runtime for that model and target. Adapt the recorded trace comparison where appropriate |
 
-A reviewed local model is required. Do not execute repository code, pickle files or untrusted networks. Use a new, isolated environment. Some model formats can allocate substantial memory even during inspection. Review licenses before downloading or moving weights and data.
+A reviewed local model is required. Do not execute downloaded model code or open third-party pickle or PT2 files. Use a new, isolated environment. Some model formats can allocate substantial memory even during inspection. Review licenses before downloading or moving weights and data.
 
 ## Prepare one environment
 
@@ -39,6 +40,45 @@ birch split-lerobot ../lessons ../partitions --holdout 2
 The splitter uses [LeRobot dataset tools](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/datasets/dataset_tools.py) and writes separate `train` and `holdout` directories. With no BIRCH provenance, provide a verified `--groups` file mapping each episode number to its original source ID, for example `{"0":"session-a","1":"session-a","2":"session-b"}`. Select `--view NAME` for a multi-view mapping. Group by the strongest source of dependence, such as session, part or operator. Avoid splitting two representations of one demonstration.
 
 Keep `manifest.json`, both group maps and the original alignment records. A new local LeRobot directory may label its own rows as train. Its role here comes from the outer partition manifest. Verify IDs, frame counts, state and action statistics, units, image coverage, camera mapping and task semantics. The numeric checks cannot certify camera timing or independence. Keep the holdout away from training, normalization and tuning.
+
+## Single-camera VQ-BeT
+
+Use this path if a reviewed LeRobot 0.7.1 policy must run offline without LeRobot. It exports the original PyTorch sampler and normalizers. The resulting CPU application still requires PyTorch and NumPy. If the intended device cannot run those dependencies, leave the transfer open.
+
+The [PushT simulation](learning.md#collect-teach-and-test-in-pusht) produces the local `../weights/vqbet_pusht` checkpoint and `../lessons` recordings used below. Stop after `birch export` in that example. Use its activated simulation environment for the original model. The [example map](../examples/policy/vqbet-pusht.json) declares the recorded camera, state, absolute target positions, units and frame rate. Match `history` to `n_obs_steps` and `steps` to `action_chunk_size`. The tested model uses five observations and five actions. Confirm those values for each model.
+
+From the release checkout, use a fresh local environment. The following commands reproduce the tested macOS arm64 setup. Other targets need compatible CPU builds and a fresh comparison.
+
+```sh
+uv venv --python 3.13 ../vq-cpu
+CPU=../vq-cpu/bin/python
+uv pip install --python "$CPU" --only-binary :all: numpy==2.5.5 torch==2.15.0
+birch edge inspect ../weights/vqbet_pusht
+birch export-vqbet ../weights/vqbet_pusht examples/policy/vqbet-pusht.json ../vq-out \
+  --verify-on ../lessons --runtime-python "$CPU" > ../vq-check.json
+```
+
+Expect `exact_replay` and the complete episode and frame counts. The exporter compares raw float32 action bytes in order, starting each episode with its zero-based index as the seed. It checks frame numbers and timestamps on the dataset clock. Actual sensor synchronization needs [a separate check](recording.md#check-the-timestamps). Keep space for decoded RGB frames during verification. Only the model, interface, manifest, verification record and a Git exclusion file remain in the output directory. A mismatch stops publication of that directory.
+
+Keep `../vq-check.json` separately. The [PyTorch loader](https://docs.pytorch.org/docs/main/user_guide/torch_compiler/export/api_reference.html#torch.export.load) can use pickle. Only run the package just produced from trusted local safetensors. A checksum supplied with an unknown package proves no origin. Verify the manifest against the retained digest and the interface against the manifest before importing `deploy.py`. Use the same Torch build, one CPU worker, and `torch.set_num_threads(2)`. Construct `Replay(manifest_sha256)`, call `reset(seed)` for every episode and pass **every** frame to `predict(index, state, images)`, starting at zero. Supply the float32 vector and a dictionary keyed by the recorded RGB view name with an HWC uint8 array. Reset after any failed frame. This interface returns predicted actions only.
+
+### Reproduce the PushT comparison
+
+[The simulation check](../examples/policy/check_vqbet.py) runs without a controller connection. The second interpreter now needs the simulator too. Run these `uv` commands from the checkout. Its [package exclusions](../pyproject.toml) keep pygame-ce and headless OpenCV as the sole providers of their imports. See the [environment notes](validation.md#installation-and-environments). The default 36 starts reproduce the [published comparison](validation.md#replaying-a-sampled-policy). Use new starts for scoring changes. Add the same `--seeds` to all commands for a different set.
+
+```sh
+uv pip install --python "$CPU" gym-pusht==0.1.8 gymnasium==1.4.0 pymunk==6.11.1 \
+  shapely==2.2.0 pygame-ce==2.5.8 opencv-python-headless==4.11.0.86
+export SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy PYGAME_HIDE_SUPPORT_PROMPT=1
+CHECK=examples/policy/check_vqbet.py
+MANIFEST=$(python -c 'import json; print(json.load(open("../vq-check.json"))["manifest_sha256"])')
+python -I "$CHECK" --native ../weights > ../vq-native.json
+"$CPU" -I "$CHECK" --bundle ../vq-out --manifest-sha256 "$MANIFEST" \
+  --compare ../vq-native.json > ../vq-transfer.json
+"$CPU" -I "$CHECK" --hold > ../vq-control.json
+```
+
+The comparison checks each start, including the hashes of all observations and applied commands. Different outcomes, contact geometry or timing constraints still require a review for the intended use.
 
 ## Train a small local ACT
 

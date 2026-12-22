@@ -130,10 +130,8 @@ def receipt(log, values, snapshot, keymap):
     log["consumers"]["PolicyRunner"].append({"ns": stamp, "slots": slots})
 
 
-def runner_for(checkpoint, c, device):
+def load_policy(checkpoint, policy_class, device):
     from lerobot.configs.policies import PreTrainedConfig
-    from lerobot.inference import FeatureSpec, PolicyRunner
-    from lerobot.policies.act.modeling_act import ACTPolicy
     from lerobot.policies.factory import make_pre_post_processors
     from safetensors.torch import load_file
 
@@ -144,7 +142,7 @@ def runner_for(checkpoint, c, device):
     cfg.pretrained_path = None
     cfg.push_to_hub = False
     cfg.device = device
-    model = ACTPolicy(cfg)
+    model = policy_class(cfg)
     model.load_state_dict(load_file(checkpoint / "model.safetensors"), strict=True)
     model.to(device).eval()
     before, after = make_pre_post_processors(
@@ -154,6 +152,15 @@ def runner_for(checkpoint, c, device):
         preprocessor_overrides={"device_processor": {"device": device}},
         postprocessor_overrides={"device_processor": {"device": "cpu"}},
     )
+
+    return model, before, after
+
+
+def runner_for(checkpoint, c, device):
+    from lerobot.inference import FeatureSpec, PolicyRunner
+    from lerobot.policies.act.modeling_act import ACTPolicy
+
+    model, before, after = load_policy(checkpoint, ACTPolicy, device)
 
     def vector(name, field):
         f = c[field]
@@ -167,7 +174,7 @@ def runner_for(checkpoint, c, device):
 
     features = [vector(STATE, "state")]
     for name in c["images"]:
-        _, h, w = cfg.input_features[name].shape
+        _, h, w = model.config.input_features[name].shape
         features.append(
             FeatureSpec(
                 name, (h, w, 3), "uint8", kind="rgb", semantics=c["images"][name] + " RGB HWC"

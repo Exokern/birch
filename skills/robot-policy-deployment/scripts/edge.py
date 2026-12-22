@@ -57,7 +57,7 @@ def number(v):
     return type(v) in (int, float) and math.isfinite(v)
 
 
-def inspect(root):
+def inspect(root, *, family="act"):
     """Resolve the supported LeRobot file layout without reading pickle or importing model code."""
     require(root.is_dir() and not root.is_symlink(), "supply a local checkpoint directory")
     report = {
@@ -87,7 +87,14 @@ def inspect(root):
             report[key] = cfg.get(key)
             if not isinstance(cfg.get(key), dict) or not cfg[key]:
                 report["issues"].append("missing:" + key)
-        if cfg.get("type") != "act" or cfg.get("n_obs_steps", 1) != 1:
+        kind = cfg.get("type")
+        supported = kind == "act" and cfg.get("n_obs_steps", 1) == 1
+        if kind == "vqbet":
+            supported = all(
+                type(cfg.get(k)) is int and cfg[k] > 0
+                for k in ("n_obs_steps", "action_chunk_size", "n_action_pred_token")
+            ) and set(cfg.get("input_features") or {}) == {"observation.state", "observation.image"}
+        if not supported or family not in (None, kind):
             report["issues"].append("unsupported_policy")
     elif "config.json" in report["files"]:
         report["issues"].append("missing:policy")
@@ -299,9 +306,9 @@ def compare(a, b, r):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
-    sub.add_parser("inspect", help="check a local LeRobot ACT layout").add_argument(
-        "checkpoint", type=Path
-    )
+    sub.add_parser(
+        "inspect", help="check a local LeRobot ACT or single-camera VQ-BeT layout"
+    ).add_argument("checkpoint", type=Path)
     other = sub.add_parser("compare", help="compare replay traces from two runs")
     other.add_argument("--strict", action="store_true", help="exit 3 unless the replay matches")
     for k in ("reference", "candidate", "limits"):
@@ -309,7 +316,7 @@ def main():
     args = p.parse_args()
     try:
         if args.action == "inspect":
-            output = inspect(args.checkpoint)
+            output = inspect(args.checkpoint, family=None)
         else:
             paths = {k: getattr(args, k) for k in ("reference", "candidate", "limits")}
             output = compare(*(read(f) for f in paths.values()))

@@ -216,6 +216,23 @@ class LayoutTest(unittest.TestCase):
         (self.root / "pre.safetensors").write_bytes(b"changed")
         self.assertNotEqual(self.inspect()["source_sha256"], s["source_sha256"])
 
+    def test_vqbet_requires_one_rgb_view_and_explicit_time_dimensions(self):
+        cfg = json.loads(self.config.read_bytes())
+        cfg.update(type="vqbet", n_obs_steps=5, action_chunk_size=5, n_action_pred_token=3)
+        cfg["input_features"]["observation.image"] = {"type": "VISUAL", "shape": [3, 96, 96]}
+        self.config.write_text(json.dumps(cfg))
+        self.assertEqual(self.inspect()["status"], "layout_present")
+        for change in (
+            {"n_obs_steps": True},
+            {"action_chunk_size": 0},
+            {"n_action_pred_token": None},
+            {"input_features": {"observation.image": {}}},
+            {"input_features": dict(cfg["input_features"], extra={})},
+        ):
+            with self.subTest(change=change):
+                self.config.write_text(json.dumps(cfg | change))
+                self.assertEqual(self.inspect()["status"], "unsupported")
+
     def test_missing_processor_statistics_or_weights_are_incomplete(self):
         for name in ("pre.safetensors", "model.safetensors", "config.json"):
             (self.root / name).unlink()

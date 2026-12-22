@@ -230,6 +230,13 @@ def parser():
     for name in ("checkpoint", "dataset", "mapping", "output"):
         infer.add_argument(name, type=Path)
     subs.add_parser("infer-onnx", help="run converted ACT on replay data without Torch")
+    vq = subs.add_parser(
+        "export-vqbet", help="verify single-camera VQ-BeT on every frame in a separate CPU Python"
+    )
+    for name in ("checkpoint", "mapping", "output"):
+        vq.add_argument(name, type=Path)
+    vq.add_argument("--verify-on", type=Path, required=True, metavar="DATASET")
+    vq.add_argument("--runtime-python", type=Path, required=True)
     export_onnx = subs.add_parser(
         "export-onnx", help="export a reviewed ACT checkpoint for CPU replay"
     )
@@ -632,6 +639,14 @@ def main():
 
     args = cli.parse_args()
     try:
+        if args.command == "export-vqbet":
+            from .vqbet import export
+
+            return show(
+                export(
+                    args.checkpoint, args.mapping, args.output, args.verify_on, args.runtime_python
+                )
+            )
         if args.command == "export-onnx":
             from .onnx_export import convert
 
