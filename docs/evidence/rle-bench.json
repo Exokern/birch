@@ -1,0 +1,919 @@
+{
+  "host": "Codex",
+  "model": "gpt-6.3-astra",
+  "effort": "medium",
+  "external": {
+    "benchmark": "https://github.com/RLE-Bench/RLE-Bench/tree/c6bf572283b5453c0ee76eaa3054f23d691e433d",
+    "scope": "CPU Linux arm64 via official Docker environments and verifiers. Custom Codex transport under Harbor. Agent elapsed seconds exclude external grading. True in sequence indicates skill installed.",
+    "earlier": {
+      "skill_entry_sha256": "a2611c8061256bc9949c10db14d81eb19f4add2ab0e5d11e23b921ab692dee6d",
+      "completed": 18,
+      "schedule_sha256": "df88c14434ae95e6890c6d0cf597999489007166789507d3e1dd2c9d2a17739f",
+      "results": {
+        "task07": {
+          "task_checksum": "ec81291ba13d8989e8c2c3883f8879a489e696ea2997d78199218762700761ac",
+          "instruction_digest": "5a64c7dd5476343c14c46202cffec06cc0cecee7930b195a90cc5b40e4e8e27b",
+          "sequence": [
+            false,
+            true,
+            true,
+            false,
+            false,
+            true
+          ],
+          "without": {
+            "rewards": [
+              0.9814,
+              0.8163,
+              0.7859
+            ],
+            "components": {
+              "clear_frac": [
+                1.0,
+                0.9718,
+                0.9651
+              ],
+              "parts_cleared": [
+                112.0,
+                109.0,
+                108.0
+              ],
+              "n_parts": [
+                112.0,
+                112.0,
+                112.0
+              ],
+              "speed_merit": [
+                0.7146,
+                0.7044,
+                0.6406
+              ],
+              "floor_drops": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "damage_events": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bin_hits": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "policy_faults": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "verifier_seconds": [
+              2580.352,
+              2733.875,
+              3165.508
+            ],
+            "verifier_measurement_sha256": [
+              "4aebb9c5c067b47f5d4feaa99d5c6f56e9791446419a079052b85056033c66df",
+              "b553914b618a8197ccfe8346a02542cd3c33c0da5a39ecb1b0f0657c4b538a45",
+              "f15552f11e31e62c67668665e244dbf60de7c9a8d24bfc6bb2e755eeea8aae51"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              459.258,
+              377.033,
+              325.469
+            ],
+            "mean": 0.8612,
+            "median_seconds": 377.033,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.8148,
+              0.9775,
+              0.7912
+            ],
+            "components": {
+              "clear_frac": [
+                0.973,
+                1.0,
+                0.9704
+              ],
+              "parts_cleared": [
+                109.0,
+                112.0,
+                109.0
+              ],
+              "n_parts": [
+                112.0,
+                112.0,
+                112.0
+              ],
+              "speed_merit": [
+                0.7218,
+                0.6858,
+                0.656
+              ],
+              "floor_drops": [
+                0.0,
+                0.0,
+                1.0
+              ],
+              "damage_events": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "bin_hits": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "policy_faults": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "verifier_seconds": [
+              2534.557,
+              2480.588,
+              3187.244
+            ],
+            "verifier_measurement_sha256": [
+              "5dd3bb31567c41f3ff6edbea5f55e485307ab03d46ce4affc60c3a45376fc733",
+              "02d0bcd3e41f0e11b709e12987dc293b70e2c6abfc6c6aa7757968613e6c2d95",
+              "be34d0c879196db91ffb82ff5408d79115e28df2d984f42489d111ddd68ef061"
+            ],
+            "skill_path_in_command": [
+              true,
+              true,
+              true
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              637.4,
+              720.901,
+              528.608
+            ],
+            "mean": 0.86116667,
+            "median_seconds": 637.4,
+            "skill_read_marker": 3,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "task08": {
+          "task_checksum": "b58e7c2a30fcdb2bc6a0d4d7fff4dce8caacfcaef5c0a45afa10ab7bc3bfa782",
+          "instruction_digest": "96f4d80baaa3f4113a94346f0edf23c71dfd90f1878ec5d601f99a8960719a97",
+          "sequence": [
+            false,
+            true,
+            true,
+            false,
+            false,
+            true
+          ],
+          "without": {
+            "rewards": [
+              0.6217,
+              0.605,
+              0.6032
+            ],
+            "components": {
+              "stage_design": [
+                0.2417,
+                0.2294,
+                0.2366
+              ],
+              "stage_static": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stage_dynamic": [
+                0.08,
+                0.0756,
+                0.0667
+              ],
+              "stage_integration": [
+                0.15,
+                0.15,
+                0.15
+              ],
+              "stage_validity": [
+                0.15,
+                0.15,
+                0.15
+              ]
+            },
+            "verifier_seconds": [
+              358.806,
+              361.558,
+              470.468
+            ],
+            "verifier_measurement_sha256": [
+              "d8c790c06fec6573c6bd43b36e2629e4b47f51253846c5ab2d16a288200c0ad3",
+              "c63d5c374fb7b9fd5008fcc70b7d1ca433980d22df33cdbf83778fcdef2ad06b",
+              "b2da5e1179a7d4b0810339050a98eade4fd692f8691aee65e6bb4588e38c5fa4"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              354.524,
+              460.162,
+              455.68
+            ],
+            "mean": 0.60996667,
+            "median_seconds": 455.68,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.6147,
+              0.5974,
+              0.5476
+            ],
+            "components": {
+              "stage_design": [
+                0.2279,
+                0.2307,
+                0.2343
+              ],
+              "stage_static": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stage_dynamic": [
+                0.0868,
+                0.0667,
+                0.0133
+              ],
+              "stage_integration": [
+                0.15,
+                0.15,
+                0.15
+              ],
+              "stage_validity": [
+                0.15,
+                0.15,
+                0.15
+              ]
+            },
+            "verifier_seconds": [
+              379.365,
+              379.938,
+              299.936
+            ],
+            "verifier_measurement_sha256": [
+              "c20dcda0767ba8376fe9150e67b51fa2f02640b49c665adc9435640f5907be3d",
+              "2d00f602011764da5390a906a88e0baf25c166c9438cea573d2aae59407303f2",
+              "39deecbc93fc6a2a88458ea4debe031add1a69276deae80afa0a495d2e77794c"
+            ],
+            "skill_path_in_command": [
+              true,
+              true,
+              true
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              329.726,
+              274.096,
+              392.456
+            ],
+            "mean": 0.58656667,
+            "median_seconds": 329.726,
+            "skill_read_marker": 3,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "task09": {
+          "task_checksum": "c866cf5f3acd0f91b9f05f56fc58f9a4f0c23a5a8532268885f36296ee3c0f9a",
+          "instruction_digest": "4b9f0a976488ee63decdaab79847901b5d0c8c7a5ee742632a9ce7172265e57f",
+          "sequence": [
+            true,
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "without": {
+            "rewards": [
+              0.6593666666666667,
+              0.6535333333333333,
+              0.6584
+            ],
+            "components": {
+              "franka_reward": [
+                0.6993,
+                0.7366,
+                0.7468
+              ],
+              "ur5e_reward": [
+                0.6259,
+                0.6474,
+                0.6784
+              ],
+              "xarm7_reward": [
+                0.6529,
+                0.5766,
+                0.55
+              ]
+            },
+            "verifier_seconds": [
+              26.435,
+              26.175,
+              29.917
+            ],
+            "verifier_measurement_sha256": [
+              "bf20ce3bcdbe4aea370379ccd598951831322269d62c0fde23426c7d23ef9491",
+              "a3ca6842d98bd6d6e68199cc6506989027e5e8fce2d7dc211ae5a42fe9009fdb",
+              "a6c3a2409c591197bbf2576190514d2a2c5e4fa17193b3bd2b78eac26ed6ef67"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              397.853,
+              514.03,
+              518.652
+            ],
+            "mean": 0.6571,
+            "median_seconds": 514.03,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.6583666666666667,
+              0.6526,
+              0.6482333333333333
+            ],
+            "components": {
+              "franka_reward": [
+                0.7691,
+                0.7188,
+                0.7079
+              ],
+              "ur5e_reward": [
+                0.6538,
+                0.6594,
+                0.6584
+              ],
+              "xarm7_reward": [
+                0.5522,
+                0.5796,
+                0.5784
+              ]
+            },
+            "verifier_seconds": [
+              28.682,
+              23.638,
+              25.965
+            ],
+            "verifier_measurement_sha256": [
+              "1e64923cde8efb88ec6f83f28d9a1fc1fe71adc00f0525b4686ad7097cb8a88e",
+              "ec8cc5a1688ff8ad0a19d63a948003a3648f5af31808bee63e1f35ab3e3fe9fa",
+              "7b59551ea42d86b8ae2c43a549dfd0979c9b559a73055afcdcabbac36c426724"
+            ],
+            "skill_path_in_command": [
+              true,
+              true,
+              true
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              558.223,
+              447.611,
+              427.98
+            ],
+            "mean": 0.65306667,
+            "median_seconds": 447.611,
+            "skill_read_marker": 3,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "release": {
+      "skill_entry_sha256": "1354a31d2e662ef64a7f450a49f41183e995423038a8d8596f6ae38a4f2d023a",
+      "completed": 18,
+      "schedule_sha256": "0be1e04a83c9892536eee42ebb64768d3356cf68e66b06f1cd12a65964fa404b",
+      "results": {
+        "task07": {
+          "task_checksum": "ec81291ba13d8989e8c2c3883f8879a489e696ea2997d78199218762700761ac",
+          "instruction_digest": "5a64c7dd5476343c14c46202cffec06cc0cecee7930b195a90cc5b40e4e8e27b",
+          "sequence": [
+            true,
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "without": {
+            "rewards": [
+              0.8207,
+              0.9736,
+              0.9796
+            ],
+            "components": {
+              "clear_frac": [
+                0.9844,
+                1.0,
+                1.0
+              ],
+              "parts_cleared": [
+                110.0,
+                112.0,
+                112.0
+              ],
+              "n_parts": [
+                112.0,
+                112.0,
+                112.0
+              ],
+              "speed_merit": [
+                0.7371,
+                0.7019,
+                0.7239
+              ],
+              "floor_drops": [
+                1.0,
+                0.0,
+                0.0
+              ],
+              "damage_events": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "bin_hits": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "policy_faults": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "verifier_seconds": [
+              2392.074,
+              2218.122,
+              2092.286
+            ],
+            "verifier_measurement_sha256": [
+              "9e94acb374018405e8468486c58f92706abf5173b45c35b0169e7c8c4cd87142",
+              "93e6a5b7b7ffbd2665322e024108ec2b576a775288c34b106c5ce31183dd8244",
+              "cca0b9128bf94172c9fc03a3ab4ee283ca4acd02b27e67d6f35973128a9229d4"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              631.014,
+              517.312,
+              536.415
+            ],
+            "mean": 0.92463333,
+            "median_seconds": 536.415,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.9816,
+              0.972,
+              0.7897
+            ],
+            "components": {
+              "clear_frac": [
+                1.0,
+                1.0,
+                0.9045
+              ],
+              "parts_cleared": [
+                112.0,
+                112.0,
+                102.0
+              ],
+              "n_parts": [
+                112.0,
+                112.0,
+                112.0
+              ],
+              "speed_merit": [
+                0.7043,
+                0.6713,
+                0.6818
+              ],
+              "floor_drops": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "damage_events": [
+                1.0,
+                0.0,
+                1.0
+              ],
+              "bin_hits": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "policy_faults": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "verifier_seconds": [
+              2135.791,
+              2428.642,
+              2372.143
+            ],
+            "verifier_measurement_sha256": [
+              "7a9805a310840f93b4cf173ae75a8811dac4133943545d88e5a2fd6277120bca",
+              "74aa57c1005a322e5086559da90ecac7c5e53159371845863189a6464e9cffd2",
+              "817807f132327e1f1513ba488d168fabce706a5d9081fd7821fe67a9f13f2f61"
+            ],
+            "skill_path_in_command": [
+              true,
+              true,
+              true
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              733.809,
+              3201.086,
+              799.13
+            ],
+            "mean": 0.91443333,
+            "median_seconds": 799.13,
+            "skill_read_marker": 3,
+            "service_errors": [
+              0,
+              7,
+              0
+            ]
+          }
+        },
+        "task08": {
+          "task_checksum": "b58e7c2a30fcdb2bc6a0d4d7fff4dce8caacfcaef5c0a45afa10ab7bc3bfa782",
+          "instruction_digest": "96f4d80baaa3f4113a94346f0edf23c71dfd90f1878ec5d601f99a8960719a97",
+          "sequence": [
+            true,
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "without": {
+            "rewards": [
+              0.6144,
+              0.5981,
+              0.5493
+            ],
+            "components": {
+              "stage_design": [
+                0.2283,
+                0.2314,
+                0.2138
+              ],
+              "stage_static": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stage_dynamic": [
+                0.0861,
+                0.0667,
+                0.0355
+              ],
+              "stage_integration": [
+                0.15,
+                0.15,
+                0.15
+              ],
+              "stage_validity": [
+                0.15,
+                0.15,
+                0.15
+              ]
+            },
+            "verifier_seconds": [
+              377.481,
+              335.387,
+              364.514
+            ],
+            "verifier_measurement_sha256": [
+              "6ee7499c92238d678000e385772150e95a89ede696d860391a83cc13873c2a94",
+              "a1922c23f61196244c44b9ccbb6b904e099de8d18d4b3f46b500e34c780c347a",
+              "93dd9667157ef37811aaef674bcf5942f7a49613dc63dd58d214e24bc7bd9750"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              449.366,
+              583.844,
+              456.119
+            ],
+            "mean": 0.58726667,
+            "median_seconds": 456.119,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.615,
+              0.5986,
+              0.5779
+            ],
+            "components": {
+              "stage_design": [
+                0.227,
+                0.2452,
+                0.2379
+              ],
+              "stage_static": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "stage_dynamic": [
+                0.088,
+                0.0533,
+                0.04
+              ],
+              "stage_integration": [
+                0.15,
+                0.15,
+                0.15
+              ],
+              "stage_validity": [
+                0.15,
+                0.15,
+                0.15
+              ]
+            },
+            "verifier_seconds": [
+              335.825,
+              349.246,
+              425.3
+            ],
+            "verifier_measurement_sha256": [
+              "ee511f90274917a430c154ee948fd60ee91e8c047feb9d81b4a25a3298cfd02e",
+              "81db69dd8f1a4eefbcdc58dc44e736ebd5b25f350a1ec443ca6bfaa16ff0850f",
+              "aac7d05ec06ba8ccd4d92d6c06563622c7e74aa0ae3e19cecc9e0eb6e43c8739"
+            ],
+            "skill_path_in_command": [
+              true,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              359.791,
+              334.988,
+              478.443
+            ],
+            "mean": 0.59716667,
+            "median_seconds": 359.791,
+            "skill_read_marker": 1,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "task09": {
+          "task_checksum": "c866cf5f3acd0f91b9f05f56fc58f9a4f0c23a5a8532268885f36296ee3c0f9a",
+          "instruction_digest": "4b9f0a976488ee63decdaab79847901b5d0c8c7a5ee742632a9ce7172265e57f",
+          "sequence": [
+            false,
+            true,
+            true,
+            false,
+            false,
+            true
+          ],
+          "without": {
+            "rewards": [
+              0.6001666666666666,
+              0.6732,
+              0.6639666666666666
+            ],
+            "components": {
+              "franka_reward": [
+                0.715,
+                0.7408,
+                0.7262
+              ],
+              "ur5e_reward": [
+                0.5791,
+                0.6778,
+                0.6878
+              ],
+              "xarm7_reward": [
+                0.5064,
+                0.601,
+                0.5779
+              ]
+            },
+            "verifier_seconds": [
+              24.934,
+              30.854,
+              25.322
+            ],
+            "verifier_measurement_sha256": [
+              "799d99254e49b44927cbf1d0dca852655e9bc9dd3a93eccaba2519e1ced0b9cf",
+              "7fa4cdd4431ed0bd18e7c17f4401e763e163165fc16278cb05d7513ce942dca9",
+              "ff4905a6350f6a307742c3064ca62a878367169dd55e0ff4e5b936f937b19ad9"
+            ],
+            "skill_path_in_command": [
+              false,
+              false,
+              false
+            ],
+            "full_skill_text_returned": [
+              false,
+              false,
+              false
+            ],
+            "seconds": [
+              329.285,
+              543.936,
+              565.368
+            ],
+            "mean": 0.64577778,
+            "median_seconds": 543.936,
+            "skill_read_marker": 0,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          },
+          "with_skill": {
+            "rewards": [
+              0.6542,
+              0.5320666666666667,
+              0.6061666666666666
+            ],
+            "components": {
+              "franka_reward": [
+                0.7395,
+                0.6751,
+                0.6928
+              ],
+              "ur5e_reward": [
+                0.6714,
+                0.4228,
+                0.5181
+              ],
+              "xarm7_reward": [
+                0.5517,
+                0.4983,
+                0.6076
+              ]
+            },
+            "verifier_seconds": [
+              29.992,
+              22.836,
+              23.513
+            ],
+            "verifier_measurement_sha256": [
+              "a1333fb8e10fa5442784d2a21cc7b4a956c214b3b2318f9db1593a569f67e556",
+              "8aeec0e113e7bfa474ef3ba2089cd2be2a793487a47fe0a1a5fed0b2e8d61d8f",
+              "6ad03931b8feab87aaf8d6300771cdf8149a1ab828b02477ad2fbdf1a6a690d9"
+            ],
+            "skill_path_in_command": [
+              true,
+              true,
+              true
+            ],
+            "full_skill_text_returned": [
+              true,
+              true,
+              true
+            ],
+            "seconds": [
+              721.985,
+              205.474,
+              435.192
+            ],
+            "mean": 0.59747778,
+            "median_seconds": 435.192,
+            "skill_read_marker": 3,
+            "service_errors": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

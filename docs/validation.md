@@ -164,6 +164,27 @@ A separate Codex session recorded 98 demonstrations for `FetchPickAndPlace-v4` a
 
 The [evidence test](../tests/test_fetch_evidence.py) recomputes the counts and errors from those files. A fresh replay of both conditions reproduced both measurement files byte for byte on the original host with Gymnasium Robotics 1.4.3, MuJoCo 4.2.0 and ONNX Runtime 1.32.0. The files contain per-start measurements. Weights and trajectories are outside this evidence set.
 
+### Independent task verifiers in Docker
+
+[Upstream RLE-Bench revision](https://github.com/RLE-Bench/RLE-Bench/tree/c6bf572283b5453c0ee76eaa3054f23d691e433d) · [Individual scores, task digests and times](evidence/rle-bench.json)
+
+Two separate comparisons used the original CPU tasks and Docker verifiers under Harbor on Linux ARM64. A custom local transport connected Codex with `gpt-6.3-astra` at medium effort to each isolated environment. The treatment installed only the robotics skill. Each series had its own fresh controls, with the order within each pair reversed in the second series. The task prompts and verifiers were unchanged. No task solutions are included here. The results are local measurements outside the official leaderboard.
+
+The two score columns are arithmetic means of three trials per condition. Higher is better. Differences use unrounded scores. W/T/L counts pairs by repetition index. Path counts sessions that named the exact entry path in a tool call. Returned counts sessions where the complete installed `SKILL.md` appeared in a tool result, checked after scoring. A wildcard can deliver the text without naming the path. Receiving it does not demonstrate that the agent applied it. All assigned runs count.
+
+| Skill | Task | Without | With | Difference | W/T/L | Path | Returned |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Earlier | 07 | 0.86120 | 0.86117 | -0.00003 | 2/0/1 | 3/3 | 3/3 |
+| Earlier | 08 | 0.60997 | 0.58657 | -0.02340 | 0/0/3 | 3/3 | 3/3 |
+| Earlier | 09 | 0.65710 | 0.65307 | -0.00403 | 0/0/3 | 3/3 | 3/3 |
+| 1.2.0 | 07 | 0.92463 | 0.91443 | -0.01020 | 1/0/2 | 3/3 | 3/3 |
+| 1.2.0 | 08 | 0.58727 | 0.59717 | +0.00990 | 3/0/0 | 1/3 | 3/3 |
+| 1.2.0 | 09 | 0.64578 | 0.59748 | -0.04830 | 1/0/2 | 3/3 | 3/3 |
+
+**The comparison did not establish an overall gain.** Version 1.2.0 led in five of nine pairs and had the higher mean on task 08 only. Equally weighting the three task means gives 0.7030 with the skill and 0.7192 without it. The earlier version led in two pairs. On task 08, the third pair accounted for 0.0286 of the 0.0297 total point difference across the three pairs. On task 09, the largest mean drop was on the UR5e profile (0.1108). The robot profiles are simulated.
+
+An initial environment setup failed before a working Docker connection. A diagnostic attempt with no approved tool connection scored zero without accessing the task. Both precede the matched runs and are excluded. Agent times include tool and model waits and exclude independent grading. The second task 07 trial with 1.2.0 logged seven capacity errors before completion. Its 3,201.086 seconds remain in the data. The host reclaimed inactive build cache near the end of the third task 08 control in that series. The Docker image IDs were unchanged. These timings cannot isolate the cost of using a skill. Neither the benchmarks nor the small sample establish performance on a physical robot.
+
 ### Earlier checks
 
 A small pre-release blind exercise compared the same underlying model, prompt, tools and inputs with and without the skill. Each run had a six-minute or 14-shell-call ceiling. A separate reviewer scored anonymized answers using a [12-point rubric](../evaluations/rubric.md). Without the skill the result was 11/12 using seven calls. With it the result was 12/12 using ten calls. The difference was explicit recognition that actual gripper feedback was missing. Neither answer specified the action forecast horizon. Subsequent guidance and dataset checks address this. One paired exercise cannot establish average benefit. Use [the fixture generator](../evaluations/prepare.py) and fresh cases for replication.
