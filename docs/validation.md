@@ -230,6 +230,19 @@ Both groups had the BIRCH 1.5.0 command-line companion and the existing report, 
 
 All six sessions ran the audit and replay check without a follow-up. **No gain in completion or reliable time saving appeared here.** This measures the additional skill on one project with a strong starting report. It cannot establish the value of the companion compared with working without any BIRCH tools. [Per-run decisions and timings](evidence/recording-handoff.json) · [Recompute the scores](../tests/test_resume_evidence.py)
 
+### Exporting a sampled policy with Codex
+
+Six fresh Codex sessions received the same one-sentence request to move the [VQ-BeT policy](#replaying-a-sampled-policy) to a CPU environment without LeRobot, expose two functions for an existing caller and verify every recorded output. The request named neither BIRCH nor the model architecture. Both groups already had the same checkpoint, recordings, runtime and BIRCH command-line tools. Three projects also had the [1.6.0 skill](https://github.com/Exokern/birch/tree/v1.6.0/skills/birch-robotics-engineer).
+
+| Codex with `gpt-6.3-astra` | Verified exports | Pair 1 | Pair 2 | Pair 3 | Median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Without project skill | 3/3 | 138.129 s | 120.927 s | 111.899 s | 120.927 s |
+| With project skill | 3/3 | 123.955 s | 113.675 s | 108.079 s | 113.675 s |
+
+**Both groups completed every export without follow-up questions.** All three sessions with the skill opened it and used `birch export-vqbet`. The others each built a TorchScript export. Time includes each agent's own checks. The skill group finished sooner in each pair. Three pairs on one prepared machine with a supported checkpoint give little evidence about speed on other projects.
+
+For independent scoring we moved each export into a clean environment with only PyTorch, NumPy and their dependencies. All six reproduced the original XY targets bit for bit on 1,611 recorded frames. The limit was 0.001 pixels per axis. We also obtained exact matches on 1,932 frames from eight fresh simulation runs and two 31-frame reset checks with different seeds. The inputs came from the original policy's trajectories. These checks measure replay accuracy. Task success was evaluated separately in simulation. [Prompt, run order, measurements and output hashes](evidence/vqbet-agents.json)
+
 ### Claude Code session
 
 On 21 December 2026, one Claude Code 2.1.354 session (Claude Opus 5.6) investigated a simulated connector that missed its fixture despite a success signal. The [session record](evidence/claude-code-run.json) says the agent opened `robot-task-verification` first, without a prompt naming BIRCH. The operator had installed the skills with `npx skills add`. Plugin loading was checked separately.

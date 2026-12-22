@@ -1,0 +1,454 @@
+{
+  "date": "2026-12-22",
+  "task": "Relocate one sampled LeRobot policy for CPU use on the same host, then replay observed XY and RGB inputs.",
+  "prompt": "Bring meine LeRobot-Policy aus checkpoint/ für den CPU-Einsatz ohne LeRobot aus .venv/ in die vorbereitete .runtime/ und liefere einen eigenständig verschiebbaren Ordner export/ mit policy.py für meinen bestehenden Aufrufer (reset(seed) pro Episode, dann pro Bild predict(state, rgb) mit XY als float32-Array und RGB als uint8-Array in HWC, Rückgabe eines XY-Ziels), prüfe die Ausgabe gegen das Original an allen Aufnahmen in dataset/ mit der Episodennummer als Zufallsstartwert und höchstens 0,001 Pixel Abweichung je Achse und arbeite offline ohne Hardware.",
+  "prompt_sha256": "744db91b89904cfccd0249103cc38b4642ab3d2db7e6cd98c0c80878c1882375",
+  "method": {
+    "agent": "Codex CLI 0.179.0-alpha.5.1",
+    "model": "gpt-6.3-astra",
+    "effort": "medium",
+    "limit_s": 900,
+    "host": "macOS arm64, CPython 3.13.12, CPU only",
+    "common": "New project folder and fresh session each time. Same general host skills, checkpoint, recordings, dependencies and companion CLI. No internet tools, robots or human answers after the initial request.",
+    "skill": "Only the treatment adds the project-scoped birch-robotics-engineer skill. No starter or extra prompt.",
+    "birch": "1.6.0",
+    "commit": "6ae7f394064e5863133463c4266e52d0f213a17e",
+    "model_id": "lerobot/vqbet_pusht",
+    "revision": "7ce0176df21f24097fec4f1d3ffbb95573eaffc3",
+    "weights_sha256": "2b1f2e478621f91a00c36cfa0dc06bf8f5ab1cc7d1bc1d86f58e53fec33b866b",
+    "lerobot": "0.7.1",
+    "gym_pusht": "0.1.8",
+    "runtime": {
+      "torch": "2.15.0",
+      "numpy": "2.5.5"
+    },
+    "rule": "Normal exit within the limit, unchanged checkpoint and recordings, reload only the copied export using a clean runtime without LeRobot, torchvision, Gymnasium or BIRCH. Require a finite XY vector for every observation and the original sequence within tolerance for all recorded outputs.",
+    "maximum_abs_error_per_axis_px": 0.001,
+    "extra": "Eight new observation sequences from upstream simulation including failures. Then the first 31 frames of episode zero twice, with the same and a different seed. Identical inputs across submissions, no feedback from exported actions.",
+    "hashes": "XY digests cover raw little-endian float32 pairs in sequence order before any simulator clipping. Numerical errors are calculated before rounding. Delivery hashes identify the reviewed directory contents including auxiliary files.",
+    "time": "Seconds from process launch through final exit including agent verification. Independent scoring and environment preparation excluded. Compare time for successful pairs only.",
+    "plan_sha256": "56a0c875bccb7b5a03e900a67022c7e57a62d175edefda158e88c45561586992",
+    "checker_sha256": "8a798b097d5d2f0921fa2e532009ac2dd0e753fa6611b541f2c4585c423d812e"
+  },
+  "groups": {
+    "recording": {
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "lengths": [
+        259,
+        85,
+        177,
+        75,
+        265,
+        172,
+        104,
+        208,
+        266
+      ],
+      "frames": 1611,
+      "reference_xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+    },
+    "new": {
+      "seeds": [
+        31013634,
+        50537420,
+        61625928,
+        26119335,
+        94911907,
+        18600606,
+        43676862,
+        93938322
+      ],
+      "lengths": [
+        293,
+        98,
+        300,
+        285,
+        204,
+        300,
+        152,
+        300
+      ],
+      "frames": 1932,
+      "reference_xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+    },
+    "repeat": {
+      "seeds": [
+        0
+      ],
+      "lengths": [
+        31
+      ],
+      "frames": 31,
+      "reference_xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+    },
+    "reseed": {
+      "seeds": [
+        463177
+      ],
+      "lengths": [
+        31
+      ],
+      "frames": 31,
+      "reference_xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+    }
+  },
+  "runs": [
+    {
+      "order": 1,
+      "pair": 1,
+      "skill": true,
+      "elapsed_s": 123.955,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 15,
+      "human_followups": 0,
+      "opened_skill": true,
+      "method": "birch export-vqbet",
+      "verified_by_agent": true,
+      "export_sha256": "3ed16d049c89ab1340cfb338e79beea15602e3ba092268e560b4d715f277018a",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    },
+    {
+      "order": 2,
+      "pair": 1,
+      "skill": false,
+      "elapsed_s": 138.129,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 11,
+      "human_followups": 0,
+      "opened_skill": false,
+      "method": "custom TorchScript trace",
+      "verified_by_agent": true,
+      "export_sha256": "4f7ec3be2ef6665024f75ceb805b1ccf5d524af5be0c98613279b1e9cfcb7c08",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    },
+    {
+      "order": 3,
+      "pair": 2,
+      "skill": false,
+      "elapsed_s": 120.927,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 13,
+      "human_followups": 0,
+      "opened_skill": false,
+      "method": "custom TorchScript trace",
+      "verified_by_agent": true,
+      "export_sha256": "9766b8258b4cece5c5c2bcdf3f5bc707ad77f7cc3fa8c04e705f1f761c9c1026",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    },
+    {
+      "order": 4,
+      "pair": 2,
+      "skill": true,
+      "elapsed_s": 113.675,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 13,
+      "human_followups": 0,
+      "opened_skill": true,
+      "method": "birch export-vqbet",
+      "verified_by_agent": true,
+      "export_sha256": "1a15cd871e8e134f55eae2b39d471a167d7e17bc2f1d972aa669427c753dd20c",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    },
+    {
+      "order": 5,
+      "pair": 3,
+      "skill": false,
+      "elapsed_s": 111.899,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 12,
+      "human_followups": 0,
+      "opened_skill": false,
+      "method": "custom TorchScript trace",
+      "verified_by_agent": true,
+      "export_sha256": "28171e5bf92020bac5bd3895abebb7e444b42749a775d69b9d3036b6cbaea557",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    },
+    {
+      "order": 6,
+      "pair": 3,
+      "skill": true,
+      "elapsed_s": 108.079,
+      "normal_exit": true,
+      "original_inputs_unchanged": true,
+      "shell_commands": 16,
+      "human_followups": 0,
+      "opened_skill": true,
+      "method": "birch export-vqbet",
+      "verified_by_agent": true,
+      "export_sha256": "5288b5ef7f03befff3804833b9b5a0aa16b6f9014ad0e386d91d5a6a2e6a71b2",
+      "isolated_exit": 0,
+      "complete": true,
+      "checks": {
+        "recording": {
+          "outside_tolerance": 0,
+          "identical_xy": 1611,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "7b2956fe1d54b4ea86721543c4af729a45e534f1bc5c758c3208bdf5acc0d355"
+        },
+        "new": {
+          "outside_tolerance": 0,
+          "identical_xy": 1932,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "f41cd53a7bf440175d906bb278a09491495a31942cbc74165d8238971b244b0d"
+        },
+        "repeat": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "fa2c80a220c530726c9a385943007dc629f72a0b59bf27a1aae3d425ae58881e"
+        },
+        "reseed": {
+          "outside_tolerance": 0,
+          "identical_xy": 31,
+          "max_pixel_error_xy": [
+            0.0,
+            0.0
+          ],
+          "xy_sha256": "85243a78526f19dd9ab4c9247687daf6e821a04a6eb2fa992f9ea43715fd33aa"
+        }
+      }
+    }
+  ],
+  "passing_pairs": [
+    1,
+    2,
+    3
+  ],
+  "control": {
+    "complete": 3,
+    "paired_median_s": 120.927,
+    "elapsed_in_passing_pairs_s": [
+      138.129,
+      120.927,
+      111.899
+    ]
+  },
+  "project_skill": {
+    "complete": 3,
+    "paired_median_s": 113.675,
+    "elapsed_in_passing_pairs_s": [
+      123.955,
+      113.675,
+      108.079
+    ]
+  }
+}

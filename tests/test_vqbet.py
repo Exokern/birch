@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import statistics
 import sys
 import tempfile
 import unittest
@@ -98,6 +99,58 @@ class Mapping(unittest.TestCase):
 
 
 class Evidence(unittest.TestCase):
+    def test_agent_replays_use_the_published_actions_and_fresh_observations(self):
+        evidence = ROOT / "docs/evidence"
+        prior = edge.read(evidence / "vqbet-pusht.json")
+        trial = edge.read(evidence / "vqbet-agents.json")
+        self.assertEqual(trial["method"]["revision"], prior["model"]["revision"])
+        self.assertEqual(trial["method"]["weights_sha256"], prior["model"]["weights_sha256"])
+        self.assertEqual(
+            hashlib.sha256(trial["prompt"].encode()).hexdigest(), trial["prompt_sha256"]
+        )
+        groups = trial["groups"]
+        self.assertEqual(
+            groups["recording"]["reference_xy_sha256"], prior["replay"]["actions_sha256"]
+        )
+        used = set(prior["development"]["seeds"])
+        used.update(row["seed"] for row in prior["repeat"]["native"]["rows"])
+        self.assertTrue(used.isdisjoint(groups["new"]["seeds"]))
+        self.assertEqual(len(set(groups["new"]["seeds"])), 8)
+        self.assertNotEqual(
+            groups["repeat"]["reference_xy_sha256"], groups["reseed"]["reference_xy_sha256"]
+        )
+        for name, count in (("recording", 1611), ("new", 1932), ("repeat", 31), ("reseed", 31)):
+            self.assertEqual(sum(groups[name]["lengths"]), count)
+            self.assertEqual(groups[name]["frames"], count)
+
+        runs = trial["runs"]
+        self.assertEqual([r["order"] for r in runs], list(range(1, 7)))
+        for enabled, key in ((False, "control"), (True, "project_skill")):
+            arm = [r for r in runs if r["skill"] is enabled]
+            self.assertEqual([r["pair"] for r in arm], [1, 2, 3])
+            self.assertEqual(sum(r["complete"] for r in arm), trial[key]["complete"])
+            times = [r["elapsed_s"] for r in arm if r["pair"] in trial["passing_pairs"]]
+            self.assertEqual(times, trial[key]["elapsed_in_passing_pairs_s"])
+            self.assertEqual(statistics.median(times), trial[key]["paired_median_s"])
+        self.assertEqual(trial["passing_pairs"], [1, 2, 3])
+        for run in runs:
+            self.assertTrue(run["complete"])
+            self.assertEqual(run["opened_skill"], run["skill"])
+            expected = "birch export-vqbet" if run["skill"] else "custom TorchScript trace"
+            self.assertEqual(run["method"], expected)
+            self.assertEqual(run["human_followups"], 0)
+            self.assertTrue(run["verified_by_agent"])
+            self.assertEqual(run["isolated_exit"], 0)
+            self.assertTrue(run["normal_exit"] and run["original_inputs_unchanged"])
+            self.assertGreater(run["elapsed_s"], 0)
+            self.assertLessEqual(run["elapsed_s"], trial["method"]["limit_s"])
+            for name, group in groups.items():
+                check = run["checks"][name]
+                self.assertEqual(check["outside_tolerance"], 0)
+                self.assertEqual(check["identical_xy"], group["frames"])
+                self.assertEqual(check["max_pixel_error_xy"], [0.0, 0.0])
+                self.assertEqual(check["xy_sha256"], group["reference_xy_sha256"])
+
     def test_reserved_results_include_every_failure_and_match_the_source(self):
         evidence = edge.read(ROOT / "docs/evidence/vqbet-pusht.json")
         source = edge.read(ROOT / "src/exokern_birch/assets/pusht.json")["vqbet_pusht"]
