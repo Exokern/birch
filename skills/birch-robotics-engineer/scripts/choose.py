@@ -492,6 +492,15 @@ def show_plan(result, de):
         print(f"  {finding['path']!r} · {detail!r}")
     models = []
     for item in result["workspace"]["evidence"]:
+        if "reserve_evaluation" in result["checks"]:
+            if item["tool"] == "evaluation":
+                models.append(
+                    (item["path"], "Vom Training ausgenommen" if de else "Excluded from training")
+                )
+            elif item["kind"] == "declared-actions":
+                models.append(
+                    (item["path"], "Trainingsdaten prüfen" if de else "Check training data")
+                )
         if item["kind"] == "action-config" and "inspect_policy" in result["checks"]:
             models.append((item["path"], item["architecture"] or "Policy"))
         if item["kind"] == "onnx-file" and "inspect_export" in result["checks"]:

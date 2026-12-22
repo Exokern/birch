@@ -34,6 +34,57 @@ WEIGHTS = ("model.safetensors", "model.safetensors.index.json")
 POLICY_FILES = frozenset((*WEIGHTS, "policy_preprocessor.json", "policy_postprocessor.json"))
 
 
+def recording_task(root):
+    """LeRobot uses an extra env_N level for parallel workers."""
+    if root.parent.name != "recordings" and re.fullmatch(r"env_[0-9]+", root.name):
+        return root.parent
+    return root
+
+
+def training_exclusion(root, info):
+    """Identify reserved inputs from local metadata and the layout of existing tools."""
+    splits = info.get("splits", {})
+    if not isinstance(splits, dict):
+        raise TypeError("invalid dataset splits")
+    for name, span in splits.items():
+        label = name.strip().casefold()
+        if label in {"holdout", "val", "valid", "validation", "test", "eval", "evaluation"}:
+            bounds = re.fullmatch(r"([0-9]+):([0-9]+)", str(span))
+            if not bounds or bounds[1] != bounds[2]:
+                return "reserved-split"
+        # The local fitters read every episode. A partial train range cannot authorize that.
+        if label == "train" and "total_episodes" in info and span != f"0:{info['total_episodes']}":
+            return "reserved-split"
+
+    # Older split-lerobot runs and lerobot-eval both write a generic train split.
+    # Only check for fixed adjacent filenames. Never open or follow these files.
+    def marker(path):
+        return not path.is_symlink() and path.is_file()
+
+    root = root.resolve()
+    if root.name == "holdout" and all(
+        marker(root.parent / filename) for filename in ("manifest.json", "holdout.groups.json")
+    ):
+        return "reserved-holdout"
+    task = recording_task(root)
+    features = info["features"]
+    # LeRobot 0.7.1 records unnamed actions and transition outcomes in this
+    # layout. Neither an adjacent summary nor reward columns identify a run alone.
+    if (
+        task.parent.name == "recordings"
+        and re.fullmatch(r".+_[0-9]+", task.name)
+        and {"action", "next.done", "next.reward", "next.success"} <= features.keys()
+        and isinstance(features["action"], dict)
+        and not features["action"].get("names")
+        and info.get("robot_type") is None
+    ):
+        if marker(task.parent.parent / "eval_info.json"):
+            return "evaluation-recording"
+        # The final report can be absent after an interrupted run.
+        return "possible-evaluation-recording"
+    return None
+
+
 def inspect(folder, modules):
     clues = {}
     sources = set()
@@ -215,7 +266,16 @@ def inspect(folder, modules):
                 ]
                 if visual:
                     views(path, "dataset", visual)
-                if "action" in features and (visual or "observation.state" in features):
+                dataset = path.parent.parent
+                exclusion = training_exclusion(dataset, obj)
+                if exclusion:
+                    report["training_exclusions"] = report.get("training_exclusions", 0) + 1
+                    replay = (
+                        exclusion == "evaluation-recording"
+                        and recording_task(dataset).name == "PushT-v0_0"
+                    )
+                    hint(path, "evaluation", exclusion, replay_pusht=replay)
+                elif "action" in features and (visual or "observation.state" in features):
                     sources.add("demonstrations")
                     hint(path, "lerobot", "declared-actions")
                 elif visual:

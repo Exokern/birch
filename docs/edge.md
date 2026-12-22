@@ -39,7 +39,7 @@ birch split-lerobot ../lessons ../partitions --holdout 2
 
 The splitter uses [LeRobot dataset tools](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/datasets/dataset_tools.py) and writes separate `train` and `holdout` directories. With no BIRCH provenance, provide a verified `--groups` file mapping each episode number to its original source ID, for example `{"0":"session-a","1":"session-a","2":"session-b"}`. Select `--view NAME` for a multi-view mapping. Group by the strongest source of dependence, such as session, part or operator. Avoid splitting two representations of one demonstration.
 
-Keep `manifest.json`, both group maps and the original alignment records. A new local LeRobot directory may label its own rows as train. Its role here comes from the outer partition manifest. Verify IDs, frame counts, state and action statistics, units, image coverage, camera mapping and task semantics. The numeric checks cannot certify camera timing or independence. Keep the holdout away from training, normalization and tuning.
+Keep `manifest.json`, both group maps and the original alignment records. BIRCH 1.9.1 also records `holdout` inside the new partition's `meta/info.json`. For older outputs check the outer manifest, since both folders can claim `train`. Give external trainers only the `train` directory. See [the handoff check](validation.md#keeping-evaluations-out-of-training). Verify IDs, frame counts, state and action statistics, units, image coverage, camera mapping and task semantics. The numeric checks cannot certify camera timing or independence. Keep the holdout away from training, normalization and tuning.
 
 ## Single-camera VQ-BeT
 

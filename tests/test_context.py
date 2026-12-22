@@ -351,6 +351,99 @@ class Context(unittest.TestCase):
         )
         self.assertIn("missing_actions", r["conflicts"])
 
+    def test_evaluation_recordings_stay_separate_from_demonstrations(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = Path(td)
+            task = ws / "recordings" / "PushT-v0_0"
+            features = {
+                "action": {"dtype": "float32"},
+                "observation.image": {"dtype": "video"},
+                "next.success": {"dtype": "bool"},
+                "next.reward": {"dtype": "float32"},
+                "next.done": {"dtype": "bool"},
+            }
+            text = json.dumps(
+                {
+                    "codebase_version": "v3.0",
+                    "features": features,
+                    "splits": {"train": "0:1"},
+                    "robot_type": None,
+                }
+            )
+
+            def add(root, metadata=text):
+                (root / "meta").mkdir(parents=True)
+                (root / "meta/info.json").write_text(metadata)
+
+            for worker in ("env_0", "env_1"):
+                add(task / worker)
+            # Interrupted runs may not have an aggregate report yet.
+            interrupted = setup("--goal", "train", "--workspace", task / "env_0")
+            self.assertEqual(interrupted["status"], "clarify")
+            self.assertFalse(interrupted["workspace"]["data_hints"])
+            (ws / "eval_info.json").write_text("{}")
+            for root in (ws, task, task / "env_1"):
+                opts = ("--goal", "train", "--workspace", root)
+                r = setup(*opts, "--lang", "de")
+                self.assertEqual(r["source"], "auto")
+                self.assertIsNone(r["choices"]["learning"])
+                self.assertIn("training_source", r["conflicts"])
+                self.assertIn("Trainingsdaten", " ".join(r["questions"]))
+                self.assertIn("reserve_evaluation", r["checks"])
+                self.assertNotIn(td, json.dumps(r))
+                requested = setup(*opts, "--source", "demonstrations", "--learning", "lerobot")
+                self.assertEqual(requested["status"], "clarify")
+                self.assertEqual(requested["choices"]["learning"], "lerobot")
+                self.assertEqual(
+                    setup(*opts, "--source", "rollouts", "--target", "actions")["status"],
+                    "proposed",
+                )
+            replay = setup("--goal", "verify", "--workspace", ws)
+            self.assertEqual(replay["status"], "proposed")
+            self.assertIn("verify-pusht --lerobot", " ".join(replay["next_steps"]))
+            # The same features are also present in the public PushT demonstrations.
+            demos = json.loads(text)
+            demos["features"]["action"]["names"] = {"motors": ["x", "y"]}
+            demos["robot_type"] = "unknown"
+            add(ws / "recordings" / "public_1", json.dumps(demos))
+            add(ws / "examples")
+            r = setup("--goal", "train", "--workspace", ws)
+            self.assertEqual(r["source"], "demonstrations")
+            self.assertEqual(r["status"], "proposed")
+            self.assertEqual(
+                [e["path"] for e in r["workspace"]["evidence"] if e["kind"] == "declared-actions"],
+                ["examples/meta/info.json", "recordings/public_1/meta/info.json"],
+            )
+            self.assertIn("reserve_evaluation", r["checks"])
+
+    def test_unrelated_task_and_legacy_holdout_without_reading_sibling_contents(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            paths = (root / "recordings" / "assembly_task_7", root / "holdout")
+            info = {
+                "codebase_version": "v3.0",
+                "features": {"action": {}, "observation.state": {}},
+            }
+            for path in paths:
+                (path / "meta").mkdir(parents=True)
+                (path / "meta/info.json").write_text(json.dumps(info))
+            (root / "manifest.json").touch()
+            (root / "holdout.groups.json").touch()
+            (root / "eval_info.json").touch()
+            # The neighboring summary does not turn every session into an evaluation.
+            r = setup("--goal", "train", "--workspace", paths[0])
+            self.assertEqual(r["source"], "demonstrations")
+            info["features"].update({"next.reward": {}, "next.done": {}, "next.success": {}})
+            (paths[0] / "meta/info.json").write_text(json.dumps(info))
+            for path in paths:
+                r = setup("--goal", "train", "--workspace", path)
+                self.assertEqual(r["status"], "clarify")
+                self.assertNotIn("verify-pusht", " ".join(r["next_steps"]))
+            (root / "eval_info.json").unlink()
+            r = setup("--goal", "train", "--workspace", paths[0])
+            self.assertEqual(r["workspace_hints"]["evaluation"], ["possible-evaluation-recording"])
+            self.assertEqual(r["status"], "clarify")
+
     def test_image_folder_and_demonstration_metadata_carry_different_evidence(self):
         with tempfile.TemporaryDirectory() as td:
             meta = Path(td) / "data" / "capture" / "meta"

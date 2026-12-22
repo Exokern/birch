@@ -2,7 +2,7 @@
 
 Run [engineer.py](../scripts/engineer.py) with Python 3.11+ from the skill directory. It needs no package install, network or controller. Each input is a UTF-8 JSON file. Use the full, authorized paths. With the optional companion replace `python scripts/engineer.py` with `birch check`. Reports include input hashes, script hash and an offline evidence label.
 
-A zero command exit means the calculation completed. Inspect the result for failure, uncertainty or an open decision. Preserve the reports locally. See the [worked inputs](https://github.com/Exokern/birch/tree/v1.9.0/examples).
+A zero command exit means the calculation completed. Inspect the result for failure, uncertainty or an open decision. Preserve the reports locally. See the [worked inputs](https://github.com/Exokern/birch/tree/v1.9.1/examples).
 
 Use `python scripts/engineer.py dataset-reports RDQ_JSON DOCTOR_JSON` to [review two local LeRobot reports](learning.md#reconcile-lerobot-reports) before filtering demonstrations.
 

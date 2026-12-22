@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- Keep [LeRobot evaluation recordings and held-out data](docs/validation.md#keeping-evaluations-out-of-training) out of training suggestions, local fits and new splits. Preserve the holdout label when a new partition leaves its original directory. Inspection and replay remain available.
+
 ## 1.9.0
 
 - Replay [native LeRobot PushT evaluations](docs/validation.md#native-lerobot-recordings) with `birch verify-pusht --lerobot EVAL_DIR`. Compare existing policies on matching starts without loading a model. Report geometric coverage, reward, episode boundaries and targets outside the action space separately.

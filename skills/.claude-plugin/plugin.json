@@ -1,7 +1,7 @@
 {
   "name": "birch",
   "displayName": "BIRCH",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Give your coding agent a robotics engineer. Find out why a robot task fails, check the fix independently, and set up, record, train and deploy.",
   "author": { "name": "EXOKERN", "url": "https://github.com/Exokern" },
   "homepage": "https://github.com/Exokern/birch",

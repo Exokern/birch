@@ -60,12 +60,29 @@ def adapt(goal, focus, source, target, scan, plan, reasons, checks, conflicts, d
         if {"policy", "dataset"} <= {row["kind"] for row in views}:
             checks.append("verify_camera_mapping")
 
+    reserved = scan.get("training_exclusions", 0)
+    if reserved and goal in ("start", "diagnose", "verify", "train", "deploy"):
+        checks.append("reserve_evaluation")
+        if any(e.get("replay_pusht") for e in scan["evidence"]):
+            checks.append("replay_pusht")
     if goal != "train":
         return source, questions
     if source == "auto" and len(scan["data_hints"]) == 1:
         source = scan["data_hints"][0]
         checks.append("verify_dataset")
     explicit_goal = focus in ("navigation", "synthetic-images")
+    if reserved and (
+        (source == "auto" and not scan["data_hints"])
+        or (source in ("demonstrations", "images") and source not in scan["data_hints"])
+    ):
+        question(
+            "training_source",
+            "These files appear to contain evaluation data. Which separate training data or simulator should we use?",
+            "Die Aufnahmen sehen nach Prüfdaten aus. Wo liegen die Trainingsdaten oder sollen wir sie in einer Simulation erzeugen?",
+        )
+        suggest("simulator", None, "ask_source")
+        suggest("learning", None, "ask_source")
+        return source, questions
     if source == "auto" and (explicit_goal or target != "auto" or len(scan["data_hints"]) > 1):
         question(
             "training_source",
@@ -178,6 +195,14 @@ def context_steps(checks, plan, de):
         "inspect_export": (
             "Confirm which ONNX file is used. Compare its outputs with the original model on identical recorded inputs.",
             "Kläre, welche ONNX-Datei verwendet wird. Vergleiche ihre Ausgaben bei identischen Aufnahmen mit dem Original.",
+        ),
+        "reserve_evaluation": (
+            "Keep evaluation recordings and held-out splits separate from fitting and normalization. Verify the origin of each training episode.",
+            "Verwende die Prüfdaten ausschließlich zur Auswertung. Prüfe die Herkunft der Trainingsdaten vor der Normalisierung.",
+        ),
+        "replay_pusht": (
+            "For PushT, use birch verify-pusht --lerobot RUN_DIR on the folder containing eval_info.json.",
+            "Prüfe PushT mit birch verify-pusht --lerobot LAUFORDNER. Dort muss eval_info.json liegen.",
         ),
         "verify_dataset": (
             "Read an actual episode and check the declared inputs and labels.",

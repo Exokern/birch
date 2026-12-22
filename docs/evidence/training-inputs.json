@@ -1,0 +1,125 @@
+{
+  "basis": "Local software checks on copies of the four recorded runs in lerobot-eval.json, in the same order. Each run has the same 24 starts. No agent comparison or new task scores.",
+  "versions": [
+    "1.9.0",
+    "1.9.1"
+  ],
+  "source_id": "pusht-seed-{seed}",
+  "split_seed": "exokern-v1",
+  "selected_seeds_in_1_9_0": [
+    87350102,
+    87350104,
+    87350105,
+    87350106,
+    87350107,
+    87350108,
+    87350110,
+    87350111,
+    87350113,
+    87350115,
+    87350116,
+    87350117,
+    87350118,
+    87350119,
+    87350120,
+    87350121,
+    87350122,
+    87350124,
+    87350125
+  ],
+  "ridge": [
+    {
+      "run": "original",
+      "numeric_sha256": "9292cb1ab452c1664c96bbdbaeb9cbe0204f67c5ad9b5bd7b53fc2bef2a9bd5b",
+      "setup": [
+        "proposed",
+        "clarify"
+      ],
+      "train_exit": [
+        0,
+        2
+      ],
+      "failed_episodes_in_fit": 19,
+      "training_frames": 5681,
+      "weights_sha256": "2c4a585932fdfc71402fe43b745733dc8989ba6ba7a8bc2a86f0ab7fcabfebaf"
+    },
+    {
+      "run": "prefix",
+      "numeric_sha256": "1a5c40f5df6eba319f91c34179bac2ed8a53d4adba971657d11876eeeb58381f",
+      "setup": [
+        "proposed",
+        "clarify"
+      ],
+      "train_exit": [
+        0,
+        2
+      ],
+      "failed_episodes_in_fit": 18,
+      "training_frames": 5611,
+      "weights_sha256": "a777fea7c2452e6f7a7e3a0daeb99c9a2685b669b7aa464839eed0287e9d86c0"
+    },
+    {
+      "run": "alternate",
+      "numeric_sha256": "2d98bf58f5bd4c993af43686471b278a51e02ff29fadd1d65072e9d02fd08dec",
+      "setup": [
+        "proposed",
+        "clarify"
+      ],
+      "train_exit": [
+        0,
+        2
+      ],
+      "failed_episodes_in_fit": 16,
+      "training_frames": 5486,
+      "weights_sha256": "1b2bc822f84de56124151d3c6d3585b7681620da870d79aa7d917a3897fe561d"
+    },
+    {
+      "run": "vqbet",
+      "numeric_sha256": "5a80f95c4a232336aa86718f794762a825ab951c78f5a0319c121557ac076fe5",
+      "setup": [
+        "proposed",
+        "clarify"
+      ],
+      "train_exit": [
+        0,
+        2
+      ],
+      "failed_episodes_in_fit": 10,
+      "training_frames": 4474,
+      "weights_sha256": "c5923a7c5eb5e7771e82cd8f1f6d906790a601dfb405adce7c2a31a2622d72c3"
+    }
+  ],
+  "alternate": {
+    "train_act_exit": [
+      0,
+      2
+    ],
+    "steps_completed_in_1_9_0": 1,
+    "split_lerobot_exit": [
+      0,
+      2
+    ],
+    "split_sizes_in_1_9_0": [
+      19,
+      5
+    ]
+  },
+  "controls": {
+    "yam": {
+      "episodes": 200,
+      "weights_sha256": "3373bf7e37f3c456745b1f0af3167abd1db9bf4050071f9535ad168853a361de"
+    },
+    "so101": {
+      "episodes": 50,
+      "weights_sha256": "e47df37252be675eb90cf7514ccef7a5cba6eddcc20af4d34bcbea68a3e3e3b2"
+    },
+    "pusht": {
+      "episodes": 206,
+      "weights_sha256": "2c0c7b592d38f509b7dd463dd664a2619fbd0fef7a72dba5583b6b43a6c85e5f"
+    },
+    "teaching": {
+      "episodes": 9,
+      "weights_sha256": "6f737da60e136982a87a2919c0e516c356f78ebd0203e9c68eeb71cce1a202db"
+    }
+  }
+}

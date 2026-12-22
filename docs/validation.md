@@ -223,6 +223,14 @@ On the earlier 30 starts, the original ACT again solved 0/30. The two ACT settin
 
 A fresh environment with no LeRobot or PyTorch reproduced the numeric results. Separate changes to the state, action, reward, success and episode end were each detected in test copies. Replay cannot establish video alignment, checkpoint identity, training-set independence, a benefit to an agent or physical performance.
 
+### Keeping evaluations out of training
+
+LeRobot 0.7.1 can label [evaluation recordings](https://github.com/huggingface/lerobot/blob/8912ef53d00283fb39fcceeeda51c014ad547f6a/src/lerobot/scripts/lerobot_eval.py#L581-L595) and [both outputs of a split](https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/datasets/dataset_tools.py#L1086) as `train`. We gave BIRCH 1.9.0 copies of the four runs above. Setup treated all four as demonstrations. With one group per start, the default ridge fit used 19 episodes per run, including **19, 18, 16 and 10 failures** respectively. The alternate ACT recordings also passed through a one-step ACT fit and a new split. Even the resulting five-episode holdout could feed a second fit. These were isolated tests. No weights from them contributed to the policy comparison.
+
+BIRCH 1.9.1 asked for a separate training source on all four runs. The six fitting and splitting attempts stopped before writing output. The old holdout was also rejected. All 96 episodes still replayed on the same 24 starts. Repeating the [four offline ridge fits](#offline-learning) produced byte-identical weights. [Inputs, selected starts and outcomes](evidence/training-inputs.json) · [Checks against the original measurements](../tests/test_lerobot_eval.py)
+
+A folder check alone also excluded three legitimate datasets next to an evaluation. The revised check combines the native recording layout with unnamed actions, an unset robot type and the three transition fields. It kept all three training candidates. New BIRCH splits carry the holdout role in `meta/info.json`. After copying and renaming the two-episode holdout from nine demonstrations, LeRobot still read its 442 frames. BIRCH refused to fit or split it. A detached older recording can lose its context. Check the original session before fitting, including when using an external trainer.
+
 ### Replaying a sampled policy
 
 Can a [LeRobot VQ-BeT checkpoint](https://huggingface.co/lerobot/vqbet_pusht/tree/7ce0176df21f24097fec4f1d3ffbb95573eaffc3) reproduce its actions after removing LeRobot? We used the [nine simulated demonstrations](learning.md#collect-teach-and-test-in-pusht) for numerical replay. A fresh CPU environment with PyTorch 2.15.0, NumPy 2.5.5 and their dependencies reproduced **1,611/1,611 raw actions** byte for byte. The table below measures the separate task outcome.

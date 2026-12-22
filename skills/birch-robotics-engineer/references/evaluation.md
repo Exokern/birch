@@ -28,7 +28,7 @@ Use a fixed model and timestep. Sample 0 is the reset. `complete` describes samp
 
 ## Reproducible simulation check
 
-With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md) for versions and scope.
+With an approved installation of the optional PushT dependencies, compare public policies on the same initial states. The explicit `--fetch` option downloads about 365 MB of pinned public files. Omit it when weights are present. No data is uploaded. Use the [recorded experiment](https://github.com/Exokern/birch/blob/v1.9.1/docs/validation.md) for versions and scope.
 
 ```sh
 birch compare-pusht MODELS RESULTS --steps 300 --seeds 17860 17861 17862
@@ -42,7 +42,7 @@ The matched task is peak T-block overlap strictly above 95% in the Gymnasium env
 
 ## Replay a LeRobot evaluation
 
-If a project contains `eval_info.json` and `recordings/PushT-v0_0`, keep the original files. Use the existing checkpoint's evaluation even if the model is outside the BIRCH catalog. In a [locked source checkout](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md#native-lerobot-recordings), select the small replay group. No model or training packages are required.
+If a project contains `eval_info.json` and `recordings/PushT-v0_0`, keep the original files. Use the existing checkpoint's evaluation even if the model is outside the BIRCH catalog. In a [locked source checkout](https://github.com/Exokern/birch/blob/v1.9.1/docs/validation.md#native-lerobot-recordings), select the small replay group. No model or training packages are required.
 
 ```sh
 UV_PROJECT_ENVIRONMENT=.venv-replay uv sync --locked --no-editable --python 3.13 --group pusht-replay

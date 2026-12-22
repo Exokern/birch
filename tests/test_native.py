@@ -84,6 +84,28 @@ class Splitting(LibraryCase):
         with self.assertRaisesRegex(ValueError, "source IDs"):
             split(self.source, self.target.parent / "empty")
 
+    def test_standalone_holdout_remembers_its_role_when_renamed(self):
+        from lerobot.datasets.io_utils import load_info
+
+        from exokern_birch.native import split
+        from exokern_birch.policy import train
+
+        result = split(self.source, self.target, holdout=2)
+        other = self.root.parent / "renamed"
+        (self.target / "holdout").rename(other)
+        self.assertEqual(load_info(other).splits, {"holdout": "0:2"})
+        groups = {"0": "one", "1": "two"}
+        info = read_numeric(other, groups=groups).report
+        self.assertEqual(info["source_sha256"], result["partitions"]["holdout"]["source_sha256"])
+        self.assertEqual(info["training_exclusion"], "reserved-split")
+        dest = self.root.parent / "fit"
+        with self.assertRaisesRegex(ValueError, "reserved split"):
+            train(other, dest, groups=groups)
+        self.assertFalse(dest.exists())
+        source = self.target / "train"
+        self.assertEqual(load_info(source).splits, {"train": "0:2"})
+        self.assertGreater(train(source, dest, groups=groups)["train_frames"], 0)
+
     def test_inconsistent_statistics_cannot_pass(self):
         from exokern_birch.native import check_stats
 

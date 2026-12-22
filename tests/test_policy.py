@@ -254,6 +254,53 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "weights"):
             self.api.evaluate(self.root, self.dest)
 
+    def test_evaluation_is_readable_but_cannot_be_resplit_or_fitted(self):
+        from test_cli import invoke
+
+        from exokern_birch.vision import DATA_LAYOUT
+
+        root = self.root / "recordings" / "task_2"
+        write_fixture(root)
+        path = root / "meta/info.json"
+        info = dict(json.loads(path.read_text()), data_path=DATA_LAYOUT, splits={"train": "0:6"})
+        info["features"]["action"]["names"] = None
+        for key in ("next.reward", "next.done", "next.success"):
+            info["features"][key] = {
+                "dtype": "float32" if key == "next.reward" else "bool",
+                "shape": [1],
+                "names": None,
+            }
+        path.write_text(json.dumps(info))
+        (self.root / "eval_info.json").write_text("{}")
+        groups = self.root / "groups.json"
+        groups.write_text(json.dumps({str(i): str(i) for i in range(6)}))
+        for action, options in (
+            ("train", ["--declared-only"]),
+            ("train-act", ["--steps", "1", "--seconds", "10"]),
+            ("split-lerobot", []),
+        ):
+            with self.subTest(action=action):
+                dest = self.dest.with_name(action)
+                result = invoke(action, root, dest, "--groups", groups, *options)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("evaluation recording", result.stderr)
+                self.assertFalse(dest.exists())
+        report = json.loads(invoke("dataset", root).stdout)
+        self.assertEqual(report["training_exclusion"], "evaluation-recording")
+        self.assertEqual(report["episodes"], 6)
+
+    def test_explicit_validation_and_mixed_splits_are_preserved(self):
+        write_fixture(self.root)
+        path = self.root / "meta/info.json"
+        info = json.loads(path.read_text())
+        for splits in ({"validation": "0:6"}, {"train": "0:4", "test": "4:6"}, {"train": "0:4"}):
+            path.write_text(json.dumps(dict(info, splits=splits)))
+            with self.assertRaisesRegex(ValueError, "reserved split"):
+                self.api.train(self.root, self.dest)
+            self.assertFalse(self.dest.exists())
+        path.write_text(json.dumps(dict(info, splits={"train": "0:6", "test": "6:6"})))
+        self.assertGreater(self.api.train(self.root, self.dest)["train_frames"], 0)
+
     def test_train_cli_roundtrip(self):
         from test_cli import invoke
 

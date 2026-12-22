@@ -36,15 +36,15 @@ Reuse a working installation first. `python -I scripts/integrate.py mujoco NEW_D
 
 1. For an idea, document or photograph, start the engineering work directly. For [project memory](evidence.md) and [offline checks](checks.md), the scripts in this skill need only Python 3.11 or later. If the host cannot run programs, prepare portable files and mark execution pending.
 2. Check the project for an existing approved recorder, simulator or training environment. Keep a working integration if it meets the task. For the optional companion check the resolved executable, `birch --version` and `birch doctor`. Inspect the simulation audit. Package versions establish software availability only. Use a small functional test for the selected task.
-3. When installation and downloads are authorized, use an isolated environment in a new directory outside the skill. A tested choice is Python 3.13. Prefer a verified release artifact or reviewed commit. Use the [GitHub release](https://github.com/Exokern/birch/releases/tag/v1.9.0) for the exact wheel and SHA256SUMS. Here is a source install with [uv](https://docs.astral.sh/uv/).
+3. When installation and downloads are authorized, use an isolated environment in a new directory outside the skill. A tested choice is Python 3.13. Prefer a verified release artifact or reviewed commit. Use the [GitHub release](https://github.com/Exokern/birch/releases/tag/v1.9.1) for the exact wheel and SHA256SUMS. Here is a source install with [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv venv --python 3.13 .venv
-uv pip install --python .venv "exokern-birch @ git+https://github.com/Exokern/birch.git@v1.9.0"
+uv pip install --python .venv "exokern-birch @ git+https://github.com/Exokern/birch.git@v1.9.1"
 .venv/bin/birch doctor
 ```
 
-Use the equivalent executable in `.venv\Scripts` on Windows. For optional dependencies, use e.g. `exokern-birch[simulation] @ git+https://github.com/Exokern/birch.git@v1.9.0`. Check dependency resolution, disk and OS support before adding large packages. Keep ROS in an environment with a matching Python ABI and working `rclpy`. Confirm that offline model loading works before handling private information. Do not update a robot's operating environment in place.
+Use the equivalent executable in `.venv\Scripts` on Windows. For optional dependencies, use e.g. `exokern-birch[simulation] @ git+https://github.com/Exokern/birch.git@v1.9.1`. Check dependency resolution, disk and OS support before adding large packages. Keep ROS in an environment with a matching Python ABI and working `rclpy`. Confirm that offline model loading works before handling private information. Do not update a robot's operating environment in place.
 
 | Need | Extra or existing environment |
 | --- | --- |
@@ -64,7 +64,7 @@ Use the equivalent executable in `.venv\Scripts` on Windows. For optional depend
 | Replay local PushT recordings without weights | [Locked replay group](evaluation.md#replay-a-lerobot-evaluation) |
 | PushT evaluation | `learning,pusht`, optionally `diffusion` with Python 3.12+ |
 
-Keep PushT in its own simulation environment. Use [the locked source installation](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md#matched-pusht-comparison) for PushT. The package managers for standalone wheels can install conflicting providers of `pygame` and `cv2`. Review `birch doctor` notes and test the actual simulator. Use a separate clean environment with just one [OpenCV distribution](https://pypi.org/project/opencv-python-headless/) for camera work.
+Keep PushT in its own simulation environment. Use [the locked source installation](https://github.com/Exokern/birch/blob/v1.9.1/docs/validation.md#matched-pusht-comparison) for PushT. The package managers for standalone wheels can install conflicting providers of `pygame` and `cv2`. Review `birch doctor` notes and test the actual simulator. Use a separate clean environment with just one [OpenCV distribution](https://pypi.org/project/opencv-python-headless/) for camera work.
 
 ## First hands-on result with no lab
 

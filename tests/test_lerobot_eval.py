@@ -143,10 +143,33 @@ class Reports(unittest.TestCase):
         self.assertEqual(a["trials"], b["trials"])
         self.assertEqual([len(r["numeric_sha256"]) for r in (a, b)], [2, 1])
 
+    def test_training_selection_matches_the_recorded_outcomes(self):
+        from support import ROOT, load
+
+        directory = ROOT / "docs/evidence"
+        review = load(directory / "training-inputs.json")
+        runs = load(directory / "lerobot-eval.json")["replay"]["runs"]
+        seeds = set(review["selected_seeds_in_1_9_0"])
+        self.assertEqual(len(seeds), 19)
+        for row, run in zip(review["ridge"], runs, strict=True):
+            self.assertEqual([row["numeric_sha256"]], run["numeric_sha256"])
+            fitted = [r for r in run["trials"] if r["seed"] in seeds]
+            self.assertEqual(len(fitted), len(seeds))
+            self.assertEqual(row["failed_episodes_in_fit"], sum(not r["success"] for r in fitted))
+            self.assertEqual(row["training_frames"], sum(r["steps"] - 1 for r in fitted))
+        controls = load(directory / "learning.json")["models"]
+        self.assertEqual(review["controls"].keys(), controls.keys())
+        for key, control in controls.items():
+            current = review["controls"][key]
+            self.assertEqual(current["episodes"], control["source"]["episodes"])
+            self.assertEqual(current["weights_sha256"], control["ridge"]["weights_sha256"])
+
     @unittest.skipUnless(os.environ.get("PUSHT_MODELS"), "optional LeRobot and local checkpoints")
     def test_native_recording_replay_and_changed_frames(self):
         import pyarrow.parquet as pq
+        from exokern_birch.skill.scripts.workspace import inspect
 
+        from exokern_birch.dataset import read_numeric
         from exokern_birch.lerobot_eval import verify_evaluations
 
         with TemporaryDirectory() as tmp:
@@ -193,7 +216,12 @@ class Reports(unittest.TestCase):
                     r["peak_reward"], min(1, r["best_coverage"] / 0.95), places=6
                 )
             self.assertNotIn(tmp, json.dumps(checked))
+            _, scan = inspect(results, {})
+            self.assertEqual(scan["training_exclusions"], 2)
+            self.assertFalse(scan["data_hints"])
             root = results / "recordings" / "PushT-v0_0" / "env_0"
+            with self.assertRaisesRegex(ValueError, "evaluation recording"):
+                read_numeric(root, for_training=True)
             (data,) = (root / "data").rglob("*.parquet")
             original = pq.ParquetFile(data).read()
             for field in (

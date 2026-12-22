@@ -286,7 +286,7 @@ def run(
         "invalid ACT settings",
     )
     require(not destination.exists() and not destination.is_symlink(), "output already exists")
-    data = read_numeric(root, groups=groups)
+    data = read_numeric(root, groups=groups, for_training=True)
     split = partition(data, holdout, str(seed))
     media = inspect(root, data)
     cameras = sorted(media["cameras"])
@@ -335,7 +335,7 @@ def run(
     seconds_used = time.monotonic() - start
     require(
         image_files(root) == config["images_sha256"]
-        and read_numeric(root, groups=config["groups"]).report["source_sha256"]
+        and read_numeric(root, groups=config["groups"], for_training=True).report["source_sha256"]
         == config["source_sha256"],
         "source files changed during training",
     )
@@ -400,6 +400,7 @@ def evaluate(root, directory):
     result = exp.evaluate()
     return {
         **result,
+        "training_exclusion": exp.data.report.get("training_exclusion"),
         "matches_run": result["eval_frames"] == report["eval_frames"]
         and all(
             np.isclose(v["scaled_mae"], report["metrics"][key]["scaled_mae"], rtol=1e-6)

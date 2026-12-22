@@ -59,9 +59,9 @@ def check_stats(data, stats):
             )
 
 
-def inspect_source(root, groups):
+def inspect_source(root, groups, *, for_training=False):
     info = local_info(root)
-    data = read_numeric(root, groups=groups)
+    data = read_numeric(root, groups=groups, for_training=for_training)
     require(
         data.report["grouping"] != "episode_id_only",
         "supply original demonstration source IDs via --groups before splitting",
@@ -106,7 +106,7 @@ def split(source, target, *, groups=None, seed="exokern-v1", holdout=None):
         "choose an output outside the source dataset",
     )
     with output_folder(target) as stage:
-        data, record = inspect_source(source, groups)
+        data, record = inspect_source(source, groups, for_training=True)
         assignments = partition(data, holdout, seed)
         labels = ("train", "holdout")
         indices = {}
@@ -117,6 +117,7 @@ def split(source, target, *, groups=None, seed="exokern-v1", holdout=None):
             os.environ[var] = "1"
         try:
             from lerobot.datasets.dataset_tools import split_dataset
+            from lerobot.datasets.io_utils import write_info
             from lerobot.datasets.lerobot_dataset import LeRobotDataset
         except ImportError as exc:
             raise ValueError("install the learning extra with Python 3.12+") from exc
@@ -127,13 +128,26 @@ def split(source, target, *, groups=None, seed="exokern-v1", holdout=None):
                 download_videos=False,
                 video_backend="pyav",
             )
-            split_dataset(parent, indices, output_dir=stage)
+            datasets = split_dataset(parent, indices, output_dir=stage)
+            # LeRobot 0.7.1 labels both outputs "train". Preserve the role inside
+            # the standalone dataset, even if it leaves the split directory.
+            held = datasets["holdout"].meta
+            held.info.splits = {"holdout": f"0:{len(indices['holdout'])}"}
+            write_info(held.info, held.root)
         parts = {}
         for label in labels:
             details, owners = verify_part(stage / label, data, indices[label])
+            require(
+                details.get("training_exclusion")
+                == ("reserved-split" if label == "holdout" else None),
+                "partition purpose changed",
+            )
             parts[label] = details
             (stage / (label + ".groups.json")).write_bytes(encode(owners))
-        require(record == inspect_source(source, groups)[1], "source changed while splitting")
+        require(
+            record == inspect_source(source, groups, for_training=True)[1],
+            "source changed while splitting",
+        )
         result = {
             "schema": "birch.split/1",
             "lerobot": version("lerobot"),

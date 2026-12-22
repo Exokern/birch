@@ -97,7 +97,7 @@ def train(
     except ImportError as exc:
         raise ValueError("install the baseline extra to train locally") from exc
     with output_folder(destination) as stage:
-        data = read_numeric(root, groups=groups, declared_only=declared_only)
+        data = read_numeric(root, groups=groups, declared_only=declared_only, for_training=True)
         split = partition(data, holdout, seed)
         require(
             data.report["frames"] * len(data.report["state_names"]) * history <= 40_000_000,
@@ -161,6 +161,7 @@ def evaluate(root: Path, directory: Path):
     results = measure(data, weights, split)
     return {
         **results,
+        "training_exclusion": data.report.get("training_exclusion"),
         "hardware": "unverified",
         "scope": report["scope"],
         "clock_alignment": data.report["clock_alignment"],

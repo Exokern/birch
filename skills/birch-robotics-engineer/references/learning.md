@@ -2,7 +2,7 @@
 
 Begin with [the clock checklist](timing.md). First search the original sensor timestamps, recording configuration, clock logs, command issue times and independent timing observations. Ask the data owner for the missing evidence when it changes the decision. A training run on an existing dataset may be useful as an offline experiment with timing still open. Report that limitation before the run and preserve it on handoff.
 
-Find the raw origin of each episode before creating a split. Preserve raw measurements independently of model formats and capability manifests. Take a small sample across sessions, devices, failures and time ranges. Do not load pickle files, repository scripts or unreviewed checkpoints to inspect an unfamiliar dataset.
+Trace each episode to its original session before splitting. An action column or a default `train` label can come from a policy under test. Keep those rollouts separate. If a project deliberately reuses them for learning, record their new role and reserve fresh independent trials. Preserve raw measurements independently of model formats and capability manifests. Take a small sample across sessions, devices, failures and time ranges. Do not load pickle files, repository scripts or unreviewed checkpoints to inspect an unfamiliar dataset.
 
 For files in a synced folder, verify local availability, size and any published checksums before reading the dataset. A file listing can include cloud placeholders. If a shard is incomplete, identify it and verify a stable local copy before retrying. Preserve the original. Never silently drop the affected episodes or send private recordings to a service.
 
@@ -36,7 +36,7 @@ Keep flagged intervals for review. An idle interval can be a required hold. Deri
 
 ## Example of a failed independence assumption
 
-The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.9.0/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
+The public [YAM joint data](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200) and [end-effector view](https://huggingface.co/datasets/Dimios45/yam-pick-duster-200-ee) describe the same 200 demonstrations. The release audit checks paired timing and gripper sequences against a shifted and inverted pairing. The nominal rates differ. Verify whether zero means open or closed before interpreting the values. The [audited revisions and reproduction steps](https://github.com/Exokern/birch/blob/v1.9.1/docs/validation.md) have a shard conflict and a count discrepancy, so keep the raw sources separate. A format change cannot create an independent test.
 
 ## Export
 
@@ -46,4 +46,6 @@ Use `birch export PROJECT NEW_DATASET` with the learning extra. Set `--fps` only
 
 ## Materialize the training split
 
-For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.9.0/docs/edge.md).
+Start with `birch dataset DATASET`. If `training_exclusion` appears, identify the training collection separately. BIRCH checks declared splits, earlier BIRCH holdout folders and the [LeRobot evaluation layout](evaluation.md#replay-a-lerobot-evaluation). A detached copy can lose those clues. Verify source records even when no warning appears.
+
+For compatible local LeRobot v3 data run `birch split-lerobot DATASET NEW_DIRECTORY --holdout N` with the learning extra. Supply verified source IDs with `--groups FILE` when recorder provenance is unavailable. This wrapper uses LeRobot dataset tools and checks the state and action rows and vector statistics per partition. Keep the original timing evidence with the partition manifest. Review task labels, group independence, videos and units separately. Give the trainer access to the train partition only. See the [native ACT example](https://github.com/Exokern/birch/blob/v1.9.1/docs/edge.md).

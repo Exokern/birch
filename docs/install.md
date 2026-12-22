@@ -35,28 +35,28 @@ The commands above install the current files from the `main` branch. This way yo
 
 ```sh
 # Codex
-gh skill install Exokern/birch birch-robotics-engineer@v1.9.0 --agent codex --scope project
+gh skill install Exokern/birch birch-robotics-engineer@v1.9.1 --agent codex --scope project
 
 # Claude Code
-gh skill install Exokern/birch birch-robotics-engineer@v1.9.0 --agent claude-code --scope project
+gh skill install Exokern/birch birch-robotics-engineer@v1.9.1 --agent claude-code --scope project
 ```
 
-For another [Agent Skills](https://agentskills.io/) host, use its `--agent` value. To install one of the other skills, replace `birch-robotics-engineer@v1.9.0` with `robot-check@v1.9.0`, `robot-task-verification@v1.9.0` or `robot-policy-deployment@v1.9.0`.
+For another [Agent Skills](https://agentskills.io/) host, use its `--agent` value. To install one of the other skills, replace `birch-robotics-engineer@v1.9.1` with `robot-check@v1.9.1`, `robot-task-verification@v1.9.1` or `robot-policy-deployment@v1.9.1`.
 
 ## ZIP files
 
-**New project.** [Download the project ZIP](https://github.com/Exokern/birch/releases/download/v1.9.0/birch-project-1.9.0.zip), unpack it into a new directory and open `birch-project` in Codex or Claude Code. It contains the skill and a short [Codex](https://developers.openai.com/codex/guides/agents-md/) or [Claude Code](https://code.claude.com/docs/en/memory) project instruction to use it for robotics. Keep existing project instructions intact.
+**New project.** [Download the project ZIP](https://github.com/Exokern/birch/releases/download/v1.9.1/birch-project-1.9.1.zip), unpack it into a new directory and open `birch-project` in Codex or Claude Code. It contains the skill and a short [Codex](https://developers.openai.com/codex/guides/agents-md/) or [Claude Code](https://code.claude.com/docs/en/memory) project instruction to use it for robotics. Keep existing project instructions intact.
 
-**Another agent.** Extract the `birch-robotics-engineer` folder from the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.9.0/birch-robotics-engineer-skill-1.9.0.zip) into your agent's skill directory.
+**Another agent.** Extract the `birch-robotics-engineer` folder from the [portable ZIP](https://github.com/Exokern/birch/releases/download/v1.9.1/birch-robotics-engineer-skill-1.9.1.zip) into your agent's skill directory.
 
-The [release page](https://github.com/Exokern/birch/releases/tag/v1.9.0) has a ZIP for each skill, the Python packages and checksums.
+The [release page](https://github.com/Exokern/birch/releases/tag/v1.9.1) has a ZIP for each skill, the Python packages and checksums.
 
 ## Source checkout
 
 The experiments in these docs run from a checkout. You need Git and [uv](https://docs.astral.sh/uv/). The commands use macOS or Linux paths.
 
 ```sh
-git clone --branch v1.9.0 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.9.1 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 uv pip install --python .venv ".[simulation]"

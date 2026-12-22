@@ -9,6 +9,7 @@ import numpy as np
 
 from .skill.scripts.engineer import read_json, require
 from .skill.scripts.project import encode
+from .skill.scripts.workspace import training_exclusion
 from .station import file_hash
 
 
@@ -166,7 +167,13 @@ def timing(path, ex, episodes):
 
 
 def read_numeric(
-    root: Path, *, groups=None, declared_only=False, max_rows=2_000_000, outcomes=False
+    root: Path,
+    *,
+    groups=None,
+    declared_only=False,
+    max_rows=2_000_000,
+    outcomes=False,
+    for_training=False,
 ):
     try:
         from pyarrow import ArrowInvalid
@@ -198,6 +205,12 @@ def read_numeric(
 
     info = read_json(trusted_file(root / "meta" / "info.json").read_bytes())
     require(info["codebase_version"] in {"v3.0", "v3.1"}, "expected local LeRobot v3 metadata")
+    exclusion = training_exclusion(root, info)
+    if exclusion and for_training:
+        raise ValueError(
+            f"Training input rejected ({exclusion.replace('-', ' ')}). "
+            "Use a separate training collection. Keep these episodes for evaluation."
+        )
     fps = info["fps"]
     require(type(fps) is int and 1 <= fps <= 2000, "expected integer fps")
     states = names(info, "observation.state")
@@ -381,4 +394,6 @@ def read_numeric(
         if outcomes
         else "State and action vectors only. Session, task, units and environment independence require separate checks.",
     }
+    if exclusion:
+        report["training_exclusion"] = exclusion
     return Numeric([traces[i] for i in range(n)], report)
