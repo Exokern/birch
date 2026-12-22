@@ -401,6 +401,12 @@ The earlier fit exceeded a joint limit in every trial. Its fingers touched the t
 
 **Sampling changed the diagnosis.** We reran all 2,000 trials with the [portable observer](../skills/birch-robotics-engineer/scripts/motion.py). The peak excess per joint matched the earlier independent calculation in every trial. For the fit before re-recording, the final sample alone missed excursions in all 400 trials. Sampling after every command (40 ms) detected them in all 400, but the largest observed finger excess was only 1.722 mm. Sampling every integration step (2 ms) showed 6.853 mm. [Per-trial comparison](evidence/fetch-sampling.json) · [Use with MuJoCo](../skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions)
 
+### Separating robot and fixture motion
+
+The [motion tests](../tests/test_joint_trace.py) place an arm, a finger, a free object and a separate door in the same MuJoCo scene. The door begins outside its range. The scene keeps that result while the arm and its finger stay within their declared ranges. A separate check leaves a joint without a range and a bounded ball joint unverified.
+
+For a fixed trial, a shorter count cannot replace the plan. For an event-terminated trial, the caller supplies an independent count of executed integration steps. Missing or repeated samples, a stale final observation or a missing count leave coverage incomplete. An observed violation remains visible even with incomplete coverage. These checks describe sampled positions. They provide no evidence about hardware or safe forces.
+
 ### Rebuilding the Fetch project on two systems
 
 [Run the CPU example](../examples/fetch/README.md) · [Individual measurements and export hashes](evidence/fetch-rebuild.json) · [Recompute the scores](../tests/test_fetch_example.py)

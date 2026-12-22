@@ -9,7 +9,7 @@ What to ask BIRCH, a case to run yourself and what happens at each starting poin
 This is the case from the start page. A simulated arm places a connector. It believes the connector is 6 mm away from its real position. You need Git, [uv](https://docs.astral.sh/uv/) and a macOS or Linux shell.
 
 ```sh
-git clone --branch v1.9.1 --depth 1 https://github.com/Exokern/birch.git
+git clone --branch v1.10.0 --depth 1 https://github.com/Exokern/birch.git
 cd birch
 uv venv --python 3.13 .venv
 . .venv/bin/activate
@@ -70,7 +70,7 @@ With the companion installed, try `birch setup --guided` or ask your agent to ru
 The optional companion runs on the computer that holds the data. This command uses [uv](https://docs.astral.sh/uv/guides/tools/) and Git to open a local simulation. The first run downloads the package and its dependencies.
 
 ```sh
-uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.9.1 birch demo
+uvx --python 3.13 --from git+https://github.com/Exokern/birch.git@v1.10.0 birch demo
 ```
 
 1. Select **Start recording** and wait 9.5 seconds.

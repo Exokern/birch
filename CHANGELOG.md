@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0
+
+- [Check robot motion in a shared MuJoCo scene](skills/birch-robotics-engineer/references/evaluation.md#check-modeled-joint-positions). BIRCH now reports the limits for each kinematic tree alongside the whole scene. For episodes that end on an event, compare the observations with the simulator's actual step count. A missing final observation keeps the trace incomplete.
+
 ## 1.9.1
 
 - Keep [LeRobot evaluation recordings and held-out data](docs/validation.md#keeping-evaluations-out-of-training) out of training suggestions, local fits and new splits. Preserve the holdout label when a new partition leaves its original directory. Inspection and replay remain available.
