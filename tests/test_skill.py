@@ -1,10 +1,12 @@
 """Portable skill packages must resolve their guides without the host repository."""
 
+import json
 import re
+import tomllib
 import unittest
 from pathlib import Path
 
-from support import SKILL
+from support import ROOT, SKILL
 
 
 class Skill(unittest.TestCase):
@@ -13,16 +15,6 @@ class Skill(unittest.TestCase):
         meta = raw.split("---", 2)[1]
         self.assertEqual(SKILL.name, "birch-robotics-engineer")
         self.assertIn(f"name: {SKILL.name}", meta.splitlines())
-        for host in ("codex", "claude-code"):
-            prefix = f"gh skill install Exokern/birch {SKILL.name}@"
-            for guide in ("README.md", "docs/de.md"):
-                doc = (SKILL.parents[1] / guide).read_text()
-                self.assertTrue(
-                    any(
-                        line.startswith(prefix) and f"--agent {host} " in line
-                        for line in doc.splitlines()
-                    )
-                )
         self.assertIn("license: Apache-2.0", meta)
         self.assertIn("unboxing", meta.lower())
         self.assertIn("record", meta.lower())
@@ -39,6 +31,20 @@ class Skill(unittest.TestCase):
                 dest = (doc.parent / link.split("#")[0]).resolve()
                 self.assertTrue(dest.is_relative_to(SKILL) and dest.is_file(), (doc, link))
             self.assertNotIn("/Users/", text)
+
+    def test_install_guide_pins_project_commands(self):
+        guide = (ROOT / "docs/install.md").read_text()
+        prefix = re.escape(f"gh skill install Exokern/birch {SKILL.name}@")
+        for host in ("codex", "claude-code"):
+            with self.subTest(agent=host):
+                self.assertRegex(
+                    guide, rf"(?m)^{prefix}v\d+\.\d+\.\d+ --agent {host} --scope project$"
+                )
+
+    def test_claude_plugin_version_matches_project(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+        plugin = json.loads((ROOT / "skills/.claude-plugin/plugin.json").read_bytes())
+        self.assertEqual(plugin["version"], project["version"])
 
     def test_no_host_specific_installation_or_inlined_commands_to_control_equipment(self):
         text = (SKILL / "SKILL.md").read_text().lower()
