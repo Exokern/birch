@@ -26,19 +26,6 @@ npx skills add Exokern/birch
 
 Feste Versionen, GitHub CLI und ZIP-Dateien stehen in der [Installationsanleitung](install.md) auf Englisch.
 
-<details>
-<summary>GitHub CLI, feste Version v1.2.0</summary>
-
-```sh
-# Codex
-gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent codex --scope project
-
-# Claude Code
-gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent claude-code --scope project
-```
-
-</details>
-
 ## Was du fragen kannst
 
 > Der Roboter meldet Erfolg, aber das Teil sitzt nicht in der Aufnahme. Finde heraus, warum.

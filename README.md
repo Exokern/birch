@@ -26,19 +26,6 @@ npx skills add Exokern/birch
 
 Pinned versions, GitHub CLI and ZIP files are in the [install guide](docs/install.md).
 
-<details>
-<summary>GitHub CLI, pinned to v1.2.0</summary>
-
-```sh
-# Codex
-gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent codex --scope project
-
-# Claude Code
-gh skill install Exokern/birch birch-robotics-engineer@v1.2.0 --agent claude-code --scope project
-```
-
-</details>
-
 ## What you can ask
 
 > The robot reports success, but the part isn't in the fixture. Find out why.
